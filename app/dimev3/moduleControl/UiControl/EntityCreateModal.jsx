@@ -64,6 +64,20 @@ export function openEntityCreateModal({
   modalSize = 'mosycard_wide',
 }) {
   const close = () => closeMosyCard(MODAL_ID);
+
+  // A leftover `<entity>_dataNode` param makes the form load that record and update it instead of
+  // creating a new one — drop it (no navigation / refetch) before the create form mounts.
+  // Done again on dismiss so a stale node can't linger in the URL after the modal closes.
+  const clearDataNode = () => {
+    const dataNodeParam = schema?.entity && `${schema.entity}_dataNode`;
+    if (!dataNodeParam || typeof window === 'undefined') return;
+    const url = new URL(window.location.href);
+    if (!url.searchParams.has(dataNodeParam)) return;
+    url.searchParams.delete(dataNodeParam);
+    window.history.replaceState(window.history.state, '', url);
+  };
+  clearDataNode();
+
   const schemaOverride = schema
     ? applySchemaOverrides(schema, { fieldOverrides, hiddenFields, lockedFields, sectionFieldOrder })
     : undefined;
@@ -72,6 +86,7 @@ export function openEntityCreateModal({
     title,
     <ProfileComponent
       presetValues={presetValues}
+      syncUrl={false}
       schemaOverride={schemaOverride}
       hiddenActions={[...hiddenActions, 'back']}
       onDone={() => { onSaved?.(); 
@@ -80,7 +95,8 @@ export function openEntityCreateModal({
     />,
     true,
     MODAL_ID,
-    modalSize
+    modalSize,
+    clearDataNode
   );
 }
 

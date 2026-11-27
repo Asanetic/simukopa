@@ -4,11 +4,11 @@ import ClientsProfile from '../uiControl/ClientsProfile';
 
 
 export async function generateMetadata({ searchParams }) {
-  const mosyTitle = "Clients profile"//searchParams?.mosyTitle || "Tasks";
+  const mosyTitle = 'Client Profile';
 
   return {
-    title: mosyTitle ? decodeURIComponent(mosyTitle) : `Clients Profile`,
-    description: 'Clients profile / item details',
+    title: mosyTitle ? decodeURIComponent(mosyTitle) : `Client Profile`,
+    description: 'Client details',
     
     icons: {
       icon: `${hiveRoutes.hiveBaseRoute}/logo.png`

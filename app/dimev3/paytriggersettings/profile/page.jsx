@@ -4,11 +4,11 @@ import PaytriggersettingsProfile from '../uiControl/PaytriggersettingsProfile';
 
 
 export async function generateMetadata({ searchParams }) {
-  const mosyTitle = "Paytriggersettings profile"//searchParams?.mosyTitle || "Tasks";
+  const mosyTitle = 'Lock Setting Profile';
 
   return {
-    title: mosyTitle ? decodeURIComponent(mosyTitle) : `Paytriggersettings Profile`,
-    description: 'Paytriggersettings profile / item details',
+    title: mosyTitle ? decodeURIComponent(mosyTitle) : `Lock Setting Profile`,
+    description: 'Lock Setting details',
     
     icons: {
       icon: `${hiveRoutes.hiveBaseRoute}/logo.png`

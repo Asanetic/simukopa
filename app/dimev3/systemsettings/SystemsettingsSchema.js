@@ -17,7 +17,8 @@ const moduleApi = apiRoutes.systemsettings.base;
 export const SystemsettingsSchema = {
   entity: 'system_settings',              // DB table name; also drives default role names
                                      // (view_systemsettings / manage_systemsettings) and apiBase
-  label: 'System settings',                 // optional, defaults to entity capitalized
+  label: 'System Settings',
+  singular: 'System Setting',
   apiBase: moduleApi,
 
   //api endpint for importing data from csv
@@ -88,7 +89,7 @@ export const SystemsettingsSchema = {
     { key: 'save', label: 'Save', icon: 'save', variant: 'primary', grid: false, form: true, rowAction: false },
     { key: 'delete', label: 'Delete', icon: 'trash', variant: 'outline-danger', confirm: 'Are you sure you want to delete this system setting?', editOnly: true, grid: false, form: true, rowAction: true, role: 'manage_systemsettings' },
     { key: 'view', label: 'View more', icon: 'edit', rowAction: true },
-    { key: 'new', label: 'New System setting', icon: 'plus', variant: 'outline-primary', navigateTo: '/dimev3/systemsettings/profile', grid: true, form: false, rowAction: false },
+    { key: 'new', label: 'New System Setting', icon: 'plus', variant: 'outline-primary', navigateTo: '/dimev3/systemsettings/profile', grid: false, form: false, rowAction: false },
     { key: 'clone', label: 'Clone Record', icon: 'copy', variant: 'outline-secondary', editOnly: true, grid: false, form: true, rowAction: false, role: 'manage_systemsettings' },
     //{ key: 'filterByDate', label: 'Filter by date', icon: 'calendar', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false },
 

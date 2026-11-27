@@ -9,11 +9,11 @@ import { PaytriggerlogsSchema } from '../PaytriggerlogsSchema';
 const apiRoutes = getApiRoutes()
 
 export async function generateMetadata({ searchParams }) {
-  const mosyTitle = 'Import Paytriggerlogs data ';
+  const mosyTitle = 'Import Lock Logs';
 
   return {
     title: mosyTitle ,
-    description: 'Import csv data',
+    description: 'Import lock logs from CSV',
     
     icons: {
         icon: `${hiveRoutes.hiveBaseRoute}/logo.png`

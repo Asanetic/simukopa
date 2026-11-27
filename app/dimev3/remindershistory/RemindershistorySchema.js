@@ -18,7 +18,8 @@ const moduleApi = apiRoutes.remindershistory.base;
 export const RemindershistorySchema = {
   entity: 'reminders_history',              // DB table name; also drives default role names
                                      // (view_remindershistory / manage_remindershistory) and apiBase
-  label: 'Reminders history',                 // optional, defaults to entity capitalized
+  label: 'Reminders',
+  singular: 'Reminder',
   apiBase: moduleApi,
 
   //api endpint for importing data from csv
@@ -87,9 +88,12 @@ export const RemindershistorySchema = {
   profileActions: [
     { key: 'back', label: 'Back to list', icon: 'arrow-left', variant: 'outline-secondary', navigateTo: '/dimev3/remindershistory/list', grid: false, form: true },
     { key: 'save', label: 'Save', icon: 'save', variant: 'primary', grid: false, form: true, rowAction: false },
-    { key: 'delete', label: 'Delete', icon: 'trash', variant: 'outline-danger', confirm: 'Are you sure you want to delete this reminders history?', editOnly: true, grid: false, form: true, rowAction: true, role: 'manage_remindershistory' },
+    { key: 'delete', label: 'Delete', icon: 'trash', variant: 'outline-danger', confirm: 'Are you sure you want to delete this reminder?', editOnly: true, grid: false, form: true, rowAction: true, role: 'manage_remindershistory' },
+    // SMS / call popups (app/dimev3/comms)
+    { key: 'send_sms', label: 'Send SMS', icon: 'comment', variant: 'primary', type: 'action', grid: true, form: true, rowAction: true, role: 'view_remindershistory' },
+    { key: 'call_contact', label: 'Call', icon: 'phone', variant: 'outline-primary', type: 'action', grid: true, form: true, rowAction: true, role: 'view_remindershistory' },
     { key: 'view', label: 'View more', icon: 'edit', rowAction: true },
-    { key: 'new', label: 'New Reminders history', icon: 'plus', variant: 'outline-primary', navigateTo: '/dimev3/remindershistory/profile', grid: true, form: false, rowAction: false },
+    { key: 'new', label: 'New Reminder', icon: 'plus', variant: 'outline-primary', navigateTo: '/dimev3/remindershistory/profile', grid: false, form: false, rowAction: false },
     { key: 'clone', label: 'Clone Record', icon: 'copy', variant: 'outline-secondary', editOnly: true, grid: false, form: true, rowAction: false, role: 'manage_remindershistory' },
     //{ key: 'filterByDate', label: 'Filter by date', icon: 'calendar', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false },
 
@@ -99,10 +103,10 @@ export const RemindershistorySchema = {
     // <auto-relations:actions>
     { key: 'filter_remindershistory_clients', label: 'Filter by Client', icon: 'filter', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false, role: 'view_clients' },
     { key: 'filter_remindershistory_date_sent', label: 'Filter by date sent', icon: 'calendar', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false },
-    { key: 'filter_remindershistory_deviceslist', label: 'Filter by Devices list', icon: 'filter', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false, role: 'view_deviceslist' },
+    { key: 'filter_remindershistory_deviceslist', label: 'Filter by device', icon: 'filter', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false, role: 'view_deviceslist' },
     { key: 'filter_remindershistory_loans', label: 'Filter by Loan', icon: 'filter', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false, role: 'view_loans' },
     { key: 'view_remindershistory_clients_profile', label: 'View Client', icon: 'list', form: true, grid: false, rowAction: true, editOnly: true, role: 'view_clients' },
-    { key: 'view_remindershistory_deviceslist_profile', label: 'View Devices list', icon: 'list', form: true, grid: false, rowAction: true, editOnly: true, role: 'view_deviceslist' },
+    { key: 'view_remindershistory_deviceslist_profile', label: 'View Device', icon: 'list', form: true, grid: false, rowAction: true, editOnly: true, role: 'view_deviceslist' },
     { key: 'view_remindershistory_loans_profile', label: 'View Loan', icon: 'list', form: true, grid: false, rowAction: true, editOnly: true, role: 'view_loans' },
     // </auto-relations:actions>
   ],

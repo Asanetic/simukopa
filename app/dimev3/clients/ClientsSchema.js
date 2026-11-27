@@ -17,7 +17,8 @@ const moduleApi = apiRoutes.clients.base;
 export const ClientsSchema = {
   entity: 'clients',              // DB table name; also drives default role names
                                      // (view_clients / manage_clients) and apiBase
-  label: 'Clients',                 // optional, defaults to entity capitalized
+  label: 'Clients',
+  singular: 'Client',
   apiBase: moduleApi,
 
   //api endpint for importing data from csv
@@ -85,30 +86,35 @@ export const ClientsSchema = {
 
   profileActions: [
     { key: 'back', label: 'Back to list', icon: 'arrow-left', variant: 'outline-secondary', navigateTo: '/dimev3/clients/list', grid: false, form: true },
-    { key: 'save', label: 'Save', icon: 'save', variant: 'primary', grid: false, form: true, rowAction: false },
-    { key: 'delete', label: 'Delete', icon: 'trash', variant: 'outline-danger', confirm: 'Are you sure you want to delete this client?', editOnly: true, grid: false, form: true, rowAction: true, role: 'manage_clients' },
+    { key: 'save', label: 'Save', icon: 'save', variant: 'primary', grid: false, form: false, rowAction: false },
+    { key: 'delete', label: 'Delete', icon: 'trash', variant: 'outline-danger', confirm: 'Are you sure you want to delete this client?', editOnly: true, grid: false, form: false, rowAction: false, role: 'manage_clients' },
     { key: 'view', label: 'View more', icon: 'edit', rowAction: true },
-    { key: 'new', label: 'New Client', icon: 'plus', variant: 'outline-primary', navigateTo: '/dimev3/clients/profile', grid: true, form: false, rowAction: false },
-    { key: 'clone', label: 'Clone Record', icon: 'copy', variant: 'outline-secondary', editOnly: true, grid: false, form: true, rowAction: false, role: 'manage_clients' },
+    { key: 'new', label: 'New Client', icon: 'plus', variant: 'outline-primary', navigateTo: '/dimev3/clients/profile', grid: false, form: false, rowAction: false },
+    { key: 'clone', label: 'Clone Record', icon: 'copy', variant: 'outline-secondary', editOnly: true, grid: false, form: false, rowAction: false, role: 'manage_clients' },
     //{ key: 'filterByDate', label: 'Filter by date', icon: 'calendar', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false },
+
+    { key: 'scan_national_id', label: 'Scan National ID', icon: 'id-card', variant: 'outline-primary', form: false, grid: false, rowAction: false },
+
+    // SMS / call popups (app/dimev3/comms)
+    { key: 'send_sms', label: 'Send SMS', icon: 'comment', variant: 'primary', type: 'action', grid: true, form: true, rowAction: true, role: 'view_clients' },
+    { key: 'call_contact', label: 'Call', icon: 'phone', variant: 'outline-primary', type: 'action', grid: true, form: true, rowAction: true, role: 'view_clients' },
+
+    // Dime (app/dimev3/dime): hidden once the client is synced
+    { key: 'sync_client_dime', label: 'Sync to Dime', icon: 'refresh', variant: 'primary', type: 'action', editOnly: true, grid: false, form: true, rowAction: false, role: 'manage_clients', showIf: (record) => !!record && String(record.dime_synced) !== 'true' },
 
     // Related-record buttons (view_<from>_<to>) are written between these two
     // lines by build-relations.js. Anything inside is regenerated on every run;
     // put hand-written actions OUTSIDE the markers.
     // <auto-relations:actions>
-    { key: 'add_clients_devicesallocations', label: 'Add Devices allocation', icon: 'plus', form: true, grid: false, rowAction: true, editOnly: true },
-    { key: 'add_clients_loans', label: 'Add Loan', icon: 'plus', form: true, grid: false, rowAction: false, editOnly: true },
-    { key: 'add_clients_loansrepayments', label: 'Add Loans repayment', icon: 'plus', form: true, grid: false, rowAction: false, editOnly: true },
-    { key: 'add_clients_remindershistory', label: 'Add Reminders history', icon: 'plus', form: true, grid: false, rowAction: false, editOnly: true },
     { key: 'filter_clients_country', label: 'Filter by country', icon: 'tag', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false },
     { key: 'filter_clients_date_registered', label: 'Filter by date registered', icon: 'calendar', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false },
     { key: 'filter_clients_national_id_type', label: 'Filter by national id type', icon: 'tag', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false },
     { key: 'filter_clients_status', label: 'Filter by status', icon: 'tag', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false },
     { key: 'filter_clients_town', label: 'Filter by town', icon: 'tag', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false },
-    { key: 'view_clients_devicesallocations', label: 'View Devices allocations', icon: 'list', form: true, grid: false, rowAction: true, editOnly: true, role: 'view_devicesallocations' },
+    { key: 'view_clients_devicesallocations', label: 'View Allocations', icon: 'list', form: true, grid: false, rowAction: true, editOnly: true, role: 'view_devicesallocations' },
     { key: 'view_clients_loans', label: 'View Loans', icon: 'list', form: true, grid: false, rowAction: true, editOnly: true, role: 'view_loans' },
-    { key: 'view_clients_loansrepayments', label: 'View Loans repayments', icon: 'list', form: true, grid: false, rowAction: true, editOnly: true, role: 'view_loansrepayments' },
-    { key: 'view_clients_remindershistory', label: 'View Reminders history', icon: 'list', form: true, grid: false, rowAction: true, editOnly: true, role: 'view_remindershistory' },
+    { key: 'view_clients_loansrepayments', label: 'View Payments', icon: 'list', form: true, grid: false, rowAction: true, editOnly: true, role: 'view_loansrepayments' },
+    { key: 'view_clients_remindershistory', label: 'View Reminders', icon: 'list', form: true, grid: false, rowAction: true, editOnly: true, role: 'view_remindershistory' },
     // </auto-relations:actions>
   ],
 
@@ -134,8 +140,8 @@ export const ClientsSchema = {
 
   sections: [
     { key: 'uploads', label: 'Photos & Files', columns: 3, fields: ['photo'] },
-    { key: 'basic_information', label: 'Basic Information', columns: 3, fields: ['name', 'phone', 'email', 'national_id_number', 'national_id_type', 'date_registered', 'registered_by'] },
-    { key: 'other_details', label: 'Other Details', columns: 3, fields: ['country', 'town', 'status'] },
+    { key: 'basic_information', label: 'Basic Information', columns: 3, fields: ['name', 'gender', 'date_of_birth', 'phone', 'email', 'national_id_number', 'national_id_type', 'date_registered', 'registered_by'] },
+    { key: 'other_details', label: 'Other Details', columns: 3, fields: ['country', 'town', 'status', 'dime_synced'] },
   ],
 
   fields: [
@@ -144,6 +150,10 @@ export const ClientsSchema = {
     { key: 'client_id', label: 'Client Id', type: 'text', system: true, editable: false },
     { key: 'photo', label: 'Photo', type: 'image', colSpan: 12, imageClass: 'useravatar_120' },
     { key: 'name', label: 'Name', type: 'text', title: true, required: true },
+    { key: 'gender', label: 'Gender', type: 'select', options: ['Male', 'Female'] },
+    { key: 'date_of_birth', label: 'Date of Birth', type: 'date' },
+    { key: 'dime_synced', label: 'Synced to Dime', type: 'text', badges: { true: 'green', false: 'gray' } },
+    { key: 'dime_customer_id', label: 'Dime Customer Id', type: 'text' },
     { key: 'phone', label: 'Phone', type: 'text' },
     { key: 'email', label: 'Email', type: 'text' },
     { key: 'national_id_number', label: 'National Id Number', type: 'text' },
@@ -202,7 +212,7 @@ export const ClientsSchema = {
     // ─────────────────────────────────────────────────────────────
 
     //  live search field sample
-  ],
+  ].map((f) => ({ ...f, editable: false })), // read-only profile: remove .map to make fields editable
 
   filters: [
     { key: 'all', label: 'All', query: {} },

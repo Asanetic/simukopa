@@ -18,7 +18,8 @@ const moduleApi = apiRoutes.loansrepayments.base;
 export const LoansrepaymentsSchema = {
   entity: 'loans_repayments',              // DB table name; also drives default role names
                                      // (view_loansrepayments / manage_loansrepayments) and apiBase
-  label: 'Loans repayments',                 // optional, defaults to entity capitalized
+  label: 'Payments',
+  singular: 'Payment',
   apiBase: moduleApi,
 
   //api endpint for importing data from csv
@@ -86,11 +87,11 @@ export const LoansrepaymentsSchema = {
 
   profileActions: [
     { key: 'back', label: 'Back to list', icon: 'arrow-left', variant: 'outline-secondary', navigateTo: '/dimev3/loansrepayments/list', grid: false, form: true },
-    { key: 'save', label: 'Save', icon: 'save', variant: 'primary', grid: false, form: true, rowAction: false },
-    { key: 'delete', label: 'Delete', icon: 'trash', variant: 'outline-danger', confirm: 'Are you sure you want to delete this loans repayment?', editOnly: true, grid: false, form: true, rowAction: true, role: 'manage_loansrepayments' },
+    { key: 'save', label: 'Save', icon: 'save', variant: 'primary', grid: false, form: false, rowAction: false },
+    { key: 'delete', label: 'Delete', icon: 'trash', variant: 'outline-danger', confirm: 'Are you sure you want to delete this payment?', editOnly: true, grid: false, form: false, rowAction: false, role: 'manage_loansrepayments' },
     { key: 'view', label: 'View more', icon: 'edit', rowAction: true },
-    { key: 'new', label: 'New Loans repayment', icon: 'plus', variant: 'outline-primary', navigateTo: '/dimev3/loansrepayments/profile', grid: true, form: false, rowAction: false },
-    { key: 'clone', label: 'Clone Record', icon: 'copy', variant: 'outline-secondary', editOnly: true, grid: false, form: true, rowAction: false, role: 'manage_loansrepayments' },
+    { key: 'new', label: 'New Payment', icon: 'plus', variant: 'outline-primary', navigateTo: '/dimev3/loansrepayments/profile', grid: false, form: false, rowAction: false },
+    { key: 'clone', label: 'Clone Record', icon: 'copy', variant: 'outline-secondary', editOnly: true, grid: false, form: false, rowAction: false, role: 'manage_loansrepayments' },
     //{ key: 'filterByDate', label: 'Filter by date', icon: 'calendar', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false },
 
     // Related-record buttons (view_<from>_<to>) are written between these two
@@ -98,12 +99,12 @@ export const LoansrepaymentsSchema = {
     // put hand-written actions OUTSIDE the markers.
     // <auto-relations:actions>
     { key: 'filter_loansrepayments_clients', label: 'Filter by Client', icon: 'filter', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false, role: 'view_clients' },
-    { key: 'filter_loansrepayments_deviceslist', label: 'Filter by Devices list', icon: 'filter', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false, role: 'view_deviceslist' },
+    { key: 'filter_loansrepayments_deviceslist', label: 'Filter by device', icon: 'filter', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false, role: 'view_deviceslist' },
     { key: 'filter_loansrepayments_loans', label: 'Filter by Loan', icon: 'filter', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false, role: 'view_loans' },
     { key: 'filter_loansrepayments_payment_date', label: 'Filter by payment date', icon: 'calendar', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false },
     { key: 'filter_loansrepayments_payment_mode', label: 'Filter by payment mode', icon: 'tag', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false },
     { key: 'view_loansrepayments_clients_profile', label: 'View Client', icon: 'list', form: true, grid: false, rowAction: true, editOnly: true, role: 'view_clients' },
-    { key: 'view_loansrepayments_deviceslist_profile', label: 'View Devices list', icon: 'list', form: true, grid: false, rowAction: true, editOnly: true, role: 'view_deviceslist' },
+    { key: 'view_loansrepayments_deviceslist_profile', label: 'View Device', icon: 'list', form: true, grid: false, rowAction: true, editOnly: true, role: 'view_deviceslist' },
     { key: 'view_loansrepayments_loans_profile', label: 'View Loan', icon: 'list', form: true, grid: false, rowAction: true, editOnly: true, role: 'view_loans' },
     // </auto-relations:actions>
   ],
@@ -195,7 +196,7 @@ export const LoansrepaymentsSchema = {
     // ─────────────────────────────────────────────────────────────
 
     //  live search field sample
-  ],
+  ].map((f) => ({ ...f, editable: false })), // read-only profile: remove .map to make fields editable
 
   filters: [
     { key: 'all', label: 'All', query: {} },

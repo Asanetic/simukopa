@@ -19,18 +19,11 @@
 import React from 'react';
 import { MosyCard } from "../../../components/MosyCard";
 import ViewAllLink from "../../../components/ViewAllLink";
-import { openEntityCreateModal, buildPresetFromRow } from "../../moduleControl/UiControl/EntityCreateModal";
-import DevicesallocationsProfile from "../../devicesallocations/uiControl/DevicesallocationsProfile";
-import LoansrepaymentsProfile from "../../loansrepayments/uiControl/LoansrepaymentsProfile";
-import RemindershistoryProfile from "../../remindershistory/uiControl/RemindershistoryProfile";
-import { openSmartDateFilter } from "../../moduleControl/UiControl/smartFilterActions";
 import { openSmartTagFilter } from "../../moduleControl/UiControl/smartFilterActions";
+import { openSmartDateFilter } from "../../moduleControl/UiControl/smartFilterActions";
 import { openSmartMapFilter } from "../../moduleControl/UiControl/smartFilterActions";
 import { ClientsSchema } from "../../clients/ClientsSchema";
 import { DeviceslistSchema } from "../../deviceslist/DeviceslistSchema";
-import { DevicesallocationsSchema } from "../../devicesallocations/DevicesallocationsSchema";
-import { LoansrepaymentsSchema } from "../../loansrepayments/LoansrepaymentsSchema";
-import { RemindershistorySchema } from "../../remindershistory/RemindershistorySchema";
 // </auto-relations:imports>
 
 
@@ -49,105 +42,6 @@ const LoansActions = {
   // setAdvancedQuery, setDateRange, applyFilter, clearFilterValue }.
 
   // <auto-relations:actions>
-  add_loans_devicesallocations: ({ rows, refresh }) => {
-    const row = rows?.[0];
-    if (!row?.loan_id) return;
-    const fk = DevicesallocationsSchema.fields?.find((f) => f.key === 'loan_id');
-    // other FKs this row shares with the form: carried over only when the row has a value, else left for the user to pick
-    const carried = [
-      { column: 'device_id', mirrors: [] },
-      { column: 'client_id', mirrors: [] },
-    ].filter(({ column }) => row[column] !== undefined && row[column] !== null && row[column] !== '');
-    const carriedPreset = {};
-    const carriedLocked = [];
-    carried.forEach(({ column, mirrors }) => {
-      const labelKey = DevicesallocationsSchema.fields?.find((f) => f.key === column)?.labelKey;
-      const copies = [labelKey, ...mirrors].filter((k) => k && row[k] !== undefined);
-      carriedPreset[column] = row[column];
-      copies.forEach((k) => { carriedPreset[k] = row[k]; });
-      carriedLocked.push(column, ...new Set([...(labelKey ? [labelKey] : []), ...copies]));
-    });
-    openEntityCreateModal({
-      ProfileComponent: DevicesallocationsProfile,
-      schema: DevicesallocationsSchema,
-      title: `New Devices allocation — ${row.loan_id || row.loan_id}`,
-      presetValues: {
-        ...buildPresetFromRow(row, [
-          { sourceKey: 'loan_id', destKey: 'loan_id', destSchema: DevicesallocationsSchema, labelValue: row.loan_id },
-        ]),
-        ...carriedPreset,
-      },
-      lockedFields: ['loan_id', fk?.labelKey, ...carriedLocked].filter(Boolean), // mapped from the row: not shown, not editable, still saved
-      onSaved: refresh,
-    });
-  },
-
-  add_loans_loansrepayments: ({ rows, refresh }) => {
-    const row = rows?.[0];
-    if (!row?.loan_id) return;
-    const fk = LoansrepaymentsSchema.fields?.find((f) => f.key === 'loan_id');
-    // other FKs this row shares with the form: carried over only when the row has a value, else left for the user to pick
-    const carried = [
-      { column: 'client_id', mirrors: [] },
-      { column: 'device_id', mirrors: [] },
-    ].filter(({ column }) => row[column] !== undefined && row[column] !== null && row[column] !== '');
-    const carriedPreset = {};
-    const carriedLocked = [];
-    carried.forEach(({ column, mirrors }) => {
-      const labelKey = LoansrepaymentsSchema.fields?.find((f) => f.key === column)?.labelKey;
-      const copies = [labelKey, ...mirrors].filter((k) => k && row[k] !== undefined);
-      carriedPreset[column] = row[column];
-      copies.forEach((k) => { carriedPreset[k] = row[k]; });
-      carriedLocked.push(column, ...new Set([...(labelKey ? [labelKey] : []), ...copies]));
-    });
-    openEntityCreateModal({
-      ProfileComponent: LoansrepaymentsProfile,
-      schema: LoansrepaymentsSchema,
-      title: `New Loans repayment — ${row.loan_id || row.loan_id}`,
-      presetValues: {
-        ...buildPresetFromRow(row, [
-          { sourceKey: 'loan_id', destKey: 'loan_id', destSchema: LoansrepaymentsSchema, labelValue: row.loan_id },
-        ]),
-        ...carriedPreset,
-      },
-      lockedFields: ['loan_id', fk?.labelKey, ...carriedLocked].filter(Boolean), // mapped from the row: not shown, not editable, still saved
-      onSaved: refresh,
-    });
-  },
-
-  add_loans_remindershistory: ({ rows, refresh }) => {
-    const row = rows?.[0];
-    if (!row?.loan_id) return;
-    const fk = RemindershistorySchema.fields?.find((f) => f.key === 'loan_id');
-    // other FKs this row shares with the form: carried over only when the row has a value, else left for the user to pick
-    const carried = [
-      { column: 'client_id', mirrors: [] },
-      { column: 'device_id', mirrors: [] },
-    ].filter(({ column }) => row[column] !== undefined && row[column] !== null && row[column] !== '');
-    const carriedPreset = {};
-    const carriedLocked = [];
-    carried.forEach(({ column, mirrors }) => {
-      const labelKey = RemindershistorySchema.fields?.find((f) => f.key === column)?.labelKey;
-      const copies = [labelKey, ...mirrors].filter((k) => k && row[k] !== undefined);
-      carriedPreset[column] = row[column];
-      copies.forEach((k) => { carriedPreset[k] = row[k]; });
-      carriedLocked.push(column, ...new Set([...(labelKey ? [labelKey] : []), ...copies]));
-    });
-    openEntityCreateModal({
-      ProfileComponent: RemindershistoryProfile,
-      schema: RemindershistorySchema,
-      title: `New Reminders history — ${row.loan_id || row.loan_id}`,
-      presetValues: {
-        ...buildPresetFromRow(row, [
-          { sourceKey: 'loan_id', destKey: 'loan_id', destSchema: RemindershistorySchema, labelValue: row.loan_id },
-        ]),
-        ...carriedPreset,
-      },
-      lockedFields: ['loan_id', fk?.labelKey, ...carriedLocked].filter(Boolean), // mapped from the row: not shown, not editable, still saved
-      onSaved: refresh,
-    });
-  },
-
   filter_loans_clients: (ctx) => openSmartMapFilter(ctx, {
     title: 'Filter by client',
     searchSchema: ClientsSchema,
@@ -165,7 +59,7 @@ const LoansActions = {
   }),
 
   filter_loans_deviceslist: (ctx) => openSmartMapFilter(ctx, {
-    title: 'Filter by devices list',
+    title: 'Filter by device',
     searchSchema: DeviceslistSchema,
     displayField: 'model_name',
     valueField: 'device_id',
@@ -223,7 +117,7 @@ const LoansActions = {
     MosyCard('', React.createElement(React.Fragment, null,
       React.createElement(DevicesallocationsList, {
         customProfilePath: '../devicesallocations/profile',
-        title: `Devices allocations — ${row.loan_id || row.loan_id}`,
+        title: `Allocations — ${row.loan_id || row.loan_id}`,
         fixedQuery,
         hiddenActions: ['new'],
       }),
@@ -242,7 +136,7 @@ const LoansActions = {
     MosyCard('', React.createElement(React.Fragment, null,
       React.createElement(DeviceslistList, {
         customProfilePath: '../deviceslist/profile',
-        title: `Devices list — ${row.model_name || ''}`,
+        title: `Device — ${row.model_name || ''}`,
         fixedQuery,
         hiddenActions: ['new'],
       }),
@@ -261,7 +155,7 @@ const LoansActions = {
     MosyCard('', React.createElement(React.Fragment, null,
       React.createElement(LoansrepaymentsList, {
         customProfilePath: '../loansrepayments/profile',
-        title: `Loans repayments — ${row.loan_id || row.loan_id}`,
+        title: `Payments — ${row.loan_id || row.loan_id}`,
         fixedQuery,
         hiddenActions: ['new'],
       }),
@@ -280,7 +174,7 @@ const LoansActions = {
     MosyCard('', React.createElement(React.Fragment, null,
       React.createElement(RemindershistoryList, {
         customProfilePath: '../remindershistory/profile',
-        title: `Reminders history — ${row.loan_id || row.loan_id}`,
+        title: `Reminders — ${row.loan_id || row.loan_id}`,
         fixedQuery,
         hiddenActions: ['new'],
       }),

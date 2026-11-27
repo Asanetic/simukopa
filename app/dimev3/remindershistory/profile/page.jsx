@@ -4,11 +4,11 @@ import RemindershistoryProfile from '../uiControl/RemindershistoryProfile';
 
 
 export async function generateMetadata({ searchParams }) {
-  const mosyTitle = "Remindershistory profile"//searchParams?.mosyTitle || "Tasks";
+  const mosyTitle = 'Reminder Profile';
 
   return {
-    title: mosyTitle ? decodeURIComponent(mosyTitle) : `Remindershistory Profile`,
-    description: 'Remindershistory profile / item details',
+    title: mosyTitle ? decodeURIComponent(mosyTitle) : `Reminder Profile`,
+    description: 'Reminder details',
     
     icons: {
       icon: `${hiveRoutes.hiveBaseRoute}/logo.png`

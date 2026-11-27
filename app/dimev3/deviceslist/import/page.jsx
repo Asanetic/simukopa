@@ -9,11 +9,11 @@ import { DeviceslistSchema } from '../DeviceslistSchema';
 const apiRoutes = getApiRoutes()
 
 export async function generateMetadata({ searchParams }) {
-  const mosyTitle = 'Import Deviceslist data ';
+  const mosyTitle = 'Import Devices';
 
   return {
     title: mosyTitle ,
-    description: 'Import csv data',
+    description: 'Import devices from CSV',
     
     icons: {
         icon: `${hiveRoutes.hiveBaseRoute}/logo.png`

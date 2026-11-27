@@ -17,7 +17,8 @@ const moduleApi = apiRoutes.reminderstemplates.base;
 export const ReminderstemplatesSchema = {
   entity: 'reminders_templates',              // DB table name; also drives default role names
                                      // (view_reminderstemplates / manage_reminderstemplates) and apiBase
-  label: 'Reminders templates',                 // optional, defaults to entity capitalized
+  label: 'Reminder Templates',
+  singular: 'Reminder Template',
   apiBase: moduleApi,
 
   //api endpint for importing data from csv
@@ -86,9 +87,12 @@ export const ReminderstemplatesSchema = {
   profileActions: [
     { key: 'back', label: 'Back to list', icon: 'arrow-left', variant: 'outline-secondary', navigateTo: '/dimev3/reminderstemplates/list', grid: false, form: true },
     { key: 'save', label: 'Save', icon: 'save', variant: 'primary', grid: false, form: true, rowAction: false },
-    { key: 'delete', label: 'Delete', icon: 'trash', variant: 'outline-danger', confirm: 'Are you sure you want to delete this reminders template?', editOnly: true, grid: false, form: true, rowAction: true, role: 'manage_reminderstemplates' },
+    { key: 'delete', label: 'Delete', icon: 'trash', variant: 'outline-danger', confirm: 'Are you sure you want to delete this reminder template?', editOnly: true, grid: false, form: true, rowAction: true, role: 'manage_reminderstemplates' },
+    // SMS / call popups (app/dimev3/comms)
+    { key: 'send_sms', label: 'Send SMS', icon: 'comment', variant: 'primary', type: 'action', grid: true, form: true, rowAction: true, role: 'view_reminderstemplates' },
+    { key: 'call_contact', label: 'Call', icon: 'phone', variant: 'outline-primary', type: 'action', grid: true, form: true, rowAction: true, role: 'view_reminderstemplates' },
     { key: 'view', label: 'View more', icon: 'edit', rowAction: true },
-    { key: 'new', label: 'New Reminders template', icon: 'plus', variant: 'outline-primary', navigateTo: '/dimev3/reminderstemplates/profile', grid: true, form: false, rowAction: false },
+    { key: 'new', label: 'New Reminder Template', icon: 'plus', variant: 'outline-primary', navigateTo: '/dimev3/reminderstemplates/profile', grid: false, form: false, rowAction: false },
     { key: 'clone', label: 'Clone Record', icon: 'copy', variant: 'outline-secondary', editOnly: true, grid: false, form: true, rowAction: false, role: 'manage_reminderstemplates' },
     //{ key: 'filterByDate', label: 'Filter by date', icon: 'calendar', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false },
 

@@ -1,5 +1,6 @@
 'use client';
 import { useState, useEffect, useRef, useMemo } from 'react';
+import { createPortal } from 'react-dom';
 import { LiveSearchDropdown, MosyImageViewer, SmartDropdown } from '../../UiControl/componentControl';
 import defaultLogoAsset from '../../../img/logo/logo.png'; // same fallback the legacy profile pages used — adjust path/asset if this module wants a different one
 import { mosyGetData, mosyFormatDateOnly, mosyFormatDateTime } from '../../../MosyUtils/hiveUtils';
@@ -20,7 +21,94 @@ HiddenInput.selfLabeled = true; // no <label> wrapper
 HiddenInput.hiddenField = true; // tells FieldRenderer to skip the grid cell entirely
 
 
+// Free-text input with server-side type-ahead: never loads the whole table, only the
+// top `limit` (default 10) matches for what has been typed. Typing a brand-new value
+// is still fine. Enabled by a field option:
+//   suggest: { endpoint, labelField, limit? }
+// Keys: ArrowUp/Down move, Enter picks the highlighted match (otherwise Enter behaves
+// like a normal text cell), Esc closes.
+function SuggestInput({ field, value, setValue, readOnly, row }) {
+  const { endpoint, labelField = field.key, limit = 10 } = field.suggest;
+  const [items, setItems] = useState([]);
+  const [open, setOpen] = useState(false);
+  const [hi, setHi] = useState(-1);
+  const [box, setBox] = useState(null);
+  const [loading, setLoading] = useState(false); // a search is waiting for the server (slow networks)
+  const ref = useRef(null);
+  const timer = useRef(null);
+  const reqId = useRef(0);
+  const touched = useRef(false); // only search after the user interacts, not on mount
+  const rowsByLabel = useRef({}); // label -> full record, handed to suggest.onPick
+
+  const place = () => { const r = ref.current?.getBoundingClientRect(); if (r) setBox({ top: r.bottom, left: r.left, width: Math.max(r.width, 220) }); };
+
+  useEffect(() => {
+    if (!open || !touched.current) { setLoading(false); return undefined; }
+    clearTimeout(timer.current);
+    setLoading(true);
+    timer.current = setTimeout(async () => {
+      const id = ++reqId.current;
+      let q = '';
+      try { q = btoa(String(value ?? '').trim()); } catch { q = ''; }
+      const res = await mosyGetData({ endpoint, params: { ...(q ? { searchAny: q } : {}), pageSize: String(limit), src: btoa('suggest') } });
+      if (id !== reqId.current) return; // a newer keystroke superseded this reply
+      setLoading(false);
+      const seen = new Set();
+      if (res?.status !== 'success') console.warn('Type-ahead search failed:', res?.message || res);
+      const recs = res?.status === 'success' ? res.data || [] : [];
+      rowsByLabel.current = Object.fromEntries(recs.map((r) => [r[labelField], r]));
+      const list = recs.map((r) => r[labelField]).filter((v) => v && !seen.has(String(v).toLowerCase()) && seen.add(String(v).toLowerCase()));
+      setItems(list.slice(0, limit)); setHi(-1); place();
+    }, 250);
+    return () => clearTimeout(timer.current);
+  }, [value, open]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const pick = (v) => { setValue(field.key, v); setOpen(false); setHi(-1); if (typeof field.suggest.onPick === 'function') field.suggest.onPick(rowsByLabel.current[v], v, setValue); };
+  const onKeyDown = (e) => {
+    if (!open || !items.length) return;
+    if (e.key === 'ArrowDown') { e.preventDefault(); e.stopPropagation(); setHi((h) => (h + 1) % items.length); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); e.stopPropagation(); setHi((h) => (h <= 0 ? items.length - 1 : h - 1)); }
+    else if (e.key === 'Enter' && hi >= 0) { e.preventDefault(); e.stopPropagation(); pick(items[hi]); }
+    else if (e.key === 'Escape') { setOpen(false); }
+  };
+
+  return (
+    <>
+      <input
+        ref={ref}
+        id={field.inputId}
+        type="text"
+        className="dyn-input"
+        autoComplete="off"
+        placeholder={field.placeholder || `Search or type ${field.label?.toLowerCase() || ''}`}
+        value={value ?? ''}
+        readOnly={readOnly}
+        disabled={readOnly}
+        onFocus={() => { touched.current = true; if (field.suggest.openOnFocus !== false) setOpen(true); place(); }}
+        onBlur={() => setTimeout(() => setOpen(false), 150)}
+        onKeyDown={onKeyDown}
+        onChange={(e) => { touched.current = true; setOpen(true); setValue(field.key, e.target.value); }}
+      />
+      {open && loading && ref.current && typeof document !== 'undefined' && createPortal(
+        <i className="fa fa-spinner fa-spin" aria-label="Searching" style={(() => { const b = ref.current.getBoundingClientRect(); return { position: 'fixed', top: b.top + b.height / 2 - 8, left: b.right - 28, fontSize: 16, color: '#64748b', zIndex: 20001, pointerEvents: 'none' }; })()} />, document.body)}
+      {open && items.length > 0 && box && typeof document !== 'undefined' && createPortal(
+        <ul role="listbox" style={{ position: 'fixed', top: box.top, left: box.left, width: box.width, maxHeight: 280, overflowY: 'auto', margin: 0, padding: 0, listStyle: 'none', background: '#fff', border: '1px solid #d0d5dd', borderRadius: 6, boxShadow: '0 6px 18px rgba(0,0,0,.15)', zIndex: 20000 }}>
+          {items.map((it, i) => (
+            <li key={it} role="option" aria-selected={i === hi}
+              onMouseDown={(e) => { e.preventDefault(); e.stopPropagation(); pick(it); }}
+              onMouseEnter={() => setHi(i)}
+              style={{ padding: '6px 10px', cursor: 'pointer', fontSize: 13, background: i === hi ? '#eef2ff' : 'transparent', display: 'flex', justifyContent: 'space-between', gap: 12 }}>
+              <span>{it}</span>
+              {typeof field.suggest.meta === 'function' && rowsByLabel.current[it] && <span style={{ color: '#64748b', fontSize: 12, whiteSpace: 'nowrap' }}>{field.suggest.meta(rowsByLabel.current[it])}</span>}
+            </li>
+          ))}
+        </ul>, document.body)}
+    </>
+  );
+}
+
 export function TextInput({ field, value, setValue, readOnly, row }) {
+  if (field.suggest) return <SuggestInput field={field} value={value} setValue={setValue} readOnly={readOnly} row={row} />;
   const inputType = field.type === 'number' || field.type === 'money' ? 'number'
     : field.type === 'date' ? 'date'
     : field.type === 'email' ? 'email'
@@ -133,6 +221,23 @@ export function SelectInput({ field, value, setValue, readOnly }) {
 // fetch/select/"Add new" logic now, GroupedSelectInput no longer does.
  
 export function GroupedSelectInput({ field, value, setValue, readOnly }) {
+  const pickTimer = useRef(null);
+  // field.onPick(value, setValue) runs once the choice settles ("Add new" typing fires per keystroke)
+  const select = (val) => {
+    setValue(field.key, val);
+    clearTimeout(pickTimer.current);
+    if (field.onPick) pickTimer.current = setTimeout(() => field.onPick(val, setValue), 300);
+  };
+
+  if (readOnly) {
+    return (
+      <>
+        <label className="dyn-label">{field.label}</label>
+        <input className="dyn-input" value={value ?? ''} readOnly disabled />
+      </>
+    );
+  }
+
   return (
     <SmartDropdown
       apiEndpoint={field.endpoint}
@@ -141,7 +246,7 @@ export function GroupedSelectInput({ field, value, setValue, readOnly }) {
       inputName={field.key}
       label={field.label}
       defaultValue={value ?? ''}
-      onSelect={(val) => setValue(field.key, val)}
+      onSelect={select}
       readOnly={readOnly}
     />
   );
@@ -225,6 +330,15 @@ export function LiveSearchInput({ field, value, setValue, readOnly, row }) {
       Object.entries(patch).forEach(([key, val]) => setValue(key, val));
     }
   };
+
+  if (readOnly) {
+    return (
+      <>
+        <label className="dyn-label">{field.label}</label>
+        <input className="dyn-input" value={currentLabel ?? value ?? ''} readOnly disabled />
+      </>
+    );
+  }
 
   return (
     <LiveSearchDropdown
@@ -412,7 +526,20 @@ export function FileInput({ field, value, setValue, readOnly }) {
 // Back-compat alias: anything importing ImageInput keeps working.
 export const ImageInput = FileInput;
 
+// A colour picker with a "Use default" reset (blank = the app's own colour). Saved as #rrggbb text.
+export function ColorInput({ field, value, setValue, readOnly }) {
+  const hex = /^#[0-9a-fA-F]{6}$/.test(value || '') ? value : '';
+  return (
+    <div className="d-flex align-items-center" style={{ gap: 8 }}>
+      <input type="color" className="dyn-input" style={{ width: 64, height: 38, padding: 2 }} value={hex || '#821748'} disabled={readOnly} onChange={(e) => setValue(field.key, e.target.value)} />
+      <button type="button" className="btn btn-light border btn-sm" disabled={readOnly} onClick={() => setValue(field.key, '')}>Use default</button>
+      <span className="text-muted small">{hex || 'default'}</span>
+    </div>
+  );
+}
+
 export const FIELD_COMPONENTS = {
+  color: ColorInput,
   text: TextInput, tel: TextInput, email: TextInput, number: TextInput, money: TextInput,
   password: PasswordInput,
   date: DateInput,

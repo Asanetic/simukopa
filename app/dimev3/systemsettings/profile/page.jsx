@@ -4,11 +4,11 @@ import SystemsettingsProfile from '../uiControl/SystemsettingsProfile';
 
 
 export async function generateMetadata({ searchParams }) {
-  const mosyTitle = "Systemsettings profile"//searchParams?.mosyTitle || "Tasks";
+  const mosyTitle = 'System Setting Profile';
 
   return {
-    title: mosyTitle ? decodeURIComponent(mosyTitle) : `Systemsettings Profile`,
-    description: 'Systemsettings profile / item details',
+    title: mosyTitle ? decodeURIComponent(mosyTitle) : `System Setting Profile`,
+    description: 'System Setting details',
     
     icons: {
       icon: `${hiveRoutes.hiveBaseRoute}/logo.png`

@@ -9,11 +9,11 @@ import { SystemsettingsSchema } from '../SystemsettingsSchema';
 const apiRoutes = getApiRoutes()
 
 export async function generateMetadata({ searchParams }) {
-  const mosyTitle = 'Import Systemsettings data ';
+  const mosyTitle = 'Import System Settings';
 
   return {
     title: mosyTitle ,
-    description: 'Import csv data',
+    description: 'Import system settings from CSV',
     
     icons: {
         icon: `${hiveRoutes.hiveBaseRoute}/logo.png`

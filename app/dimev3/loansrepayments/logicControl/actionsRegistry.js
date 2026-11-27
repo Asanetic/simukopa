@@ -53,7 +53,7 @@ const LoansrepaymentsActions = {
   }),
 
   filter_loansrepayments_deviceslist: (ctx) => openSmartMapFilter(ctx, {
-    title: 'Filter by devices list',
+    title: 'Filter by device',
     searchSchema: DeviceslistSchema,
     displayField: 'model_name',
     valueField: 'device_id',
@@ -113,7 +113,7 @@ const LoansrepaymentsActions = {
     MosyCard('', React.createElement(React.Fragment, null,
       React.createElement(DeviceslistList, {
         customProfilePath: '../deviceslist/profile',
-        title: `Devices list — ${row.model_name || ''}`,
+        title: `Device — ${row.model_name || ''}`,
         fixedQuery,
         hiddenActions: ['new'],
       }),

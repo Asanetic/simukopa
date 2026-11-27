@@ -17,7 +17,8 @@ const moduleApi = apiRoutes.loansplans.base;
 export const LoansplansSchema = {
   entity: 'loans_plans',              // DB table name; also drives default role names
                                      // (view_loansplans / manage_loansplans) and apiBase
-  label: 'Loans plans',                 // optional, defaults to entity capitalized
+  label: 'Loan Plans',
+  singular: 'Loan Plan',
   apiBase: moduleApi,
 
   //api endpint for importing data from csv
@@ -86,9 +87,9 @@ export const LoansplansSchema = {
   profileActions: [
     { key: 'back', label: 'Back to list', icon: 'arrow-left', variant: 'outline-secondary', navigateTo: '/dimev3/loansplans/list', grid: false, form: true },
     { key: 'save', label: 'Save', icon: 'save', variant: 'primary', grid: false, form: true, rowAction: false },
-    { key: 'delete', label: 'Delete', icon: 'trash', variant: 'outline-danger', confirm: 'Are you sure you want to delete this loans plan?', editOnly: true, grid: false, form: true, rowAction: true, role: 'manage_loansplans' },
+    { key: 'delete', label: 'Delete', icon: 'trash', variant: 'outline-danger', confirm: 'Are you sure you want to delete this loan plan?', editOnly: true, grid: false, form: true, rowAction: true, role: 'manage_loansplans' },
     { key: 'view', label: 'View more', icon: 'edit', rowAction: true },
-    { key: 'new', label: 'New Loans plan', icon: 'plus', variant: 'outline-primary', navigateTo: '/dimev3/loansplans/profile', grid: true, form: false, rowAction: false },
+    { key: 'new', label: 'New Loan Plan', icon: 'plus', variant: 'outline-primary', navigateTo: '/dimev3/loansplans/profile', grid: false, form: false, rowAction: false },
     { key: 'clone', label: 'Clone Record', icon: 'copy', variant: 'outline-secondary', editOnly: true, grid: false, form: true, rowAction: false, role: 'manage_loansplans' },
     //{ key: 'filterByDate', label: 'Filter by date', icon: 'calendar', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false },
 

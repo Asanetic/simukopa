@@ -26,3 +26,5 @@ hotspots.php
 openaiimg_gen.php
 openaitts.php
 video.php
+
+logs/

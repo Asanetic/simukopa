@@ -15,23 +15,15 @@
  * register functions under those two keys, they will never fire.
  */
 
+
+import { dimeActions } from "../../dime/dimeActions";
+
 // <auto-relations:imports>
 import React from 'react';
 import { MosyCard } from "../../../components/MosyCard";
 import ViewAllLink from "../../../components/ViewAllLink";
-import { openEntityCreateModal, buildPresetFromRow } from "../../moduleControl/UiControl/EntityCreateModal";
-import DevicesallocationsProfile from "../../devicesallocations/uiControl/DevicesallocationsProfile";
-import LoansProfile from "../../loans/uiControl/LoansProfile";
-import LoansrepaymentsProfile from "../../loansrepayments/uiControl/LoansrepaymentsProfile";
-import PaytriggerlogsProfile from "../../paytriggerlogs/uiControl/PaytriggerlogsProfile";
-import RemindershistoryProfile from "../../remindershistory/uiControl/RemindershistoryProfile";
 import { openSmartTagFilter } from "../../moduleControl/UiControl/smartFilterActions";
 import { openSmartDateFilter } from "../../moduleControl/UiControl/smartFilterActions";
-import { DevicesallocationsSchema } from "../../devicesallocations/DevicesallocationsSchema";
-import { LoansSchema } from "../../loans/LoansSchema";
-import { LoansrepaymentsSchema } from "../../loansrepayments/LoansrepaymentsSchema";
-import { PaytriggerlogsSchema } from "../../paytriggerlogs/PaytriggerlogsSchema";
-import { RemindershistorySchema } from "../../remindershistory/RemindershistorySchema";
 // </auto-relations:imports>
 
 
@@ -49,97 +41,9 @@ const DeviceslistActions = {
   // refresh, create, update, remove, filter, setFilterValue,
   // setAdvancedQuery, setDateRange, applyFilter, clearFilterValue }.
 
+  ...(({ allocate_device, lock_device, unlock_device }) => ({ allocate_device, lock_device, unlock_device }))(dimeActions),
+
   // <auto-relations:actions>
-  add_deviceslist_devicesallocations: ({ rows, refresh }) => {
-    const row = rows?.[0];
-    if (!row?.device_id) return;
-    const fk = DevicesallocationsSchema.fields?.find((f) => f.key === 'device_id');
-    openEntityCreateModal({
-      ProfileComponent: DevicesallocationsProfile,
-      schema: DevicesallocationsSchema,
-      title: `New Devices allocation — ${row.model_name || row.device_id}`,
-      presetValues: {
-        ...buildPresetFromRow(row, [
-          { sourceKey: 'device_id', destKey: 'device_id', destSchema: DevicesallocationsSchema, labelValue: row.model_name },
-        ]),
-      },
-      lockedFields: ['device_id', fk?.labelKey].filter(Boolean), // mapped from the row: not shown, not editable, still saved
-      onSaved: refresh,
-    });
-  },
-
-  add_deviceslist_loans: ({ rows, refresh }) => {
-    const row = rows?.[0];
-    if (!row?.device_id) return;
-    const fk = LoansSchema.fields?.find((f) => f.key === 'device_id');
-    openEntityCreateModal({
-      ProfileComponent: LoansProfile,
-      schema: LoansSchema,
-      title: `New Loan — ${row.model_name || row.device_id}`,
-      presetValues: {
-        ...buildPresetFromRow(row, [
-          { sourceKey: 'device_id', destKey: 'device_id', destSchema: LoansSchema, labelValue: row.model_name },
-        ]),
-      },
-      lockedFields: ['device_id', fk?.labelKey].filter(Boolean), // mapped from the row: not shown, not editable, still saved
-      onSaved: refresh,
-    });
-  },
-
-  add_deviceslist_loansrepayments: ({ rows, refresh }) => {
-    const row = rows?.[0];
-    if (!row?.device_id) return;
-    const fk = LoansrepaymentsSchema.fields?.find((f) => f.key === 'device_id');
-    openEntityCreateModal({
-      ProfileComponent: LoansrepaymentsProfile,
-      schema: LoansrepaymentsSchema,
-      title: `New Loans repayment — ${row.model_name || row.device_id}`,
-      presetValues: {
-        ...buildPresetFromRow(row, [
-          { sourceKey: 'device_id', destKey: 'device_id', destSchema: LoansrepaymentsSchema, labelValue: row.model_name },
-        ]),
-      },
-      lockedFields: ['device_id', fk?.labelKey].filter(Boolean), // mapped from the row: not shown, not editable, still saved
-      onSaved: refresh,
-    });
-  },
-
-  add_deviceslist_paytriggerlogs: ({ rows, refresh }) => {
-    const row = rows?.[0];
-    if (!row?.device_id) return;
-    const fk = PaytriggerlogsSchema.fields?.find((f) => f.key === 'device_id');
-    openEntityCreateModal({
-      ProfileComponent: PaytriggerlogsProfile,
-      schema: PaytriggerlogsSchema,
-      title: `New Paytrigger log — ${row.model_name || row.device_id}`,
-      presetValues: {
-        ...buildPresetFromRow(row, [
-          { sourceKey: 'device_id', destKey: 'device_id', destSchema: PaytriggerlogsSchema, labelValue: row.model_name },
-        ]),
-      },
-      lockedFields: ['device_id', fk?.labelKey].filter(Boolean), // mapped from the row: not shown, not editable, still saved
-      onSaved: refresh,
-    });
-  },
-
-  add_deviceslist_remindershistory: ({ rows, refresh }) => {
-    const row = rows?.[0];
-    if (!row?.device_id) return;
-    const fk = RemindershistorySchema.fields?.find((f) => f.key === 'device_id');
-    openEntityCreateModal({
-      ProfileComponent: RemindershistoryProfile,
-      schema: RemindershistorySchema,
-      title: `New Reminders history — ${row.model_name || row.device_id}`,
-      presetValues: {
-        ...buildPresetFromRow(row, [
-          { sourceKey: 'device_id', destKey: 'device_id', destSchema: RemindershistorySchema, labelValue: row.model_name },
-        ]),
-      },
-      lockedFields: ['device_id', fk?.labelKey].filter(Boolean), // mapped from the row: not shown, not editable, still saved
-      onSaved: refresh,
-    });
-  },
-
   filter_deviceslist_lock_status: (ctx) => openSmartTagFilter(ctx, {
     title: 'Filter by lock status',
     columnKey: 'lock_status',
@@ -170,7 +74,7 @@ const DeviceslistActions = {
     MosyCard('', React.createElement(React.Fragment, null,
       React.createElement(DevicesallocationsList, {
         customProfilePath: '../devicesallocations/profile',
-        title: `Devices allocations — ${row.model_name || row.device_id}`,
+        title: `Allocations — ${row.model_name || row.device_id}`,
         fixedQuery,
         hiddenActions: ['new'],
       }),
@@ -208,7 +112,7 @@ const DeviceslistActions = {
     MosyCard('', React.createElement(React.Fragment, null,
       React.createElement(LoansrepaymentsList, {
         customProfilePath: '../loansrepayments/profile',
-        title: `Loans repayments — ${row.model_name || row.device_id}`,
+        title: `Payments — ${row.model_name || row.device_id}`,
         fixedQuery,
         hiddenActions: ['new'],
       }),
@@ -227,7 +131,7 @@ const DeviceslistActions = {
     MosyCard('', React.createElement(React.Fragment, null,
       React.createElement(PaytriggerlogsList, {
         customProfilePath: '../paytriggerlogs/profile',
-        title: `Paytrigger logs — ${row.model_name || row.device_id}`,
+        title: `Lock Logs — ${row.model_name || row.device_id}`,
         fixedQuery,
         hiddenActions: ['new'],
       }),
@@ -246,7 +150,7 @@ const DeviceslistActions = {
     MosyCard('', React.createElement(React.Fragment, null,
       React.createElement(RemindershistoryList, {
         customProfilePath: '../remindershistory/profile',
-        title: `Reminders history — ${row.model_name || row.device_id}`,
+        title: `Reminders — ${row.model_name || row.device_id}`,
         fixedQuery,
         hiddenActions: ['new'],
       }),

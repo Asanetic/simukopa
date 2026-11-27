@@ -4,11 +4,11 @@ import PaytriggerlogsProfile from '../uiControl/PaytriggerlogsProfile';
 
 
 export async function generateMetadata({ searchParams }) {
-  const mosyTitle = "Paytriggerlogs profile"//searchParams?.mosyTitle || "Tasks";
+  const mosyTitle = 'Lock Log Profile';
 
   return {
-    title: mosyTitle ? decodeURIComponent(mosyTitle) : `Paytriggerlogs Profile`,
-    description: 'Paytriggerlogs profile / item details',
+    title: mosyTitle ? decodeURIComponent(mosyTitle) : `Lock Log Profile`,
+    description: 'Lock Log details',
     
     icons: {
       icon: `${hiveRoutes.hiveBaseRoute}/logo.png`

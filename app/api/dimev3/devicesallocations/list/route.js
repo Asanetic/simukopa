@@ -19,6 +19,7 @@ import { mutateInputArray } from '../../beMonitor';
 import { validateRoleAccess } from '../../validateRoleAccess';
 import { processAuthToken } from '../../../auth/authManager';
 import { DevicesallocationsSchema as schema } from './DevicesallocationsSchema';
+import { syncDeviceStatus } from '../syncDeviceStatus';
 
 // schema.fields[0] and [1] are always the system PK columns (primkey, record_id)
 // — see db-cli.js. Resolve them here instead of hardcoding the column names,
@@ -209,6 +210,7 @@ export async function POST(request) {
     mutatedDataArray[recordIdCol] = newId;
 
     const result = await mosySqlInsert(schema.entity, mutatedDataArray, body);
+    await syncDeviceStatus(body.device_id);
 
     return Response.json({
       status: 'success',
@@ -254,7 +256,9 @@ export async function PUT(request) {
     const inputsArr = buildInputsArr();
     const mutatedDataArray = mutateInputArray(schema.entity, inputsArr, body, newId, authData);
 
+    const previous = await mosyQddata(schema.entity, primkeyCol, dataNodeValue);
     const result = await mosySqlUpdate(schema.entity, mutatedDataArray, body, `${primkeyCol}='${dataNodeValue}'`);
+    await syncDeviceStatus(previous?.device_id, body.device_id);
 
     // Only clean up the old file once the update actually persisted the
     // new one — never delete on a failed write.
@@ -300,7 +304,9 @@ export async function DELETE(request) {
     // there's no record left to read a stored media path from.
     const existingImagePaths = await getImageFieldPaths(dataNodeValue);
 
+    const removed = await mosyQddata(schema.entity, primkeyCol, dataNodeValue);
     const result = await mosySqlDelete(schema.entity, `where ${primkeyCol}='${dataNodeValue}'`);
+    await syncDeviceStatus(removed?.device_id);
 
     if (result) {
       await deleteFiles(Object.values(existingImagePaths));

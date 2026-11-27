@@ -4,11 +4,11 @@ import { hiveRoutes } from '../../../appConfigs/hiveRoutes';
 
 
 export async function generateMetadata({ searchParams }) {
-  const mosyTitle = "Paytriggersettings"//searchParams?.mosyTitle || "Tasks";
+  const mosyTitle = 'Lock Settings';
 
   return {
-    title: mosyTitle ? decodeURIComponent(mosyTitle) : `Paytriggersettings`,
-    description: 'supercrm Tasks',
+    title: mosyTitle ? decodeURIComponent(mosyTitle) : `Lock Settings`,
+    description: 'Lock Settings list',
     
     icons: {
       icon: `${hiveRoutes.hiveBaseRoute}/logo.png`

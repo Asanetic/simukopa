@@ -4,11 +4,11 @@ import LoansProfile from '../uiControl/LoansProfile';
 
 
 export async function generateMetadata({ searchParams }) {
-  const mosyTitle = "Loans profile"//searchParams?.mosyTitle || "Tasks";
+  const mosyTitle = 'Loan Profile';
 
   return {
-    title: mosyTitle ? decodeURIComponent(mosyTitle) : `Loans Profile`,
-    description: 'Loans profile / item details',
+    title: mosyTitle ? decodeURIComponent(mosyTitle) : `Loan Profile`,
+    description: 'Loan details',
     
     icons: {
       icon: `${hiveRoutes.hiveBaseRoute}/logo.png`

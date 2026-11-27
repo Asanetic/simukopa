@@ -15,6 +15,8 @@
  * register functions under those two keys, they will never fire.
  */
 
+import { commsActions } from "../../comms/commsActions";
+
 // <auto-relations:imports>
 import React from 'react';
 import { MosyCard } from "../../../components/MosyCard";
@@ -28,6 +30,8 @@ import { LoansSchema } from "../../loans/LoansSchema";
 
 
 const RemindershistoryActions = {
+  ...commsActions, // send_sms / call_contact
+
   // Bound by gridOptions.checkFunction in schema.js. Fires with every row
   // the user ticked in the grid's checkbox column. Swap the display-name
   // fallback chain for whatever field this module's rows actually have.
@@ -59,7 +63,7 @@ const RemindershistoryActions = {
   }),
 
   filter_remindershistory_deviceslist: (ctx) => openSmartMapFilter(ctx, {
-    title: 'Filter by devices list',
+    title: 'Filter by device',
     searchSchema: DeviceslistSchema,
     displayField: 'model_name',
     valueField: 'device_id',
@@ -106,7 +110,7 @@ const RemindershistoryActions = {
     MosyCard('', React.createElement(React.Fragment, null,
       React.createElement(DeviceslistList, {
         customProfilePath: '../deviceslist/profile',
-        title: `Devices list — ${row.model_name || ''}`,
+        title: `Device — ${row.model_name || ''}`,
         fixedQuery,
         hiddenActions: ['new'],
       }),

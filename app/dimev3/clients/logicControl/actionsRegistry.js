@@ -15,21 +15,19 @@
  * register functions under those two keys, they will never fire.
  */
 
+
+import { openIdScanner } from "../../../components/IdScanner";
+
+import { dimeActions } from "../../dime/dimeActions";
+
+import { commsActions } from "../../comms/commsActions";
+
 // <auto-relations:imports>
 import React from 'react';
 import { MosyCard } from "../../../components/MosyCard";
 import ViewAllLink from "../../../components/ViewAllLink";
-import { openEntityCreateModal, buildPresetFromRow } from "../../moduleControl/UiControl/EntityCreateModal";
-import DevicesallocationsProfile from "../../devicesallocations/uiControl/DevicesallocationsProfile";
-import LoansProfile from "../../loans/uiControl/LoansProfile";
-import LoansrepaymentsProfile from "../../loansrepayments/uiControl/LoansrepaymentsProfile";
-import RemindershistoryProfile from "../../remindershistory/uiControl/RemindershistoryProfile";
 import { openSmartTagFilter } from "../../moduleControl/UiControl/smartFilterActions";
 import { openSmartDateFilter } from "../../moduleControl/UiControl/smartFilterActions";
-import { DevicesallocationsSchema } from "../../devicesallocations/DevicesallocationsSchema";
-import { LoansSchema } from "../../loans/LoansSchema";
-import { LoansrepaymentsSchema } from "../../loansrepayments/LoansrepaymentsSchema";
-import { RemindershistorySchema } from "../../remindershistory/RemindershistorySchema";
 // </auto-relations:imports>
 
 
@@ -47,79 +45,20 @@ const ClientsActions = {
   // refresh, create, update, remove, filter, setFilterValue,
   // setAdvancedQuery, setDateRange, applyFilter, clearFilterValue }.
 
+  // Menu labels come from the schema; only filled values are written to the form.
+  scan_national_id: ({ setValue, schema }) => openIdScanner({
+    schema,
+    onApply: ({ values, portrait }) => {
+      Object.entries(values).forEach(([key, value]) => { if (value) setValue(key, value); });
+      if (portrait) setValue('photo', portrait);
+    },
+  }),
+
+  sync_client_dime: dimeActions.sync_client_dime,
+
+  ...commsActions, // send_sms / call_contact
+
   // <auto-relations:actions>
-  add_clients_devicesallocations: ({ rows, refresh }) => {
-    const row = rows?.[0];
-    if (!row?.client_id) return;
-    const fk = DevicesallocationsSchema.fields?.find((f) => f.key === 'client_id');
-    openEntityCreateModal({
-      ProfileComponent: DevicesallocationsProfile,
-      schema: DevicesallocationsSchema,
-      title: `New Devices allocation — ${row.name || row.client_id}`,
-      presetValues: {
-        ...buildPresetFromRow(row, [
-          { sourceKey: 'client_id', destKey: 'client_id', destSchema: DevicesallocationsSchema, labelValue: row.name },
-        ]),
-      },
-      lockedFields: ['client_id', fk?.labelKey].filter(Boolean), // mapped from the row: not shown, not editable, still saved
-      onSaved: refresh,
-    });
-  },
-
-  add_clients_loans: ({ rows, refresh }) => {
-    const row = rows?.[0];
-    if (!row?.client_id) return;
-    const fk = LoansSchema.fields?.find((f) => f.key === 'client_id');
-    openEntityCreateModal({
-      ProfileComponent: LoansProfile,
-      schema: LoansSchema,
-      title: `New Loan — ${row.name || row.client_id}`,
-      presetValues: {
-        ...buildPresetFromRow(row, [
-          { sourceKey: 'client_id', destKey: 'client_id', destSchema: LoansSchema, labelValue: row.name },
-        ]),
-      },
-      lockedFields: ['client_id', fk?.labelKey].filter(Boolean), // mapped from the row: not shown, not editable, still saved
-      onSaved: refresh,
-    });
-  },
-
-  add_clients_loansrepayments: ({ rows, refresh }) => {
-    const row = rows?.[0];
-    if (!row?.client_id) return;
-    const fk = LoansrepaymentsSchema.fields?.find((f) => f.key === 'client_id');
-    openEntityCreateModal({
-      ProfileComponent: LoansrepaymentsProfile,
-      schema: LoansrepaymentsSchema,
-      title: `New Loans repayment — ${row.name || row.client_id}`,
-      presetValues: {
-        ...buildPresetFromRow(row, [
-          { sourceKey: 'client_id', destKey: 'client_id', destSchema: LoansrepaymentsSchema, labelValue: row.name },
-        ]),
-      },
-      lockedFields: ['client_id', fk?.labelKey].filter(Boolean), // mapped from the row: not shown, not editable, still saved
-      onSaved: refresh,
-    });
-  },
-
-  add_clients_remindershistory: ({ rows, refresh }) => {
-    const row = rows?.[0];
-    if (!row?.client_id) return;
-    const fk = RemindershistorySchema.fields?.find((f) => f.key === 'client_id');
-    openEntityCreateModal({
-      ProfileComponent: RemindershistoryProfile,
-      schema: RemindershistorySchema,
-      title: `New Reminders history — ${row.name || row.client_id}`,
-      presetValues: {
-        ...buildPresetFromRow(row, [
-          { sourceKey: 'client_id', destKey: 'client_id', destSchema: RemindershistorySchema, labelValue: row.name },
-        ]),
-      },
-      lockedFields: ['client_id', fk?.labelKey].filter(Boolean), // mapped from the row: not shown, not editable, still saved
-      onSaved: refresh,
-    });
-  },
-
   filter_clients_country: (ctx) => openSmartTagFilter(ctx, {
     title: 'Filter by country',
     columnKey: 'country',
@@ -162,7 +101,7 @@ const ClientsActions = {
     MosyCard('', React.createElement(React.Fragment, null,
       React.createElement(DevicesallocationsList, {
         customProfilePath: '../devicesallocations/profile',
-        title: `Devices allocations — ${row.name || row.client_id}`,
+        title: `Allocations — ${row.name || row.client_id}`,
         fixedQuery,
         hiddenActions: ['new'],
       }),
@@ -200,7 +139,7 @@ const ClientsActions = {
     MosyCard('', React.createElement(React.Fragment, null,
       React.createElement(LoansrepaymentsList, {
         customProfilePath: '../loansrepayments/profile',
-        title: `Loans repayments — ${row.name || row.client_id}`,
+        title: `Payments — ${row.name || row.client_id}`,
         fixedQuery,
         hiddenActions: ['new'],
       }),
@@ -219,7 +158,7 @@ const ClientsActions = {
     MosyCard('', React.createElement(React.Fragment, null,
       React.createElement(RemindershistoryList, {
         customProfilePath: '../remindershistory/profile',
-        title: `Reminders history — ${row.name || row.client_id}`,
+        title: `Reminders — ${row.name || row.client_id}`,
         fixedQuery,
         hiddenActions: ['new'],
       }),

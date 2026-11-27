@@ -4,11 +4,11 @@ import DeviceslistProfile from '../uiControl/DeviceslistProfile';
 
 
 export async function generateMetadata({ searchParams }) {
-  const mosyTitle = "Deviceslist profile"//searchParams?.mosyTitle || "Tasks";
+  const mosyTitle = 'Device Profile';
 
   return {
-    title: mosyTitle ? decodeURIComponent(mosyTitle) : `Deviceslist Profile`,
-    description: 'Deviceslist profile / item details',
+    title: mosyTitle ? decodeURIComponent(mosyTitle) : `Device Profile`,
+    description: 'Device details',
     
     icons: {
       icon: `${hiveRoutes.hiveBaseRoute}/logo.png`

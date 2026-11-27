@@ -10,14 +10,30 @@
 // entity/fields/batchMutations/roles.
 
 import { getApiRoutes } from '../AppRoutes/apiRoutesHandler';
+import { mosyGetData } from '../../MosyUtils/hiveUtils';
+import ImeiField from './uiControl/ImeiField';
 // Use default base root (/)
 const apiRoutes = getApiRoutes();
 const moduleApi = apiRoutes.deviceslist.base;
 
+// Copies the prices of the newest device with the same model onto the form.
+async function fillModelPrices(model, setValue) {
+  if (!model) return;
+  const res = await mosyGetData({ endpoint: moduleApi, params: { searchAny: btoa(model), pageSize: '100', src: btoa('suggest') } });
+  const latest = (res?.data || [])
+    .filter((r) => r.model_name === model && (Number(r.buying_price) || Number(r.selling_price) || Number(r.installment_price)))
+    .sort((a, b) => b.primkey - a.primkey)[0];
+  if (!latest) return;
+  setValue('buying_price', latest.buying_price);
+  setValue('selling_price', latest.selling_price);
+  setValue('installment_price', latest.installment_price);
+}
+
 export const DeviceslistSchema = {
   entity: 'devices_list',              // DB table name; also drives default role names
                                      // (view_deviceslist / manage_deviceslist) and apiBase
-  label: 'Devices list',                 // optional, defaults to entity capitalized
+  label: 'Devices',
+  singular: 'Device',
   apiBase: moduleApi,
 
   //api endpint for importing data from csv
@@ -86,29 +102,29 @@ export const DeviceslistSchema = {
   profileActions: [
     { key: 'back', label: 'Back to list', icon: 'arrow-left', variant: 'outline-secondary', navigateTo: '/dimev3/deviceslist/list', grid: false, form: true },
     { key: 'save', label: 'Save', icon: 'save', variant: 'primary', grid: false, form: true, rowAction: false },
-    { key: 'delete', label: 'Delete', icon: 'trash', variant: 'outline-danger', confirm: 'Are you sure you want to delete this devices list?', editOnly: true, grid: false, form: true, rowAction: true, role: 'manage_deviceslist' },
+    { key: 'delete', label: 'Delete', icon: 'trash', variant: 'outline-danger', confirm: 'Are you sure you want to delete this device?', editOnly: true, grid: false, form: true, rowAction: true, role: 'manage_deviceslist' },
     { key: 'view', label: 'View more', icon: 'edit', rowAction: true },
-    { key: 'new', label: 'New Devices list', icon: 'plus', variant: 'outline-primary', navigateTo: '/dimev3/deviceslist/profile', grid: true, form: false, rowAction: false },
+    { key: 'new', label: 'New Device', icon: 'plus', variant: 'outline-primary', navigateTo: '/dimev3/deviceslist/profile', grid: true, form: false, rowAction: false },
     { key: 'clone', label: 'Clone Record', icon: 'copy', variant: 'outline-secondary', editOnly: true, grid: false, form: true, rowAction: false, role: 'manage_deviceslist' },
     //{ key: 'filterByDate', label: 'Filter by date', icon: 'calendar', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false },
+
+    // Dime (app/dimev3/dime)
+    { key: 'allocate_device', label: 'Allocate device', icon: 'exchange', variant: 'primary', type: 'action', editOnly: true, grid: false, form: true, rowAction: true, role: 'manage_deviceslist' },
+    { key: 'lock_device', label: 'Lock device', icon: 'lock', variant: 'outline-danger', type: 'action', editOnly: true, grid: false, form: true, rowAction: true, role: 'manage_deviceslist' },
+    { key: 'unlock_device', label: 'Unlock device', icon: 'unlock', variant: 'outline-success', type: 'action', editOnly: true, grid: false, form: true, rowAction: true, role: 'manage_deviceslist' },
 
     // Related-record buttons (view_<from>_<to>) are written between these two
     // lines by build-relations.js. Anything inside is regenerated on every run;
     // put hand-written actions OUTSIDE the markers.
     // <auto-relations:actions>
-    { key: 'add_deviceslist_devicesallocations', label: 'Add Devices allocation', icon: 'plus', form: true, grid: false, rowAction: false, editOnly: true },
-    { key: 'add_deviceslist_loans', label: 'Add Loan', icon: 'plus', form: true, grid: false, rowAction: false, editOnly: true },
-    { key: 'add_deviceslist_loansrepayments', label: 'Add Loans repayment', icon: 'plus', form: true, grid: false, rowAction: false, editOnly: true },
-    { key: 'add_deviceslist_paytriggerlogs', label: 'Add Paytrigger log', icon: 'plus', form: true, grid: false, rowAction: false, editOnly: true },
-    { key: 'add_deviceslist_remindershistory', label: 'Add Reminders history', icon: 'plus', form: true, grid: false, rowAction: false, editOnly: true },
     { key: 'filter_deviceslist_lock_status', label: 'Filter by lock status', icon: 'tag', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false },
     { key: 'filter_deviceslist_purchase_date', label: 'Filter by purchase date', icon: 'calendar', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false },
     { key: 'filter_deviceslist_status', label: 'Filter by status', icon: 'tag', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false },
-    { key: 'view_deviceslist_devicesallocations', label: 'View Devices allocations', icon: 'list', form: true, grid: false, rowAction: true, editOnly: true, role: 'view_devicesallocations' },
+    { key: 'view_deviceslist_devicesallocations', label: 'View Allocations', icon: 'list', form: true, grid: false, rowAction: true, editOnly: true, role: 'view_devicesallocations' },
     { key: 'view_deviceslist_loans', label: 'View Loans', icon: 'list', form: true, grid: false, rowAction: true, editOnly: true, role: 'view_loans' },
-    { key: 'view_deviceslist_loansrepayments', label: 'View Loans repayments', icon: 'list', form: true, grid: false, rowAction: true, editOnly: true, role: 'view_loansrepayments' },
-    { key: 'view_deviceslist_paytriggerlogs', label: 'View Paytrigger logs', icon: 'list', form: true, grid: false, rowAction: true, editOnly: true, role: 'view_paytriggerlogs' },
-    { key: 'view_deviceslist_remindershistory', label: 'View Reminders history', icon: 'list', form: true, grid: false, rowAction: true, editOnly: true, role: 'view_remindershistory' },
+    { key: 'view_deviceslist_loansrepayments', label: 'View Payments', icon: 'list', form: true, grid: false, rowAction: true, editOnly: true, role: 'view_loansrepayments' },
+    { key: 'view_deviceslist_paytriggerlogs', label: 'View Lock Logs', icon: 'list', form: true, grid: false, rowAction: true, editOnly: true, role: 'view_paytriggerlogs' },
+    { key: 'view_deviceslist_remindershistory', label: 'View Reminders', icon: 'list', form: true, grid: false, rowAction: true, editOnly: true, role: 'view_remindershistory' },
     // </auto-relations:actions>
   ],
 
@@ -122,38 +138,42 @@ export const DeviceslistSchema = {
   // uncomment and point at a real component when a field needs custom UI
   // (see SCHEMA-SPEC.md for the full pattern, e.g. companies/schema.js).
   customBlocks: [
+    { key: 'imei1_scan', component: ImeiField, target: 'imei1', label: 'IMEI1', colSpan: 4 },
+    { key: 'imei2_scan', component: ImeiField, target: 'imei2', label: 'IMEI2', colSpan: 4 },
     // { key: 'some_field', component: SomeComponent, colSpan: 7 },
   ],
 
   fieldGroups: [],
   // Field keys shown as columns in list view, in display order.
-  showInList: ['row_count', 'photo', 'model_name', 'brand_name', 'imei1', 'imei2', 'buying_price', 'selling_price'],
+  showInList: ['row_count', 'photo', 'imei_photo', 'model_name', 'brand_name', 'status', 'imei1', 'imei2', 'buying_price', 'selling_price'],
 
   //export columns these columns are used to generate upload csv template file
   exportColumns: ['device_id', 'model_name', 'brand_name', 'imei1', 'imei2', 'buying_price', 'selling_price', 'installment_price'],
 
   sections: [
-    { key: 'uploads', label: 'Photos & Files', columns: 3, fields: ['photo'] },
-    { key: 'basic_information', label: 'Basic Information', columns: 3, fields: ['model_name', 'brand_name', 'imei1', 'imei2', 'buying_price', 'selling_price', 'installment_price'] },
-    { key: 'other_details', label: 'Other Details', columns: 3, fields: ['lock_status', 'location', 'status', 'purchase_date', 'remark'] },
+    { key: 'uploads', label: 'Photos & Files', columns: 3, fields: ['photo', 'imei_photo'] },
+    { key: 'device_details', label: 'Device Details', columns: 3, fields: ['model_name', 'brand_name', 'purchase_date', 'imei1_scan', 'imei2_scan', 'remark'] },
+    { key: 'pricing', label: 'Pricing', columns: 3, fields: ['buying_price', 'selling_price'] },
+    { key: 'system', label: 'System', columns: 3, fields: ['status', 'lock_status', 'location'] },
   ],
 
   fields: [
     // key: DB column name | label: shown on screen | type: drives input + SQL type
     { key: 'primkey', label: 'Primkey', type: 'number', system: true, editable: false },
     { key: 'device_id', label: 'Device Id', type: 'text', system: true, editable: false },
-    { key: 'photo', label: 'Photo', type: 'image', colSpan: 12, imageClass: 'useravatar_120' },
-    { key: 'model_name', label: 'Model Name', type: 'text', title: true, required: true },
-    { key: 'brand_name', label: 'Brand Name', type: 'text', title: true },
+    { key: 'photo', label: 'Mobile Photo', type: 'image', colSpan: 6, imageClass: 'useravatar_120' },
+    { key: 'imei_photo', label: 'IMEI Photo', type: 'image', colSpan: 6, imageClass: 'useravatar_120' },
+    { key: 'model_name', label: 'Model Name', type: 'groupedSelect', endpoint: moduleApi, groupByField: 'model_name', onPick: fillModelPrices, title: true, required: true },
+    { key: 'brand_name', label: 'Brand Name', type: 'groupedSelect', endpoint: moduleApi, groupByField: 'brand_name', title: true },
     { key: 'imei1', label: 'Imei1', type: 'text' },
     { key: 'imei2', label: 'Imei2', type: 'text' },
     { key: 'buying_price', label: 'Buying Price', type: 'money', sum: true },
     { key: 'selling_price', label: 'Selling Price', type: 'money', sum: true },
     { key: 'installment_price', label: 'Installment Price', type: 'money', sum: true },
-    { key: 'lock_status', label: 'Lock Status', type: 'groupedSelect', endpoint: moduleApi, groupByField: 'lock_status' },
+    { key: 'lock_status', label: 'Lock Status', type: 'groupedSelect', endpoint: moduleApi, groupByField: 'lock_status', editable: false, defaultValue: 'unlocked' } /* set by lock/unlock processes */,
     //   ↑ colour it: add  badges: { active: 'green', inactive: 'red', pending: 'amber' }  inside the braces above
-    { key: 'location', label: 'Location', type: 'text' },
-    { key: 'status', label: 'Status', type: 'groupedSelect', endpoint: moduleApi, groupByField: 'status' },
+    { key: 'location', label: 'Location', type: 'text', editable: false },
+    { key: 'status', label: 'Status', type: 'select', options: ['available', 'issued'], defaultValue: 'available', editable: false, badges: { available: 'green', issued: 'amber' } },
     //   ↑ colour it: add  badges: { active: 'green', inactive: 'red', pending: 'amber' }  inside the braces above
     { key: 'purchase_date', label: 'Purchase Date', type: 'datetime' },
     { key: 'remark', label: 'Remark', type: 'textarea', colSpan: 12 },

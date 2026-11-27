@@ -18,7 +18,8 @@ const moduleApi = apiRoutes.paytriggerlogs.base;
 export const PaytriggerlogsSchema = {
   entity: 'paytrigger_logs',              // DB table name; also drives default role names
                                      // (view_paytriggerlogs / manage_paytriggerlogs) and apiBase
-  label: 'Paytrigger logs',                 // optional, defaults to entity capitalized
+  label: 'Lock Logs',
+  singular: 'Lock Log',
   apiBase: moduleApi,
 
   //api endpint for importing data from csv
@@ -87,9 +88,9 @@ export const PaytriggerlogsSchema = {
   profileActions: [
     { key: 'back', label: 'Back to list', icon: 'arrow-left', variant: 'outline-secondary', navigateTo: '/dimev3/paytriggerlogs/list', grid: false, form: true },
     { key: 'save', label: 'Save', icon: 'save', variant: 'primary', grid: false, form: true, rowAction: false },
-    { key: 'delete', label: 'Delete', icon: 'trash', variant: 'outline-danger', confirm: 'Are you sure you want to delete this paytrigger log?', editOnly: true, grid: false, form: true, rowAction: true, role: 'manage_paytriggerlogs' },
+    { key: 'delete', label: 'Delete', icon: 'trash', variant: 'outline-danger', confirm: 'Are you sure you want to delete this lock log?', editOnly: true, grid: false, form: true, rowAction: true, role: 'manage_paytriggerlogs' },
     { key: 'view', label: 'View more', icon: 'edit', rowAction: true },
-    { key: 'new', label: 'New Paytrigger log', icon: 'plus', variant: 'outline-primary', navigateTo: '/dimev3/paytriggerlogs/profile', grid: true, form: false, rowAction: false },
+    { key: 'new', label: 'New Lock Log', icon: 'plus', variant: 'outline-primary', navigateTo: '/dimev3/paytriggerlogs/profile', grid: false, form: false, rowAction: false },
     { key: 'clone', label: 'Clone Record', icon: 'copy', variant: 'outline-secondary', editOnly: true, grid: false, form: true, rowAction: false, role: 'manage_paytriggerlogs' },
     //{ key: 'filterByDate', label: 'Filter by date', icon: 'calendar', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false },
 
@@ -98,10 +99,10 @@ export const PaytriggerlogsSchema = {
     // put hand-written actions OUTSIDE the markers.
     // <auto-relations:actions>
     { key: 'filter_paytriggerlogs_date', label: 'Filter by date', icon: 'calendar', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false },
-    { key: 'filter_paytriggerlogs_deviceslist', label: 'Filter by Devices list', icon: 'filter', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false, role: 'view_deviceslist' },
+    { key: 'filter_paytriggerlogs_deviceslist', label: 'Filter by device', icon: 'filter', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false, role: 'view_deviceslist' },
     { key: 'filter_paytriggerlogs_log_type', label: 'Filter by log type', icon: 'tag', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false },
     { key: 'filter_paytriggerlogs_status', label: 'Filter by status', icon: 'tag', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false },
-    { key: 'view_paytriggerlogs_deviceslist_profile', label: 'View Devices list', icon: 'list', form: true, grid: false, rowAction: true, editOnly: true, role: 'view_deviceslist' },
+    { key: 'view_paytriggerlogs_deviceslist_profile', label: 'View Device', icon: 'list', form: true, grid: false, rowAction: true, editOnly: true, role: 'view_deviceslist' },
     // </auto-relations:actions>
   ],
 

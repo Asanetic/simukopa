@@ -9,11 +9,11 @@ import { RemindershistorySchema } from '../RemindershistorySchema';
 const apiRoutes = getApiRoutes()
 
 export async function generateMetadata({ searchParams }) {
-  const mosyTitle = 'Import Remindershistory data ';
+  const mosyTitle = 'Import Reminders';
 
   return {
     title: mosyTitle ,
-    description: 'Import csv data',
+    description: 'Import reminders from CSV',
     
     icons: {
         icon: `${hiveRoutes.hiveBaseRoute}/logo.png`

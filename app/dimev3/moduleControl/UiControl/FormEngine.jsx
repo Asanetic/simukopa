@@ -4,7 +4,7 @@ import { useState, useRef } from 'react';
 export function useFormEngine(schema, initialValues = {}) {
   const buildDefaults = (source) => {
     const defaults = {};
-    schema.fields.forEach((f) => { defaults[f.key] = source[f.key] ?? ''; });
+    schema.fields.forEach((f) => { defaults[f.key] = source[f.key] ?? f.defaultValue ?? ''; });
     return defaults;
   };
 

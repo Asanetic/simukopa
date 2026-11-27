@@ -28,8 +28,8 @@ export default function RemindershistoryProfile({ id: idProp, onDone, hiddenActi
   return (
     <DynamicFormPro
       controller={form}
-      eyebrow={form.isEditing ? `${schema.label}  Profile` : `${schema.label}  Directory`}
-      title={form.isEditing ? mosyGetSchemaTitle(schema, form.values, '') : `New ${schema.label}`}
+      eyebrow={form.isEditing ? `${schema.singular || schema.label} Profile` : schema.label}
+      title={form.isEditing ? mosyGetSchemaTitle(schema, form.values, '') : `New ${schema.singular || schema.label}`}
       hiddenActions={hiddenActions}
     />
   );

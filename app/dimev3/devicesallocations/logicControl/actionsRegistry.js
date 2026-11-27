@@ -15,6 +15,8 @@
  * register functions under those two keys, they will never fire.
  */
 
+import { dimeActions } from "../../dime/dimeActions";
+
 // <auto-relations:imports>
 import React from 'react';
 import { MosyCard } from "../../../components/MosyCard";
@@ -42,6 +44,8 @@ const DevicesallocationsActions = {
   // refresh, create, update, remove, filter, setFilterValue,
   // setAdvancedQuery, setDateRange, applyFilter, clearFilterValue }.
 
+  ...(({ lock_device, unlock_device }) => ({ lock_device, unlock_device }))(dimeActions),
+
   // <auto-relations:actions>
   filter_devicesallocations_allocation_date: (ctx) => openSmartDateFilter(ctx, {
     title: 'Filter by allocation date',
@@ -60,7 +64,7 @@ const DevicesallocationsActions = {
   }),
 
   filter_devicesallocations_deviceslist: (ctx) => openSmartMapFilter(ctx, {
-    title: 'Filter by devices list',
+    title: 'Filter by device',
     searchSchema: DeviceslistSchema,
     displayField: 'model_name',
     valueField: 'device_id',
@@ -113,7 +117,7 @@ const DevicesallocationsActions = {
     MosyCard('', React.createElement(React.Fragment, null,
       React.createElement(DeviceslistList, {
         customProfilePath: '../deviceslist/profile',
-        title: `Devices list — ${row.model_name || ''}`,
+        title: `Device — ${row.model_name || ''}`,
         fixedQuery,
         hiddenActions: ['new'],
       }),

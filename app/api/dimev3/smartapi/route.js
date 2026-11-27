@@ -3,6 +3,7 @@
 import { processAuthToken } from "../../auth/authManager";
 import { logUtilCall } from "../commscontrol/calls/mosy-call-utils";
 import { sendUtilMessage } from "../commscontrol/messages/send-util-message";
+import { sendReminderSms } from "../commscontrol/messages/send-reminder-sms";
 import { createPayrequest } from "../smartpaymentipn/generate-request";
 
 // ================================
@@ -12,6 +13,7 @@ import { createPayrequest } from "../smartpaymentipn/generate-request";
 // One map. One truth.
 const ACTIONS = {
   sendUtilMessage,
+  sendReminderSms,
   logUtilCall,
   createPayrequest
 };

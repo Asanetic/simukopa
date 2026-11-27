@@ -9,11 +9,11 @@ import { ClientsSchema } from '../ClientsSchema';
 const apiRoutes = getApiRoutes()
 
 export async function generateMetadata({ searchParams }) {
-  const mosyTitle = 'Import Clients data ';
+  const mosyTitle = 'Import Clients';
 
   return {
     title: mosyTitle ,
-    description: 'Import csv data',
+    description: 'Import clients from CSV',
     
     icons: {
         icon: `${hiveRoutes.hiveBaseRoute}/logo.png`

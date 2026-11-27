@@ -18,7 +18,8 @@ const moduleApi = apiRoutes.devicesallocations.base;
 export const DevicesallocationsSchema = {
   entity: 'devices_allocations',              // DB table name; also drives default role names
                                      // (view_devicesallocations / manage_devicesallocations) and apiBase
-  label: 'Devices allocations',                 // optional, defaults to entity capitalized
+  label: 'Allocations',
+  singular: 'Allocation',
   apiBase: moduleApi,
 
   //api endpint for importing data from csv
@@ -87,11 +88,15 @@ export const DevicesallocationsSchema = {
   profileActions: [
     { key: 'back', label: 'Back to list', icon: 'arrow-left', variant: 'outline-secondary', navigateTo: '/dimev3/devicesallocations/list', grid: false, form: true },
     { key: 'save', label: 'Save', icon: 'save', variant: 'primary', grid: false, form: true, rowAction: false },
-    { key: 'delete', label: 'Delete', icon: 'trash', variant: 'outline-danger', confirm: 'Are you sure you want to delete this devices allocation?', editOnly: true, grid: false, form: true, rowAction: true, role: 'manage_devicesallocations' },
+    { key: 'delete', label: 'Delete', icon: 'trash', variant: 'outline-danger', confirm: 'Are you sure you want to delete this allocation?', editOnly: true, grid: false, form: true, rowAction: true, role: 'manage_devicesallocations' },
     { key: 'view', label: 'View more', icon: 'edit', rowAction: true },
-    { key: 'new', label: 'New Devices allocation', icon: 'plus', variant: 'outline-primary', navigateTo: '/dimev3/devicesallocations/profile', grid: true, form: false, rowAction: false },
+    { key: 'new', label: 'New Allocation', icon: 'plus', variant: 'outline-primary', navigateTo: '/dimev3/devicesallocations/profile', grid: false, form: false, rowAction: false },
     { key: 'clone', label: 'Clone Record', icon: 'copy', variant: 'outline-secondary', editOnly: true, grid: false, form: true, rowAction: false, role: 'manage_devicesallocations' },
     //{ key: 'filterByDate', label: 'Filter by date', icon: 'calendar', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false },
+
+    // Dime (app/dimev3/dime)
+    { key: 'lock_device', label: 'Lock device', icon: 'lock', variant: 'outline-danger', type: 'action', editOnly: true, grid: false, form: true, rowAction: true, role: 'manage_deviceslist' },
+    { key: 'unlock_device', label: 'Unlock device', icon: 'unlock', variant: 'outline-success', type: 'action', editOnly: true, grid: false, form: true, rowAction: true, role: 'manage_deviceslist' },
 
     // Related-record buttons (view_<from>_<to>) are written between these two
     // lines by build-relations.js. Anything inside is regenerated on every run;
@@ -99,11 +104,11 @@ export const DevicesallocationsSchema = {
     // <auto-relations:actions>
     { key: 'filter_devicesallocations_allocation_date', label: 'Filter by allocation date', icon: 'calendar', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false },
     { key: 'filter_devicesallocations_clients', label: 'Filter by Client', icon: 'filter', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false, role: 'view_clients' },
-    { key: 'filter_devicesallocations_deviceslist', label: 'Filter by Devices list', icon: 'filter', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false, role: 'view_deviceslist' },
+    { key: 'filter_devicesallocations_deviceslist', label: 'Filter by device', icon: 'filter', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false, role: 'view_deviceslist' },
     { key: 'filter_devicesallocations_loans', label: 'Filter by Loan', icon: 'filter', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false, role: 'view_loans' },
     { key: 'filter_devicesallocations_status', label: 'Filter by status', icon: 'tag', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false },
     { key: 'view_devicesallocations_clients_profile', label: 'View Client', icon: 'list', form: true, grid: false, rowAction: true, editOnly: true, role: 'view_clients' },
-    { key: 'view_devicesallocations_deviceslist_profile', label: 'View Devices list', icon: 'list', form: true, grid: false, rowAction: true, editOnly: true, role: 'view_deviceslist' },
+    { key: 'view_devicesallocations_deviceslist_profile', label: 'View Device', icon: 'list', form: true, grid: false, rowAction: true, editOnly: true, role: 'view_deviceslist' },
     { key: 'view_devicesallocations_loans_profile', label: 'View Loan', icon: 'list', form: true, grid: false, rowAction: true, editOnly: true, role: 'view_loans' },
     // </auto-relations:actions>
   ],

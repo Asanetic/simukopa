@@ -4,11 +4,11 @@ import { hiveRoutes } from '../../../appConfigs/hiveRoutes';
 
 
 export async function generateMetadata({ searchParams }) {
-  const mosyTitle = "Clients"//searchParams?.mosyTitle || "Tasks";
+  const mosyTitle = 'Clients';
 
   return {
     title: mosyTitle ? decodeURIComponent(mosyTitle) : `Clients`,
-    description: 'supercrm Tasks',
+    description: 'Clients list',
     
     icons: {
       icon: `${hiveRoutes.hiveBaseRoute}/logo.png`

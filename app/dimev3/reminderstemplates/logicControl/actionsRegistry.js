@@ -15,11 +15,15 @@
  * register functions under those two keys, they will never fire.
  */
 
+import { commsActions } from "../../comms/commsActions";
+
 // <auto-relations:imports>
 // </auto-relations:imports>
 
 
 const ReminderstemplatesActions = {
+  ...commsActions, // send_sms / call_contact
+
   // Bound by gridOptions.checkFunction in schema.js. Fires with every row
   // the user ticked in the grid's checkbox column. Swap the display-name
   // fallback chain for whatever field this module's rows actually have.

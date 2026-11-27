@@ -4,11 +4,11 @@ import { hiveRoutes } from '../../../appConfigs/hiveRoutes';
 
 
 export async function generateMetadata({ searchParams }) {
-  const mosyTitle = "Remindershistory"//searchParams?.mosyTitle || "Tasks";
+  const mosyTitle = 'Reminders';
 
   return {
-    title: mosyTitle ? decodeURIComponent(mosyTitle) : `Remindershistory`,
-    description: 'supercrm Tasks',
+    title: mosyTitle ? decodeURIComponent(mosyTitle) : `Reminders`,
+    description: 'Reminders list',
     
     icons: {
       icon: `${hiveRoutes.hiveBaseRoute}/logo.png`

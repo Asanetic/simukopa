@@ -3,6 +3,7 @@ import { magicRandomStr, mosySqlInsert, processImport } from "../../../apiUtils/
 import { processAuthToken } from "../../../auth/authManager";
 import { mutateInputArray } from "../../beMonitor";
 import { DevicesallocationsSchema as schema } from '../list/DevicesallocationsSchema';
+import { syncDeviceStatus } from '../syncDeviceStatus';
 
 //role access control 
 
@@ -53,6 +54,7 @@ export async function POST(req) {
 
       const insertResult = await mosySqlInsert(`${schema.entity}`, mutatedObj, req);
       insertResults.push(insertResult);
+      await syncDeviceStatus(node.device_id);
     }
 
     return new Response(

@@ -9,11 +9,11 @@ import { LoansplansSchema } from '../LoansplansSchema';
 const apiRoutes = getApiRoutes()
 
 export async function generateMetadata({ searchParams }) {
-  const mosyTitle = 'Import Loansplans data ';
+  const mosyTitle = 'Import Loan Plans';
 
   return {
     title: mosyTitle ,
-    description: 'Import csv data',
+    description: 'Import loan plans from CSV',
     
     icons: {
         icon: `${hiveRoutes.hiveBaseRoute}/logo.png`

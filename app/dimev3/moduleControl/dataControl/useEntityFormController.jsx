@@ -73,9 +73,13 @@ function resolveTemplateRoles(schema) {
 export function useEntityFormController(
   schema,
   moduleActions,
-  { id, onDone, redirectOnDelete, initialValues, syncUrl = true } = {} // syncUrl:false = never write the dataNode param into the page URL (self-contained MosyCard forms)
+  { id: idProp, onDone, redirectOnDelete, initialValues, syncUrl = true } = {} // syncUrl:false = never write the dataNode param into the page URL (self-contained MosyCard forms)
 ) {
 
+  // With syncUrl:false (create modals) the URL never carries the saved record's node, so remember it here —
+  // the form still flips to edit after its first save, but nothing leaks into the page URL for the next modal.
+  const [createdId, setCreatedId] = useState(null);
+  const id = idProp || createdId;
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -175,9 +179,10 @@ export function useEntityFormController(
   // already use — one registry, one place to add "activate_account",
   // "disable_account", "send_reminder", etc.
   const runAction = useCallback(async (key) => {
-    if (!record) return { ok: false, reload: false };
-    const result = normalizeActionResult(await runRegisteredAction(moduleActions, key, {
-      rows: [record],
+        const result = normalizeActionResult(await runRegisteredAction(moduleActions, key, {
+      rows: record ? [record] : [],
+      setValue: form.setValue,
+      values: form.values,
       schema,
       router,
       refresh: async () => { if (id) setRecord(await c.getOne(id)); },
@@ -192,7 +197,7 @@ export function useEntityFormController(
     }
     if (result.navigateTo) router.push(result.navigateTo);
     return result;
-  }, [record, schema, router, id, c]);
+  }, [record, form.setValue, form.values, schema, router, id, c]);
 
   const cloneRecord = useCallback(async () => {
     if (!record) return { ok: false };
@@ -245,6 +250,7 @@ export function useEntityFormController(
   //   { key: '<anythingElse>' }          -> routes through actionsRegistry.js
   const actions = (schema.profileActions || [])
     .filter((a) => a.form) // only entries explicitly flagged for the profile/form toolbar
+    .filter((a) => !a.showIf || a.showIf(record)) // per-record visibility
     .filter((a) => !a.editOnly || isEditing) // e.g. Delete/Clone only make sense once a record exists
     .filter((a) => !a.role || mosyACTRLHasRole(a.role)) // UI-only gate — no role required is the default, same as before this existed
     .map((a) => ({
@@ -366,7 +372,8 @@ export function useEntityFormController(
         const dataNodeParam = `${schema.entity}_dataNode`;
         const token = typeof window !== 'undefined' ? window.btoa(String(result.id)) : String(result.id);
          const params = new URLSearchParams(searchParams.toString());
-        if (syncUrl && params.get(dataNodeParam) !== token) {
+        if (!syncUrl) setCreatedId(token);
+        else if (params.get(dataNodeParam) !== token) {
           params.set(dataNodeParam, token);
           router.push(`${pathname}?${params.toString()}`, { scroll: false });
         }

@@ -18,7 +18,8 @@ const moduleApi = apiRoutes.loans.base;
 export const LoansSchema = {
   entity: 'loans',              // DB table name; also drives default role names
                                      // (view_loans / manage_loans) and apiBase
-  label: 'Loans',                 // optional, defaults to entity capitalized
+  label: 'Loans',
+  singular: 'Loan',
   apiBase: moduleApi,
 
   //api endpint for importing data from csv
@@ -86,31 +87,28 @@ export const LoansSchema = {
 
   profileActions: [
     { key: 'back', label: 'Back to list', icon: 'arrow-left', variant: 'outline-secondary', navigateTo: '/dimev3/loans/list', grid: false, form: true },
-    { key: 'save', label: 'Save', icon: 'save', variant: 'primary', grid: false, form: true, rowAction: false },
-    { key: 'delete', label: 'Delete', icon: 'trash', variant: 'outline-danger', confirm: 'Are you sure you want to delete this loan?', editOnly: true, grid: false, form: true, rowAction: true, role: 'manage_loans' },
+    { key: 'save', label: 'Save', icon: 'save', variant: 'primary', grid: false, form: false, rowAction: false },
+    { key: 'delete', label: 'Delete', icon: 'trash', variant: 'outline-danger', confirm: 'Are you sure you want to delete this loan?', editOnly: true, grid: false, form: false, rowAction: false, role: 'manage_loans' },
     { key: 'view', label: 'View more', icon: 'edit', rowAction: true },
-    { key: 'new', label: 'New Loan', icon: 'plus', variant: 'outline-primary', navigateTo: '/dimev3/loans/profile', grid: true, form: false, rowAction: false },
-    { key: 'clone', label: 'Clone Record', icon: 'copy', variant: 'outline-secondary', editOnly: true, grid: false, form: true, rowAction: false, role: 'manage_loans' },
+    { key: 'new', label: 'New Loan', icon: 'plus', variant: 'outline-primary', navigateTo: '/dimev3/loans/profile', grid: false, form: false, rowAction: false },
+    { key: 'clone', label: 'Clone Record', icon: 'copy', variant: 'outline-secondary', editOnly: true, grid: false, form: false, rowAction: false, role: 'manage_loans' },
     //{ key: 'filterByDate', label: 'Filter by date', icon: 'calendar', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false },
 
     // Related-record buttons (view_<from>_<to>) are written between these two
     // lines by build-relations.js. Anything inside is regenerated on every run;
     // put hand-written actions OUTSIDE the markers.
     // <auto-relations:actions>
-    { key: 'add_loans_devicesallocations', label: 'Add Devices allocation', icon: 'plus', form: true, grid: false, rowAction: false, editOnly: true },
-    { key: 'add_loans_loansrepayments', label: 'Add Loans repayment', icon: 'plus', form: true, grid: false, rowAction: false, editOnly: true },
-    { key: 'add_loans_remindershistory', label: 'Add Reminders history', icon: 'plus', form: true, grid: false, rowAction: false, editOnly: true },
     { key: 'filter_loans_clients', label: 'Filter by Client', icon: 'filter', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false, role: 'view_clients' },
     { key: 'filter_loans_date_issued', label: 'Filter by date issued', icon: 'calendar', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false },
-    { key: 'filter_loans_deviceslist', label: 'Filter by Devices list', icon: 'filter', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false, role: 'view_deviceslist' },
+    { key: 'filter_loans_deviceslist', label: 'Filter by device', icon: 'filter', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false, role: 'view_deviceslist' },
     { key: 'filter_loans_duration_type', label: 'Filter by duration type', icon: 'tag', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false },
     { key: 'filter_loans_last_payment_date', label: 'Filter by last payment date', icon: 'calendar', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false },
     { key: 'filter_loans_next_payment_date', label: 'Filter by next payment date', icon: 'calendar', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false },
     { key: 'view_loans_clients_profile', label: 'View Client', icon: 'list', form: true, grid: false, rowAction: true, editOnly: true, role: 'view_clients' },
-    { key: 'view_loans_devicesallocations', label: 'View Devices allocations', icon: 'list', form: true, grid: false, rowAction: true, editOnly: true, role: 'view_devicesallocations' },
-    { key: 'view_loans_deviceslist_profile', label: 'View Devices list', icon: 'list', form: true, grid: false, rowAction: true, editOnly: true, role: 'view_deviceslist' },
-    { key: 'view_loans_loansrepayments', label: 'View Loans repayments', icon: 'list', form: true, grid: false, rowAction: true, editOnly: true, role: 'view_loansrepayments' },
-    { key: 'view_loans_remindershistory', label: 'View Reminders history', icon: 'list', form: true, grid: false, rowAction: true, editOnly: true, role: 'view_remindershistory' },
+    { key: 'view_loans_devicesallocations', label: 'View Allocations', icon: 'list', form: true, grid: false, rowAction: true, editOnly: true, role: 'view_devicesallocations' },
+    { key: 'view_loans_deviceslist_profile', label: 'View Device', icon: 'list', form: true, grid: false, rowAction: true, editOnly: true, role: 'view_deviceslist' },
+    { key: 'view_loans_loansrepayments', label: 'View Payments', icon: 'list', form: true, grid: false, rowAction: true, editOnly: true, role: 'view_loansrepayments' },
+    { key: 'view_loans_remindershistory', label: 'View Reminders', icon: 'list', form: true, grid: false, rowAction: true, editOnly: true, role: 'view_remindershistory' },
     // </auto-relations:actions>
   ],
 
@@ -206,7 +204,7 @@ export const LoansSchema = {
     // ─────────────────────────────────────────────────────────────
 
     //  live search field sample
-  ],
+  ].map((f) => ({ ...f, editable: false })), // read-only profile: remove .map to make fields editable
 
   filters: [
     { key: 'all', label: 'All', query: {} },

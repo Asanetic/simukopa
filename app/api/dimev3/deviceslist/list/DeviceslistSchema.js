@@ -19,9 +19,10 @@ export const DeviceslistSchema = {
     // UI-only, lives in the frontend schema)
     { key: 'primkey', type: 'number', system: true, editable: false },
     { key: 'device_id', type: 'text', system: true, editable: false },
-    { key: 'photo', type: 'image', colSpan: 12, imageClass: 'useravatar_120' },
-    { key: 'model_name', type: 'text', title: true, required: true, searchable: true },
-    { key: 'brand_name', type: 'text', title: true, searchable: true },
+    { key: 'photo', type: 'image', colSpan: 6, imageClass: 'useravatar_120' },
+    { key: 'imei_photo', type: 'image', colSpan: 6, imageClass: 'useravatar_120' },
+    { key: 'model_name', type: 'groupedSelect', endpoint: '/api/dimev3/deviceslist/list', groupByField: 'model_name', title: true, required: true, searchable: true },
+    { key: 'brand_name', type: 'groupedSelect', endpoint: '/api/dimev3/deviceslist/list', groupByField: 'brand_name', title: true, searchable: true },
     { key: 'imei1', type: 'text', searchable: true },
     { key: 'imei2', type: 'text', searchable: true },
     { key: 'buying_price', type: 'money', sum: true },
