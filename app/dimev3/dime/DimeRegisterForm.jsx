@@ -3,6 +3,7 @@ import { useState } from 'react';
 import DimeResultView from '../../integrations/dime/DimeResultView';
 import { confirmLive } from './confirmLive';
 import { dimePost } from './dimeApi';
+import { announce } from './announce';
 
 const FIELDS = [
   ['first_name', 'First name', 'text', 30],
@@ -54,8 +55,16 @@ export default function DimeRegisterForm({ initial, clientId = '', sample, onDon
     setBusy(true); setError(''); setReply(null);
     const res = await dimePost({ action: 'register', clientId, customer: values });
     setBusy(false);
-    if (res?.status !== 'success') { setError(res?.message || 'The request failed.'); return; }
+    if (res?.status !== 'success') {
+      const message = res?.message || 'The request failed.';
+      setError(message);
+      announce('fail', `Customer not created. ${message}`);
+      return;
+    }
     setReply(res);
+    if (res.synced) announce('ok', res.note || 'Customer created.');
+    else if (res.result?.ok) announce('warn', res.note || 'Sample only: no customer was created.');
+    else announce('fail', `Customer not created. ${res.result?.message || res.note || ''}`);
     if (res.synced) onDone?.(res.customer);
   };
 

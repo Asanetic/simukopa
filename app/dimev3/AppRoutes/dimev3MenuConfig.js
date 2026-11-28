@@ -33,7 +33,7 @@ export const dimev3SidebarConfig = [
     item("Import Clients", "clients/import"),
   ]),
   group("Loans", "fa-money", [view("Loan List", "loans"), view("Loan Plans", "loansplans")]),
-  viewLink("Allocations", "fa-exchange", "devicesallocations"),
+  viewLink("Issued Devices", "fa-exchange", "devicesallocations"),
   viewLink("Payments", "fa-credit-card", "loansrepayments"),
   group("Lock & Unlock", "fa-lock", [view("Lock Logs", "paytriggerlogs"), view("Lock Settings", "paytriggersettings")]),
   group("Notifications", "fa-bell", [view("Reminders", "remindershistory"), view("Templates", "reminderstemplates")]),
@@ -83,7 +83,7 @@ export const dimev3SidebarConfig = [
         roles: [],
         items: [
           {
-            label: "Device Allocations",
+            label: "Issued Devices",
             href: (routes) => `${routes.dimev3}/reports/devices/allocations/list`,
             roles: []
           },

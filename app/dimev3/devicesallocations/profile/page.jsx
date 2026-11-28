@@ -4,11 +4,11 @@ import DevicesallocationsProfile from '../uiControl/DevicesallocationsProfile';
 
 
 export async function generateMetadata({ searchParams }) {
-  const mosyTitle = 'Allocation Profile';
+  const mosyTitle = 'Issued Device Profile';
 
   return {
-    title: mosyTitle ? decodeURIComponent(mosyTitle) : `Allocation Profile`,
-    description: 'Allocation details',
+    title: mosyTitle ? decodeURIComponent(mosyTitle) : `Issued Device Profile`,
+    description: 'Issued device details',
     
     icons: {
       icon: `${hiveRoutes.hiveBaseRoute}/logo.png`

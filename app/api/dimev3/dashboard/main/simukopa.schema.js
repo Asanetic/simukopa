@@ -127,7 +127,7 @@ export default {
 
         {
           id: 'allocations',
-          label: 'Device Allocations',
+          label: 'Issued Devices',
           query: {
             table: 'devices_allocations',
             dateCol: 'allocation_date',

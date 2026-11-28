@@ -102,7 +102,7 @@ const ClientsActions = {
     MosyCard('', React.createElement(React.Fragment, null,
       React.createElement(DevicesallocationsList, {
         customProfilePath: '../devicesallocations/profile',
-        title: `Allocations — ${row.name || row.client_id}`,
+        title: `Issued Devices — ${row.name || row.client_id}`,
         fixedQuery,
         hiddenActions: ['new'],
       }),

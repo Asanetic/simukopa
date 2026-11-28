@@ -77,7 +77,7 @@ async function recordLog(device, type, result) {
 
 // Live only: keep a local allocation that points at the Dime loan.
 async function recordAllocation({ device, allocation }, client, loanId) {
-  const fields = { loan_id: loanId, client_id: client.client_id, status: 'ALLOCATED' };
+  const fields = { loan_id: loanId, client_id: client.client_id, status: 'ISSUED' };
   if (allocation) {
     await mosySqlUpdate('devices_allocations', fields, {}, `primkey=${q(allocation.primkey)}`);
   } else {
@@ -87,6 +87,23 @@ async function recordAllocation({ device, allocation }, client, loanId) {
     }, {});
   }
   await syncDeviceStatus(device.device_id);
+}
+
+// Live only: the approved loan in our own Loans table. Figures come from Dime's reply where it gives them;
+// loans.interest is a percentage, so it is only filled when the reply shows a total above the principal.
+async function recordLoan({ device }, client, loanId, amount, reply_) {
+  if (await one('loans', `loan_id=${q(loanId)}${inSite(device.hive_site_id)}`)) return;
+  const data = reply_ && typeof reply_ === 'object' ? reply_ : {};
+  const principal = Number(data.principal ?? data.amount ?? amount) || 0;
+  const balance = Number(data.balance ?? data.outstanding_balance ?? data.total_amount ?? principal) || principal;
+  const dueOn = String(data.next_repayment_due_date || '').slice(0, 10);
+  await mosySqlInsert('loans', {
+    loan_id: loanId, client_id: client.client_id, device_id: device.device_id, date_issued: sqlNow(),
+    principal, interest: balance > principal ? Math.round(((balance - principal) / principal) * 10000) / 100 : 0,
+    deposit: 0, total_paid: 0, balance, installment_amount: Number(data.installment_amount) || 0,
+    ...(/^\d{4}-\d{2}-\d{2}$/.test(dueOn) ? { next_payment_date: dueOn } : {}),
+    hive_site_id: device.hive_site_id, hive_site_name: device.hive_site_name,
+  }, {});
 }
 
 const findOnDime = async (idNumber) => customerList(await dime().customers({ idNumber })).find((c) => String(c.id_number) === idNumber);
@@ -163,7 +180,7 @@ async function allocate(context, { idNumber: picked, productId, amount }, siteId
   if (!idNumber || idNumber.length > 10) return refuse('The customer needs an ID number of at most 10 characters.');
   if (!/^\d{15,18}$/.test(imei)) return refuse('This device has no valid IMEI (15-18 digits).');
   if (!productId || !(Number(amount) > 0)) return refuse('Pick a product and enter an amount above zero.');
-  if (!client_.sample && allocation?.loan_id) return refuse('This device already has an allocation with a loan.');
+  if (!client_.sample && allocation?.loan_id) return refuse('This device is already issued with a loan.');
   if (allocating.has(device.device_id)) return refuse('An application for this device is already in progress.');
 
   allocating.add(device.device_id);
@@ -179,10 +196,16 @@ async function allocate(context, { idNumber: picked, productId, amount }, siteId
     let note = '';
     if (!client_.sample) {
       try {
+        await recordLoan(context, client, outcome.loanId, amount, loan.data);
+      } catch (err) {
+        console.error('Loan not saved:', err.message);
+        note = `The loan was created (${outcome.loanId}) but could not be added to Loans here. Do not apply again. `;
+      }
+      try {
         await recordAllocation(context, client, outcome.loanId);
       } catch (err) {
-        console.error('Allocation not saved:', err.message);
-        note = `The loan was created (${outcome.loanId}) but the allocation could not be saved here. Do not apply again. `;
+        console.error('Issue record not saved:', err.message);
+        note += `The loan was created (${outcome.loanId}) but the issue record could not be saved here. Do not apply again. `;
       }
     }
 

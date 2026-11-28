@@ -48,7 +48,7 @@ const DevicesallocationsActions = {
 
   // <auto-relations:actions>
   filter_devicesallocations_allocation_date: (ctx) => openSmartDateFilter(ctx, {
-    title: 'Filter by allocation date',
+    title: 'Filter by issue date',
     columnKey: 'allocation_date',
     inputType: 'datetime-local',
     combine: true,

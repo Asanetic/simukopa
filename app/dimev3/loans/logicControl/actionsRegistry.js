@@ -117,7 +117,7 @@ const LoansActions = {
     MosyCard('', React.createElement(React.Fragment, null,
       React.createElement(DevicesallocationsList, {
         customProfilePath: '../devicesallocations/profile',
-        title: `Allocations — ${row.loan_id || row.loan_id}`,
+        title: `Issued Devices — ${row.loan_id || row.loan_id}`,
         fixedQuery,
         hiddenActions: ['new'],
       }),

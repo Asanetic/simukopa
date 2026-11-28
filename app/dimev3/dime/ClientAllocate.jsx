@@ -30,7 +30,7 @@ export default function ClientAllocate({ client, onDone }) {
   }
 
   return (
-    <DimeShell title="Allocate device" subtitle={`${client.name} · ID ${client.national_id_number}`}>
+    <DimeShell title="Issue device" subtitle={`${client.name} · ID ${client.national_id_number}`}>
       <span className="dui-label">Choose a device</span>
       <SearchBox value={term} onChange={setTerm} busy={!devices} placeholder="Model, brand or IMEI" meta={devices && `${devices.length} available`} />
       {!devices && <Spinner>Searching devices…</Spinner>}

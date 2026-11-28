@@ -105,7 +105,7 @@ export const LoansSchema = {
     { key: 'filter_loans_last_payment_date', label: 'Filter by last payment date', icon: 'calendar', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false },
     { key: 'filter_loans_next_payment_date', label: 'Filter by next payment date', icon: 'calendar', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false },
     { key: 'view_loans_clients_profile', label: 'View Client', icon: 'list', form: true, grid: false, rowAction: true, editOnly: true, role: 'view_clients' },
-    { key: 'view_loans_devicesallocations', label: 'View Allocations', icon: 'list', form: true, grid: false, rowAction: true, editOnly: true, role: 'view_devicesallocations' },
+    { key: 'view_loans_devicesallocations', label: 'View Issued Devices', icon: 'list', form: true, grid: false, rowAction: true, editOnly: true, role: 'view_devicesallocations' },
     { key: 'view_loans_deviceslist_profile', label: 'View Device', icon: 'list', form: true, grid: false, rowAction: true, editOnly: true, role: 'view_deviceslist' },
     { key: 'view_loans_loansrepayments', label: 'View Payments', icon: 'list', form: true, grid: false, rowAction: true, editOnly: true, role: 'view_loansrepayments' },
     { key: 'view_loans_remindershistory', label: 'View Reminders', icon: 'list', form: true, grid: false, rowAction: true, editOnly: true, role: 'view_remindershistory' },

@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import DimeResultView from '../../integrations/dime/DimeResultView';
 import { confirmLive } from './confirmLive';
+import { announce } from './announce';
 import { eatDateTime } from '../../integrations/dime/interpret';
 import { dimeGet, dimePost } from './dimeApi';
 import DimeRegisterForm, { registrationFromTerm } from './DimeRegisterForm';
@@ -132,12 +133,22 @@ export default function DimeAllocateModal({ deviceId, preset = null, onDone }) {
     setBusy(true); setError(''); setOutcome(null);
     const res = await dimePost({ action: 'allocate', deviceId, idNumber: client === context.client ? '' : client.national_id_number, productId: product.id, amount });
     setBusy(false);
-    if (res?.status !== 'success') { setError(res?.message || 'The request failed. Check the call log before trying again.'); return; }
+    if (res?.status !== 'success') {
+      const message = res?.message || 'The request failed. Check the call log before trying again.';
+      setError(message);
+      announce('fail', `Loan not created. ${message}`);
+      return;
+    }
     setOutcome(res);
+    if (!res.loan?.ok) announce('fail', `Loan not created. ${res.loan?.message || res.note || ''}`);
+    else if (res.loan.sample) announce('warn', 'Sample only: no loan was created and nothing was enrolled.');
+    else if (!res.enroll) announce('warn', res.note || 'The loan was not completed. The device was not enrolled.');
+    else if (!res.enroll.ok || res.note) announce('warn', res.note || `Loan created, but enrolling failed. ${res.enroll.message}`);
+    else announce('ok', 'Loan created and device enrolled.');
     onDone?.();
   };
 
-  if (!context) return <DimeLoading title="Allocate device" error={error} />;
+  if (!context) return <DimeLoading title="Issue device" error={error} />;
 
   const { mode, imei, allocation } = context;
   const list = products?.data?.results || (Array.isArray(products?.data) ? products.data : []);
@@ -154,7 +165,7 @@ export default function DimeAllocateModal({ deviceId, preset = null, onDone }) {
   else if (!product) hint = 'Choose a loan product to continue.';
 
   return (
-    <DimeShell title="Allocate device" subtitle={`${context.device.model_name || 'Device'} · ${imei || 'IMEI missing'}`}>
+    <DimeShell title="Issue device" subtitle={`${context.device.model_name || 'Device'} · ${imei || 'IMEI missing'}`}>
       <div className="dui-chips">
         {!paused && (
           <Chip tone={mode.sample ? 'amber' : 'red'} dot>{mode.sample ? 'Sample mode · nothing is changed' : 'Live mode · creates a real loan'}</Chip>

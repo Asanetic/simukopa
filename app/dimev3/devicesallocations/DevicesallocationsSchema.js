@@ -18,8 +18,8 @@ const moduleApi = apiRoutes.devicesallocations.base;
 export const DevicesallocationsSchema = {
   entity: 'devices_allocations',              // DB table name; also drives default role names
                                      // (view_devicesallocations / manage_devicesallocations) and apiBase
-  label: 'Allocations',
-  singular: 'Allocation',
+  label: 'Issued Devices',
+  singular: 'Issued Device',
   apiBase: moduleApi,
 
   //api endpint for importing data from csv
@@ -88,11 +88,11 @@ export const DevicesallocationsSchema = {
   profileActions: [
     { key: 'back', label: 'Back to list', icon: 'arrow-left', variant: 'outline-secondary', navigateTo: '/dimev3/devicesallocations/list', grid: false, form: true },
     { key: 'save', label: 'Save', icon: 'save', variant: 'primary', grid: false, form: true, rowAction: false },
-    { key: 'delete', label: 'Delete', icon: 'trash', variant: 'outline-danger', confirm: 'Are you sure you want to delete this allocation?', editOnly: true, role: 'manage_devicesallocations', grid: false, form: false, rowAction: false },
+    { key: 'delete', label: 'Delete', icon: 'trash', variant: 'outline-danger', confirm: 'Are you sure you want to delete this issue record?', editOnly: true, role: 'manage_devicesallocations', grid: false, form: false, rowAction: false },
     // only while a lock / unlock is waiting for the phone
     { key: 'refresh_lock_status', label: 'Refresh lock status', icon: 'refresh', variant: 'outline-primary', type: 'action', editOnly: true, grid: false, form: true, rowAction: true, role: 'manage_deviceslist', showIf: (record) => /_pending$/.test(record?.lock_status || '') },
     { key: 'view', label: 'View more', icon: 'edit', rowAction: true },
-    { key: 'new', label: 'New Allocation', icon: 'plus', variant: 'outline-primary', navigateTo: '/dimev3/devicesallocations/profile', grid: false, form: false, rowAction: false },
+    { key: 'new', label: 'New Issue', icon: 'plus', variant: 'outline-primary', navigateTo: '/dimev3/devicesallocations/profile', grid: false, form: false, rowAction: false },
     { key: 'clone', label: 'Clone Record', icon: 'copy', variant: 'outline-secondary', editOnly: true, role: 'manage_devicesallocations', grid: false, form: false, rowAction: false },
     //{ key: 'filterByDate', label: 'Filter by date', icon: 'calendar', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false },
 
@@ -104,7 +104,7 @@ export const DevicesallocationsSchema = {
     // lines by build-relations.js. Anything inside is regenerated on every run;
     // put hand-written actions OUTSIDE the markers.
     // <auto-relations:actions>
-    { key: 'filter_devicesallocations_allocation_date', label: 'Filter by allocation date', icon: 'calendar', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false },
+    { key: 'filter_devicesallocations_allocation_date', label: 'Filter by issue date', icon: 'calendar', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false },
     { key: 'filter_devicesallocations_clients', label: 'Filter by Client', icon: 'filter', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false, role: 'view_clients' },
     { key: 'filter_devicesallocations_deviceslist', label: 'Filter by device', icon: 'filter', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false, role: 'view_deviceslist' },
     { key: 'filter_devicesallocations_loans', label: 'Filter by Loan', icon: 'filter', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false, role: 'view_loans' },
@@ -147,7 +147,7 @@ export const DevicesallocationsSchema = {
     ...resolveField('loan_id', { as: 'loan_id_2', colSpan: 4 }),
     // read from the device (joined in the API schema), never saved here
     { key: 'lock_status', label: 'Lock Status', type: 'text', computed: true, editable: false, badges: { unlocked: 'green', locked: 'red', lock_pending: 'amber', unlock_pending: 'amber' } },
-    { key: 'allocation_date', label: 'Allocation Date', type: 'datetime' },
+    { key: 'allocation_date', label: 'Issue Date', type: 'datetime' },
     { key: 'status', label: 'Status', type: 'groupedSelect', endpoint: moduleApi, groupByField: 'status' },
     //   ↑ colour it: add  badges: { active: 'green', inactive: 'red', pending: 'amber' }  inside the braces above
     ...resolveField('client_id', { as: 'name', colSpan: 4 }),

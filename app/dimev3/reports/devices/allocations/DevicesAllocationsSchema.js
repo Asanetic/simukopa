@@ -6,7 +6,7 @@ const apiRoutes = getApiRoutes();
 
 export const DevicesAllocationsSchema = {
   entity: 'device_allocations_performance',
-  label: 'Device Allocations',
+  label: 'Issued Devices',
   description: '',
   apiBase: apiRoutes.devicesallocations?.base,
   moduleRole: 'view_reports',
@@ -18,20 +18,20 @@ export const DevicesAllocationsSchema = {
   groupByOptions: [{ key: 'month', label: 'Month' }, { key: 'day', label: 'Day' }, { key: 'year', label: 'Year' }],
 
   fields: [
-    { key: 'allocated', label: 'Devices Allocated', from: 'devices_allocations' },
-    { key: 'active', label: 'Active Allocations', from: 'devices_allocations' },
+    { key: 'allocated', label: 'Devices Issued', from: 'devices_allocations' },
+    { key: 'active', label: 'Active Issues', from: 'devices_allocations' },
     { key: 'returned', label: 'Returned Devices', from: 'devices_allocations' },
-    { key: 'chg', label: 'Allocations vs Previous Period', calc: 'change(allocated)' },
+    { key: 'chg', label: 'Issues vs Previous Period', calc: 'change(allocated)' },
   ],
 
   remarks: [
-    { if: 'allocated == 0', tone: 'watch', title: 'No allocations', say: 'No devices were allocated in {label}.' },
+    { if: 'allocated == 0', tone: 'watch', title: 'No devices issued', say: 'No devices were issued in {label}.' },
     { if: 'returned > 0', tone: 'watch', title: 'Device returns', say: '{returned} devices were returned in {label}.' },
-    { if: 'chg !== null && chg <= -20', tone: 'watch', title: 'Allocations declined', say: 'Device allocations fell by {abs(chg)}% compared with {prev_label}.' },
-    { if: 'true', tone: 'neutral', title: 'Allocation activity', say: '{allocated} devices allocated, including {active} active allocations.' },
+    { if: 'chg !== null && chg <= -20', tone: 'watch', title: 'Issuing declined', say: 'Device issuing fell by {abs(chg)}% compared with {prev_label}.' },
+    { if: 'true', tone: 'neutral', title: 'Issuing activity', say: '{allocated} devices issued, including {active} active allocations.' },
   ],
 
-  headline: '{label}: {allocated} devices allocated, {active} active and {returned} returned.',
+  headline: '{label}: {allocated} devices issued, {active} active and {returned} returned.',
 
   // coming periods the report page adds after the history (see forecast.js)
   forecast: [{ key: 'allocated', next: 10, method: 'auto', integer: true }],

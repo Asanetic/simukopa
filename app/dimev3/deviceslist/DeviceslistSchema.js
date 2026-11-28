@@ -111,7 +111,7 @@ export const DeviceslistSchema = {
     //{ key: 'filterByDate', label: 'Filter by date', icon: 'calendar', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false },
 
     // Dime (app/dimev3/dime)
-    { key: 'allocate_device', label: 'Allocate device', icon: 'exchange', variant: 'primary', type: 'action', editOnly: true, grid: false, form: true, rowAction: true, role: 'manage_deviceslist' },
+    { key: 'allocate_device', label: 'Issue device', icon: 'exchange', variant: 'primary', type: 'action', editOnly: true, grid: false, form: true, rowAction: true, role: 'manage_deviceslist' },
     { key: 'lock_device', label: 'Lock device', icon: 'lock', variant: 'outline-danger', type: 'action', editOnly: true, grid: false, form: true, rowAction: true, role: 'manage_deviceslist' },
     { key: 'unlock_device', label: 'Unlock device', icon: 'unlock', variant: 'outline-success', type: 'action', editOnly: true, grid: false, form: true, rowAction: true, role: 'manage_deviceslist' },
 
@@ -122,7 +122,7 @@ export const DeviceslistSchema = {
     { key: 'filter_deviceslist_lock_status', label: 'Filter by lock status', icon: 'tag', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false },
     { key: 'filter_deviceslist_purchase_date', label: 'Filter by purchase date', icon: 'calendar', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false },
     { key: 'filter_deviceslist_status', label: 'Filter by status', icon: 'tag', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false },
-    { key: 'view_deviceslist_devicesallocations', label: 'View Allocations', icon: 'list', form: true, grid: false, rowAction: true, editOnly: true, role: 'view_devicesallocations' },
+    { key: 'view_deviceslist_devicesallocations', label: 'View Issued Devices', icon: 'list', form: true, grid: false, rowAction: true, editOnly: true, role: 'view_devicesallocations' },
     { key: 'view_deviceslist_loans', label: 'View Loans', icon: 'list', form: true, grid: false, rowAction: true, editOnly: true, role: 'view_loans' },
     { key: 'view_deviceslist_loansrepayments', label: 'View Payments', icon: 'list', form: true, grid: false, rowAction: true, editOnly: true, role: 'view_loansrepayments' },
     { key: 'view_deviceslist_paytriggerlogs', label: 'View Lock Logs', icon: 'list', form: true, grid: false, rowAction: true, editOnly: true, role: 'view_paytriggerlogs' },

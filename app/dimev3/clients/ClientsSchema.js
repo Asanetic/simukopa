@@ -95,7 +95,7 @@ export const ClientsSchema = {
 
     { key: 'scan_national_id', label: 'Scan National ID', icon: 'id-card', variant: 'outline-primary', form: true, grid: false, rowAction: false },
 
-    { key: 'allocate_to_client', label: 'Allocate device', icon: 'mobile', variant: 'primary', type: 'action', editOnly: true, grid: false, form: true, rowAction: true, role: 'manage_deviceslist' },
+    { key: 'allocate_to_client', label: 'Issue device', icon: 'mobile', variant: 'primary', type: 'action', editOnly: true, grid: false, form: true, rowAction: true, role: 'manage_deviceslist' },
 
     // SMS / call popups (app/dimev3/comms)
     { key: 'send_sms', label: 'Send SMS', icon: 'comment', variant: 'primary', type: 'action', grid: true, form: true, rowAction: true, role: 'view_clients' },
@@ -113,7 +113,7 @@ export const ClientsSchema = {
     { key: 'filter_clients_national_id_type', label: 'Filter by national id type', icon: 'tag', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false },
     { key: 'filter_clients_status', label: 'Filter by status', icon: 'tag', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false },
     { key: 'filter_clients_town', label: 'Filter by town', icon: 'tag', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false },
-    { key: 'view_clients_devicesallocations', label: 'View Allocations', icon: 'list', form: true, grid: false, rowAction: true, editOnly: true, role: 'view_devicesallocations' },
+    { key: 'view_clients_devicesallocations', label: 'View Issued Devices', icon: 'list', form: true, grid: false, rowAction: true, editOnly: true, role: 'view_devicesallocations' },
     { key: 'view_clients_loans', label: 'View Loans', icon: 'list', form: true, grid: false, rowAction: true, editOnly: true, role: 'view_loans' },
     { key: 'view_clients_loansrepayments', label: 'View Payments', icon: 'list', form: true, grid: false, rowAction: true, editOnly: true, role: 'view_loansrepayments' },
     { key: 'view_clients_remindershistory', label: 'View Reminders', icon: 'list', form: true, grid: false, rowAction: true, editOnly: true, role: 'view_remindershistory' },

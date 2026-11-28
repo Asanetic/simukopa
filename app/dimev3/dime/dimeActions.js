@@ -58,14 +58,14 @@ function allocateToClient({ rows, refresh }) {
     MosyNotify({ message: 'The client needs to be saved with an ID number first.', icon: 'info-circle', iconColor: 'text-primary' });
     return;
   }
-  openDimeCard('Allocate device', React.createElement(ClientAllocate, { key: `${client.client_id}-${Date.now()}`, client, onDone: refresh }));
+  openDimeCard('Issue device', React.createElement(ClientAllocate, { key: `${client.client_id}-${Date.now()}`, client, onDone: refresh }));
 }
 
 export const dimeActions = {
   allocate_to_client: (ctx) => { allocateToClient(ctx); },
   refresh_lock_status: refreshLockStatus,
   sync_client_dime: syncClient,
-  allocate_device: (ctx) => { open('Allocate device', DimeAllocateModal, ctx); },
+  allocate_device: (ctx) => { open('Issue device', DimeAllocateModal, ctx); },
   lock_device: (ctx) => { open('Lock device', DimeLockModal, ctx, { flag: 'LOCK' }); },
   unlock_device: (ctx) => { open('Unlock device', DimeLockModal, ctx, { flag: 'UNLOCK' }); },
 };
