@@ -54,7 +54,18 @@ function Collapsible({ title, text }) {
   );
 }
 
-export default function DimeResultView({ result, label }) {
+// A folded "Show details" section, closed until clicked.
+export function Details({ children, title = 'Show details' }) {
+  return (
+    <details className="text-left">
+      <summary className="small font-weight-bold fw-bold text-primary" style={{ cursor: 'pointer' }}>{title}</summary>
+      <div className="mt-2">{children}</div>
+    </details>
+  );
+}
+
+// expanded: the caller already folds it, so show everything directly
+export default function DimeResultView({ result, label, expanded = false }) {
   if (!result) return null;
   const { ok, http, message, trace, url, payload, raw, sample, simulated } = result;
   const tone = ok ? 'alert-success' : http >= 300 && http < 400 ? 'alert-warning' : 'alert-danger';
@@ -70,13 +81,20 @@ export default function DimeResultView({ result, label }) {
         {sample && <span className="badge badge-warning bg-warning text-dark ml-2 ms-2">{simulated ? 'SIMULATED' : 'SAMPLE'}</span>}
         {message && <div style={{ wordBreak: 'break-word' }}>{message}</div>}
       </div>
-      {trace && <div className="small mb-1">Trace ID (quote to Dime support): <b>{trace}</b></div>}
-      {data && typeof data === 'object'
-        ? (data.results ? <><div className="small">Count: {data.count}</div><Grid data={data.results} /></> : <Grid data={data} />)
-        : raw && <pre className="small">{raw.slice(0, 3000)}</pre>}
-      {url && <Collapsible title="URL" text={url} />}
-      {payload && <Collapsible title="Payload sent" text={payload} />}
-      {raw && <Collapsible title="Raw response" text={json ? JSON.stringify(json, null, 2) : raw} />}
+      {(() => {
+        const technical = (
+          <>
+            {trace && <div className="small mb-1">Trace ID (quote to Dime support): <b>{trace}</b></div>}
+            {data && typeof data === 'object'
+              ? (data.results ? <><div className="small">Count: {data.count}</div><Grid data={data.results} /></> : <Grid data={data} />)
+              : raw && <pre className="small">{raw.slice(0, 3000)}</pre>}
+            {url && <Collapsible title="URL" text={url} />}
+            {payload && <Collapsible title="Payload sent" text={payload} />}
+            {raw && <Collapsible title="Raw response" text={json ? JSON.stringify(json, null, 2) : raw} />}
+          </>
+        );
+        return expanded ? technical : <Details>{technical}</Details>;
+      })()}
     </div>
   );
 }

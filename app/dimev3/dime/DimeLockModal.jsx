@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import DimeResultView from '../../integrations/dime/DimeResultView';
+import DimeResultView, { Details } from '../../integrations/dime/DimeResultView';
 import { dimeGet, dimePost } from './dimeApi';
 import { Avatar, Chip, DimeLoading, DimeShell, Footer, Spinner } from './dimeUi';
 
@@ -17,8 +17,6 @@ function Verdict({ verdict, flag, sample }) {
             : verdict.applied ? `${flag} APPLIED ON THE PHONE` : `${flag} NOT APPLIED ON THE PHONE (yet)`}
       </h6>
       <div>{verdict.headline}</div>
-      {verdict.details.map(([label, value]) => <div key={label} className="small"><b>{label}:</b> {value}</div>)}
-      {verdict.reasons.length > 0 && <ul className="small mb-0 mt-2">{verdict.reasons.map((r) => <li key={r}>{r}</li>)}</ul>}
     </div>
   );
 }
@@ -95,8 +93,15 @@ export default function DimeLockModal({ deviceId, flag, onDone }) {
         {error && <div className="alert alert-danger">{error}</div>}
         {sent && !sent.ok && <div className="alert alert-danger">REJECTED by the server. The phone was not changed.</div>}
         {state?.verdict && <Verdict verdict={state.verdict} flag={flag} sample={state.result.sample} />}
-        <DimeResultView result={sent} label={`${flag} request`} />
-        <DimeResultView result={state?.result} label="Device state" />
+        {sent && !sent.ok && <div className="small mb-2" style={{ wordBreak: 'break-word' }}>{sent.message}</div>}
+        {sent && (
+          <Details key={flag}>
+            {state?.verdict?.details.map(([label, value]) => <div key={label} className="small"><b>{label}:</b> {value}</div>)}
+            {state?.verdict?.reasons.length > 0 && <ul className="small mt-2">{state.verdict.reasons.map((r) => <li key={r}>{r}</li>)}</ul>}
+            <DimeResultView result={sent} label={`${flag} request`} expanded />
+            <DimeResultView result={state?.result} label="Device state" expanded />
+          </Details>
+        )}
       </div>
     </DimeShell>
   );
