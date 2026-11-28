@@ -135,13 +135,8 @@ export const LoansrepaymentsSchema = {
   ],
 
   fields: [
-    // from the loans table (API batchMutations), never saved here
-    { key: 'loan_principal', label: 'Loan Principal', type: 'money', computed: true, editable: false },
-    { key: 'loan_interest', label: 'Loan Interest', type: 'money', computed: true, editable: false },
-    { key: 'loan_paid', label: 'Total Paid', type: 'money', computed: true, editable: false },
-    { key: 'loan_balance', label: 'Loan Balance', type: 'money', computed: true, editable: false },
     // key: DB column name | label: shown on screen | type: drives input + SQL type
-    { key: 'primkey', label: 'Primkey', type: 'number', system: true, editable: false },
+    { key: 'primkey', primkey: true, label: 'Primkey', type: 'number', system: true, editable: false },
     { key: 'payment_id', label: 'Payment Id', type: 'text', system: true, editable: false },
     { key: 'payment_date', label: 'Payment Date', type: 'datetime' },
     { key: 'paid_amount', label: 'Paid Amount', type: 'money', sum: true },
@@ -201,6 +196,11 @@ export const LoansrepaymentsSchema = {
     // ─────────────────────────────────────────────────────────────
 
     //  live search field sample
+    // from the loans table (API batchMutations), never saved here
+    { key: 'loan_principal', label: 'Loan Principal', type: 'money', computed: true, editable: false },
+    { key: 'loan_interest', label: 'Loan Interest', type: 'money', computed: true, editable: false },
+    { key: 'loan_paid', label: 'Total Paid', type: 'money', computed: true, editable: false },
+    { key: 'loan_balance', label: 'Loan Balance', type: 'money', computed: true, editable: false },
   ].map((f) => ({ ...f, editable: false })), // read-only profile: remove .map to make fields editable
 
   filters: [

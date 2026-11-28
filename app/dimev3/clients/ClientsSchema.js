@@ -145,13 +145,8 @@ export const ClientsSchema = {
   ],
 
   fields: [
-    // from the loans table (API batchMutations), never saved here
-    { key: 'loan_principal', label: 'Principal', type: 'money', computed: true, editable: false, sum: true },
-    { key: 'loan_interest', label: 'Interest', type: 'money', computed: true, editable: false, sum: true },
-    { key: 'loan_paid', label: 'Amount Paid', type: 'money', computed: true, editable: false, sum: true },
-    { key: 'loan_balance', label: 'Balance', type: 'money', computed: true, editable: false, sum: true },
     // key: DB column name | label: shown on screen | type: drives input + SQL type
-    { key: 'primkey', label: 'Primkey', type: 'number', system: true, editable: false },
+    { key: 'primkey', primkey: true, label: 'Primkey', type: 'number', system: true, editable: false },
     { key: 'client_id', label: 'Client Id', type: 'text', system: true, editable: false },
     { key: 'photo', label: 'Photo', type: 'image', colSpan: 12, imageClass: 'useravatar_120' },
     { key: 'name', label: 'Name', type: 'text', title: true, required: true },
@@ -217,6 +212,11 @@ export const ClientsSchema = {
     // ─────────────────────────────────────────────────────────────
 
     //  live search field sample
+    // from the loans table (API batchMutations), never saved here
+    { key: 'loan_principal', label: 'Principal', type: 'money', computed: true, editable: false, sum: true },
+    { key: 'loan_interest', label: 'Interest', type: 'money', computed: true, editable: false, sum: true },
+    { key: 'loan_paid', label: 'Amount Paid', type: 'money', computed: true, editable: false, sum: true },
+    { key: 'loan_balance', label: 'Balance', type: 'money', computed: true, editable: false, sum: true },
   ],
 
   filters: [

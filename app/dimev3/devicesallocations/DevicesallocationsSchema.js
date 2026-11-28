@@ -140,13 +140,8 @@ export const DevicesallocationsSchema = {
   ],
 
   fields: [
-    // from the loans table (API batchMutations), never saved here
-    { key: 'loan_principal', label: 'Principal', type: 'money', computed: true, editable: false },
-    { key: 'loan_interest', label: 'Interest', type: 'money', computed: true, editable: false },
-    { key: 'loan_paid', label: 'Amount Paid', type: 'money', computed: true, editable: false },
-    { key: 'loan_balance', label: 'Balance', type: 'money', computed: true, editable: false },
     // key: DB column name | label: shown on screen | type: drives input + SQL type
-    { key: 'primkey', label: 'Primkey', type: 'number', system: true, editable: false },
+    { key: 'primkey', primkey: true, label: 'Primkey', type: 'number', system: true, editable: false },
     { key: 'location_id', label: 'Location Id', type: 'text', system: true, editable: false },
     ...resolveField('device_id', { as: 'model_name', colSpan: 4 }),
     ...resolveField('loan_id', { as: 'loan_id_2', colSpan: 4 }),
@@ -204,6 +199,11 @@ export const DevicesallocationsSchema = {
     // ─────────────────────────────────────────────────────────────
 
     //  live search field sample
+    // from the loans table (API batchMutations), never saved here
+    { key: 'loan_principal', label: 'Principal', type: 'money', computed: true, editable: false },
+    { key: 'loan_interest', label: 'Interest', type: 'money', computed: true, editable: false },
+    { key: 'loan_paid', label: 'Amount Paid', type: 'money', computed: true, editable: false },
+    { key: 'loan_balance', label: 'Balance', type: 'money', computed: true, editable: false },
   ].map((f) => ({ ...f, editable: f.key === 'status' })),
 
   filters: [
