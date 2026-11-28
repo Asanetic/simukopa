@@ -29,9 +29,12 @@ function authorize(request, action) {
   return { user: data };
 }
 
+// Same tenant rule as the list screens: a user only reaches their own site's records.
+const inSite = (siteId) => (siteId ? ` AND hive_site_id=${q(siteId)}` : '');
+
 // The device, its IMEI, and its current (not returned) allocation with that client.
-async function loadContext(deviceId) {
-  const device = deviceId ? await one('devices_list', `device_id=${q(deviceId)}`) : null;
+async function loadContext(deviceId, siteId) {
+  const device = deviceId ? await one('devices_list', `device_id=${q(deviceId)}${inSite(siteId)}`) : null;
   if (!device) return null;
   const allocation = await one('devices_allocations', `device_id=${q(deviceId)} AND LOWER(COALESCE(status,'')) <> 'returned' ORDER BY primkey DESC`);
   const client = allocation?.client_id ? await one('clients', `client_id=${q(allocation.client_id)}`) : null;
@@ -88,8 +91,8 @@ function checkRegistration(input = {}) {
 }
 
 // Marks the matching local client (if any) as synced with Dime.
-async function markSynced(clientId, body, dimeId) {
-  const local = await one('clients', clientId ? `client_id=${q(clientId)}` : `national_id_number=${q(body.id_number)}`);
+async function markSynced(clientId, body, dimeId, siteId) {
+  const local = await one('clients', (clientId ? `client_id=${q(clientId)}` : `national_id_number=${q(body.id_number)}`) + inSite(siteId));
   if (!local) return;
   await mosySqlUpdate('clients', {
     dime_synced: 'true', dime_customer_id: String(dimeId || ''), date_of_birth: body.date_of_birth,
@@ -97,14 +100,14 @@ async function markSynced(clientId, body, dimeId) {
   }, {}, `primkey=${q(local.primkey)}`);
 }
 
-async function register({ clientId, customer }) {
+async function register({ clientId, customer }, siteId) {
   const { body, problem } = checkRegistration(customer);
   if (problem) return refuse(problem);
   const picked = (found) => ({ name: found?.full_name || [body.first_name, body.middle_name, body.last_name].filter(Boolean).join(' '), national_id_number: body.id_number });
 
   const existing = await findOnDime(body.id_number); // a real read, also in sample mode
   if (existing) {
-    await markSynced(clientId, body, existing.customer_id);
+    await markSynced(clientId, body, existing.customer_id, siteId);
     return reply({ synced: true, customer: picked(existing), result: null, note: `Dime already has this ID number (${existing.full_name}), so nothing was registered. Marked as synced.` });
   }
 
@@ -114,7 +117,7 @@ async function register({ clientId, customer }) {
 
   let note = 'Registered on Dime.';
   try {
-    await markSynced(clientId, body, result.data?.customer_id);
+    await markSynced(clientId, body, result.data?.customer_id, siteId);
   } catch (err) {
     console.error('Client not marked synced:', err.message);
     note = 'Registered on Dime, but the local client could not be marked synced.';
@@ -123,17 +126,17 @@ async function register({ clientId, customer }) {
 }
 
 // A customer picked from the Dime search: confirmed against Dime, then matched to a local client if there is one.
-async function dimeCustomer(idNumber) {
+async function dimeCustomer(idNumber, siteId) {
   const found = await findOnDime(idNumber);
   if (!found) return null;
-  const local = await one('clients', `national_id_number=${q(idNumber)}`);
+  const local = await one('clients', `national_id_number=${q(idNumber)}${inSite(siteId)}`);
   return { client_id: local?.client_id || found.customer_id, national_id_number: idNumber };
 }
 
-async function allocate(context, { idNumber: picked, productId, amount }) {
+async function allocate(context, { idNumber: picked, productId, amount }, siteId) {
   const client_ = dime();
   const { device, allocation, imei } = context;
-  const client = picked ? await dimeCustomer(String(picked).trim()) : context.client;
+  const client = picked ? await dimeCustomer(String(picked).trim(), siteId) : context.client;
 
   const idNumber = String(client?.national_id_number || '').trim();
   if (!client) return refuse(picked ? 'Dime has no customer with that ID number.' : 'Pick the customer first.');
@@ -191,7 +194,7 @@ export async function GET(request) {
       return reply({ customers, result });
     }
 
-    const context = await loadContext(params.get('deviceId'));
+    const context = await loadContext(params.get('deviceId'), auth.user?.hive_site_id);
     if (!context) return refuse('Device not found.');
     const { device, allocation, client, imei } = context;
     return reply({
@@ -212,11 +215,11 @@ export async function POST(request) {
   if (auth.error) return auth.error;
   try {
     const body = await request.json();
-    if (body.action === 'register') return await register(body);
-    const context = await loadContext(body.deviceId);
+    if (body.action === 'register') return await register(body, auth.user?.hive_site_id);
+    const context = await loadContext(body.deviceId, auth.user?.hive_site_id);
     if (!context) return refuse('Device not found.');
 
-    if (body.action === 'allocate') return await allocate(context, body);
+    if (body.action === 'allocate') return await allocate(context, body, auth.user?.hive_site_id);
 
     const { device, imei } = context;
     if (!/^\d{15,18}$/.test(imei)) return refuse('This device has no valid IMEI (15-18 digits).');
