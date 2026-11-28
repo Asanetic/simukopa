@@ -87,14 +87,14 @@ export const RemindershistorySchema = {
 
   profileActions: [
     { key: 'back', label: 'Back to list', icon: 'arrow-left', variant: 'outline-secondary', navigateTo: '/dimev3/remindershistory/list', grid: false, form: true },
-    { key: 'save', label: 'Save', icon: 'save', variant: 'primary', grid: false, form: true, rowAction: false },
-    { key: 'delete', label: 'Delete', icon: 'trash', variant: 'outline-danger', confirm: 'Are you sure you want to delete this reminder?', editOnly: true, grid: false, form: true, rowAction: true, role: 'manage_remindershistory' },
+    { key: 'save', label: 'Save', icon: 'save', variant: 'primary', grid: false, form: false, rowAction: false },
+    { key: 'delete', label: 'Delete', icon: 'trash', variant: 'outline-danger', confirm: 'Are you sure you want to delete this reminder?', editOnly: true, role: 'manage_remindershistory', grid: false, form: false, rowAction: false },
     // SMS / call popups (app/dimev3/comms)
     { key: 'send_sms', label: 'Send SMS', icon: 'comment', variant: 'primary', type: 'action', grid: true, form: true, rowAction: true, role: 'view_remindershistory' },
     { key: 'call_contact', label: 'Call', icon: 'phone', variant: 'outline-primary', type: 'action', grid: true, form: true, rowAction: true, role: 'view_remindershistory' },
     { key: 'view', label: 'View more', icon: 'edit', rowAction: true },
     { key: 'new', label: 'New Reminder', icon: 'plus', variant: 'outline-primary', navigateTo: '/dimev3/remindershistory/profile', grid: false, form: false, rowAction: false },
-    { key: 'clone', label: 'Clone Record', icon: 'copy', variant: 'outline-secondary', editOnly: true, grid: false, form: true, rowAction: false, role: 'manage_remindershistory' },
+    { key: 'clone', label: 'Clone Record', icon: 'copy', variant: 'outline-secondary', editOnly: true, role: 'manage_remindershistory', grid: false, form: false, rowAction: false },
     //{ key: 'filterByDate', label: 'Filter by date', icon: 'calendar', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false },
 
     // Related-record buttons (view_<from>_<to>) are written between these two
@@ -197,7 +197,7 @@ export const RemindershistorySchema = {
     // ─────────────────────────────────────────────────────────────
 
     //  live search field sample
-  ],
+  ].map((f) => ({ ...f, editable: false })),
 
   filters: [
     { key: 'all', label: 'All', query: {} },

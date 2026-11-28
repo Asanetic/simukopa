@@ -88,10 +88,10 @@ export const DevicesallocationsSchema = {
   profileActions: [
     { key: 'back', label: 'Back to list', icon: 'arrow-left', variant: 'outline-secondary', navigateTo: '/dimev3/devicesallocations/list', grid: false, form: true },
     { key: 'save', label: 'Save', icon: 'save', variant: 'primary', grid: false, form: true, rowAction: false },
-    { key: 'delete', label: 'Delete', icon: 'trash', variant: 'outline-danger', confirm: 'Are you sure you want to delete this allocation?', editOnly: true, grid: false, form: true, rowAction: true, role: 'manage_devicesallocations' },
+    { key: 'delete', label: 'Delete', icon: 'trash', variant: 'outline-danger', confirm: 'Are you sure you want to delete this allocation?', editOnly: true, role: 'manage_devicesallocations', grid: false, form: false, rowAction: false },
     { key: 'view', label: 'View more', icon: 'edit', rowAction: true },
     { key: 'new', label: 'New Allocation', icon: 'plus', variant: 'outline-primary', navigateTo: '/dimev3/devicesallocations/profile', grid: false, form: false, rowAction: false },
-    { key: 'clone', label: 'Clone Record', icon: 'copy', variant: 'outline-secondary', editOnly: true, grid: false, form: true, rowAction: false, role: 'manage_devicesallocations' },
+    { key: 'clone', label: 'Clone Record', icon: 'copy', variant: 'outline-secondary', editOnly: true, role: 'manage_devicesallocations', grid: false, form: false, rowAction: false },
     //{ key: 'filterByDate', label: 'Filter by date', icon: 'calendar', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false },
 
     // Dime (app/dimev3/dime)
@@ -195,7 +195,7 @@ export const DevicesallocationsSchema = {
     // ─────────────────────────────────────────────────────────────
 
     //  live search field sample
-  ],
+  ].map((f) => ({ ...f, editable: f.key === 'status' })),
 
   filters: [
     { key: 'all', label: 'All', query: {} },

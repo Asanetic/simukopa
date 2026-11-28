@@ -86,11 +86,11 @@ export const LoansplansSchema = {
 
   profileActions: [
     { key: 'back', label: 'Back to list', icon: 'arrow-left', variant: 'outline-secondary', navigateTo: '/dimev3/loansplans/list', grid: false, form: true },
-    { key: 'save', label: 'Save', icon: 'save', variant: 'primary', grid: false, form: true, rowAction: false },
-    { key: 'delete', label: 'Delete', icon: 'trash', variant: 'outline-danger', confirm: 'Are you sure you want to delete this loan plan?', editOnly: true, grid: false, form: true, rowAction: true, role: 'manage_loansplans' },
+    { key: 'save', label: 'Save', icon: 'save', variant: 'primary', grid: false, form: false, rowAction: false },
+    { key: 'delete', label: 'Delete', icon: 'trash', variant: 'outline-danger', confirm: 'Are you sure you want to delete this loan plan?', editOnly: true, role: 'manage_loansplans', grid: false, form: false, rowAction: false },
     { key: 'view', label: 'View more', icon: 'edit', rowAction: true },
     { key: 'new', label: 'New Loan Plan', icon: 'plus', variant: 'outline-primary', navigateTo: '/dimev3/loansplans/profile', grid: false, form: false, rowAction: false },
-    { key: 'clone', label: 'Clone Record', icon: 'copy', variant: 'outline-secondary', editOnly: true, grid: false, form: true, rowAction: false, role: 'manage_loansplans' },
+    { key: 'clone', label: 'Clone Record', icon: 'copy', variant: 'outline-secondary', editOnly: true, role: 'manage_loansplans', grid: false, form: false, rowAction: false },
     //{ key: 'filterByDate', label: 'Filter by date', icon: 'calendar', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false },
 
     // Related-record buttons (view_<from>_<to>) are written between these two
@@ -190,7 +190,7 @@ export const LoansplansSchema = {
     // ─────────────────────────────────────────────────────────────
 
     //  live search field sample
-  ],
+  ].map((f) => ({ ...f, editable: false })),
 
   filters: [
     { key: 'all', label: 'All', query: {} },

@@ -57,7 +57,7 @@ function FieldRenderer({ f, value, error, setValue, schema, sectionColumns, row 
       {!FieldComponent.selfLabeled && (
         <label className="dyn-label text-left">
           {f.label}{f.required && <span className="dyn-required"> *</span>}
-          {f.allowAddNew && <span className="dyn-add-new"> | + Add new</span>}
+          {f.allowAddNew && f.editable !== false && <span className="dyn-add-new"> | + Add new</span>}
         </label>
       )}
       <FieldComponent field={f} value={value} setValue={setValue} readOnly={f.editable === false} schema={schema} row={row} />
