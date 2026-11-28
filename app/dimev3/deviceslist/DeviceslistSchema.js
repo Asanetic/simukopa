@@ -145,7 +145,7 @@ export const DeviceslistSchema = {
 
   fieldGroups: [],
   // Field keys shown as columns in list view, in display order.
-  showInList: ['row_count', 'photo', 'imei_photo', 'model_name', 'brand_name', 'status', 'imei1', 'imei2', 'buying_price', 'selling_price'],
+  showInList: ['row_count', 'photo', 'imei_photo', 'model_name', 'brand_name', 'status', 'lock_status', 'imei1', 'imei2', 'buying_price', 'selling_price'],
 
   //export columns these columns are used to generate upload csv template file
   exportColumns: ['device_id', 'model_name', 'brand_name', 'imei1', 'imei2', 'buying_price', 'selling_price', 'installment_price'],
@@ -170,7 +170,7 @@ export const DeviceslistSchema = {
     { key: 'buying_price', label: 'Buying Price', type: 'money', sum: true },
     { key: 'selling_price', label: 'Selling Price', type: 'money', sum: true },
     { key: 'installment_price', label: 'Installment Price', type: 'money', sum: true },
-    { key: 'lock_status', label: 'Lock Status', type: 'groupedSelect', endpoint: moduleApi, groupByField: 'lock_status', editable: false, defaultValue: 'unlocked' } /* set by lock/unlock processes */,
+    { key: 'lock_status', label: 'Lock Status', type: 'groupedSelect', endpoint: moduleApi, groupByField: 'lock_status', editable: false, defaultValue: 'unlocked', badges: { unlocked: 'green', locked: 'red', lock_pending: 'amber', unlock_pending: 'amber' } } /* set by lock/unlock processes */,
     //   ↑ colour it: add  badges: { active: 'green', inactive: 'red', pending: 'amber' }  inside the braces above
     { key: 'location', label: 'Location', type: 'text', editable: false },
     { key: 'status', label: 'Status', type: 'select', options: ['available', 'issued'], defaultValue: 'available', editable: false, badges: { available: 'green', issued: 'amber' } },
