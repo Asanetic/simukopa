@@ -45,8 +45,8 @@ export const ClientsSchema = {
 
 
   gridOptions : {
-   checkBoxes : false,
-   checkFunction : "gridCheckBoxAction"  
+   checkBoxes : true,
+   checkFunction : "sync_client_dime"  
   },
 
   multiGridRows: [
@@ -86,21 +86,21 @@ export const ClientsSchema = {
 
   profileActions: [
     { key: 'back', label: 'Back to list', icon: 'arrow-left', variant: 'outline-secondary', navigateTo: '/dimev3/clients/list', grid: false, form: true },
-    { key: 'save', label: 'Save', icon: 'save', variant: 'primary', grid: false, form: false, rowAction: false },
-    { key: 'delete', label: 'Delete', icon: 'trash', variant: 'outline-danger', confirm: 'Are you sure you want to delete this client?', editOnly: true, grid: false, form: false, rowAction: false, role: 'manage_clients' },
+    { key: 'save', label: 'Save', icon: 'save', variant: 'primary', grid: false, form: true, rowAction: false },
+    { key: 'delete', label: 'Delete', icon: 'trash', variant: 'outline-danger', confirm: 'Are you sure you want to delete this client?', editOnly: true, grid: false, form: true, rowAction: true, role: 'manage_clients' },
     { key: 'view', label: 'View more', icon: 'edit', rowAction: true },
-    { key: 'new', label: 'New Client', icon: 'plus', variant: 'outline-primary', navigateTo: '/dimev3/clients/profile', grid: false, form: false, rowAction: false },
-    { key: 'clone', label: 'Clone Record', icon: 'copy', variant: 'outline-secondary', editOnly: true, grid: false, form: false, rowAction: false, role: 'manage_clients' },
+    { key: 'new', label: 'New Client', icon: 'plus', variant: 'outline-primary', navigateTo: '/dimev3/clients/profile', grid: true, form: false, rowAction: false },
+    { key: 'clone', label: 'Clone Record', icon: 'copy', variant: 'outline-secondary', editOnly: true, grid: false, form: true, rowAction: false, role: 'manage_clients' },
     //{ key: 'filterByDate', label: 'Filter by date', icon: 'calendar', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false },
 
-    { key: 'scan_national_id', label: 'Scan National ID', icon: 'id-card', variant: 'outline-primary', form: false, grid: false, rowAction: false },
+    { key: 'scan_national_id', label: 'Scan National ID', icon: 'id-card', variant: 'outline-primary', form: true, grid: false, rowAction: false },
 
     // SMS / call popups (app/dimev3/comms)
     { key: 'send_sms', label: 'Send SMS', icon: 'comment', variant: 'primary', type: 'action', grid: true, form: true, rowAction: true, role: 'view_clients' },
     { key: 'call_contact', label: 'Call', icon: 'phone', variant: 'outline-primary', type: 'action', grid: true, form: true, rowAction: true, role: 'view_clients' },
 
-    // Dime (app/dimev3/dime): hidden once the client is synced
-    { key: 'sync_client_dime', label: 'Sync to Dime', icon: 'refresh', variant: 'primary', type: 'action', editOnly: true, grid: false, form: true, rowAction: false, role: 'manage_clients', showIf: (record) => !!record && String(record.dime_synced) !== 'true' },
+    // Dime (app/dimev3/dime): ticked rows on the list / sheet; on the profile hidden once synced
+    { key: 'sync_client_dime', label: 'Sync to Dime', icon: 'refresh', variant: 'primary', type: 'action', editOnly: true, grid: true, form: true, rowAction: false, role: 'manage_clients', showIf: (record) => !!record && String(record.dime_synced) !== 'true' },
 
     // Related-record buttons (view_<from>_<to>) are written between these two
     // lines by build-relations.js. Anything inside is regenerated on every run;
@@ -133,7 +133,7 @@ export const ClientsSchema = {
 
   fieldGroups: [],
   // Field keys shown as columns in list view, in display order.
-  showInList: ['row_count', 'photo', 'name', 'phone', 'email', 'national_id_number', 'national_id_type', 'date_registered'],
+  showInList: ['row_count', 'photo', 'name', 'phone', 'email', 'national_id_number', 'national_id_type', 'date_registered', 'loan_principal', 'loan_interest', 'loan_paid', 'loan_balance'],
 
   //export columns these columns are used to generate upload csv template file
   exportColumns: ['client_id', 'name', 'phone', 'email', 'national_id_number', 'national_id_type', 'date_registered', 'registered_by'],
@@ -145,6 +145,11 @@ export const ClientsSchema = {
   ],
 
   fields: [
+    // from the loans table (API batchMutations), never saved here
+    { key: 'loan_principal', label: 'Principal', type: 'money', computed: true, editable: false, sum: true },
+    { key: 'loan_interest', label: 'Interest', type: 'money', computed: true, editable: false, sum: true },
+    { key: 'loan_paid', label: 'Amount Paid', type: 'money', computed: true, editable: false, sum: true },
+    { key: 'loan_balance', label: 'Balance', type: 'money', computed: true, editable: false, sum: true },
     // key: DB column name | label: shown on screen | type: drives input + SQL type
     { key: 'primkey', label: 'Primkey', type: 'number', system: true, editable: false },
     { key: 'client_id', label: 'Client Id', type: 'text', system: true, editable: false },
@@ -152,8 +157,8 @@ export const ClientsSchema = {
     { key: 'name', label: 'Name', type: 'text', title: true, required: true },
     { key: 'gender', label: 'Gender', type: 'select', options: ['Male', 'Female'] },
     { key: 'date_of_birth', label: 'Date of Birth', type: 'date' },
-    { key: 'dime_synced', label: 'Synced to Dime', type: 'text', badges: { true: 'green', false: 'gray' } },
-    { key: 'dime_customer_id', label: 'Dime Customer Id', type: 'text' },
+    { key: 'dime_synced', label: 'Synced to Dime', type: 'text', badges: { true: 'green', false: 'gray' }, editable: false },
+    { key: 'dime_customer_id', label: 'Dime Customer Id', type: 'text', editable: false },
     { key: 'phone', label: 'Phone', type: 'text' },
     { key: 'email', label: 'Email', type: 'text' },
     { key: 'national_id_number', label: 'National Id Number', type: 'text' },
@@ -212,7 +217,7 @@ export const ClientsSchema = {
     // ─────────────────────────────────────────────────────────────
 
     //  live search field sample
-  ].map((f) => ({ ...f, editable: false })), // read-only profile: remove .map to make fields editable
+  ],
 
   filters: [
     { key: 'all', label: 'All', query: {} },

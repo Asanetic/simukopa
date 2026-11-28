@@ -5,14 +5,33 @@ import { processAuthToken } from '../../auth/authManager';
 import { magicRandomStr, mosyFlexQuickSel, mosySqlInsert, mosySqlUpdate, mmres } from '../../apiUtils/dataControl/dataUtils';
 import { validateRoleAccess } from '../validateRoleAccess';
 import { syncDeviceStatus } from '../devicesallocations/syncDeviceStatus';
-import { createDimeClient, customerList, customerQuery, dimeConfigFromEnv, loanOutcome } from '../../../integrations/dime/client';
+import { AsyncLocalStorage } from 'node:async_hooks';
+import { dimeLogRow, writeSystemLog } from '../systemLog';
+import { createDimeClient, fileLogger, customerList, customerQuery, dimeConfigFromEnv, loanOutcome } from '../../../integrations/dime/client';
 import { interpretDeviceState } from '../../../integrations/dime/interpret';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 let client; // one instance keeps the token cache; module scope, so a code reload rebuilds it
-const dime = () => (client = client || createDimeClient(dimeConfigFromEnv()));
+const caller = new AsyncLocalStorage(); // who the current request belongs to, for the logs
+
+// every call goes to the log file; the ones worth keeping also go to system_logs
+function dimeLogger(config) {
+  const toFile = fileLogger(config.logFile);
+  return async (entry) => {
+    const row = dimeLogRow(entry);
+    if (row) await writeSystemLog(row, caller.getStore());
+    await toFile(entry);
+  };
+}
+const dime = () => {
+  if (!client) {
+    const config = dimeConfigFromEnv();
+    client = createDimeClient(config, { logger: dimeLogger(config) });
+  }
+  return client;
+};
 const allocating = new Set(); // devices with an application in flight (double-click guard)
 
 const q = (v) => `'${mmres(String(v))}'`;
@@ -26,6 +45,7 @@ function authorize(request, action) {
   if (!valid) return { error: Response.json({ status: 'unauthorized', message: reason }, { status: 403 }) };
   const access = validateRoleAccess({ table: 'devices_list', source: 'dime', action, role: 'manage_deviceslist', authData: data });
   if (!access.valid) return { error: refuse(access.message) };
+  caller.enterWith(data);
   return { user: data };
 }
 

@@ -44,7 +44,7 @@ const DevicesallocationsActions = {
   // refresh, create, update, remove, filter, setFilterValue,
   // setAdvancedQuery, setDateRange, applyFilter, clearFilterValue }.
 
-  ...(({ lock_device, unlock_device }) => ({ lock_device, unlock_device }))(dimeActions),
+  ...(({ lock_device, unlock_device, refresh_lock_status }) => ({ lock_device, unlock_device, refresh_lock_status }))(dimeActions),
 
   // <auto-relations:actions>
   filter_devicesallocations_allocation_date: (ctx) => openSmartDateFilter(ctx, {

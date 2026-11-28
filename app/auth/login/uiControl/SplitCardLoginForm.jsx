@@ -2,6 +2,10 @@
 
 import React from 'react';
 import MainLoginInputs from './MainLoginInputs';
+import './login-split.css';
+
+const TAGLINE = 'Phone financing, made simple';
+const SUBLINE = 'Devices, loans and payments in one place';
 
 export default function SplitCardLoginForm({
   loginBgImg = '',
@@ -13,62 +17,19 @@ export default function SplitCardLoginForm({
   registerUrl = '#',
 }) {
   return (
-    <div className="row justify-content-center col-md-12 p-0 m-0">
-      <div className=" 
-@dynamicDD:
-alarm_type
-log_type
-country
-city
-
-@dropdowns:
-ack_status
-status
-close_status
-
-@img:
-
-@textarea:
-description
-remark
-log_details
-
-@password:
-
-@date:
-updated_at
-date_installed
-
-@datetime:
-alarm_time
-registered_on
-ack_time
-close_time
-created_at
-ping_time
-created_on
-timestamp
-
-@sum:
-speed_alert_value
-
-@title:
-
-@relationDD:
-site_id
-device_id
-
- col-md-8 p-0 m-3 row justify-content-center ">
-        <div className="col-md-6 d-lg-block bg-info p-0 m-0  d-none">
-          <div
-            className="p-0 m-0 col-md-12"
-            style={{ backgroundImage: `url('${loginBgImg}'); min-height:100vh;background-repeat:no-repeat;background-size:cover;background-position:center` }}
-          />
+    <div className="lg-page">
+      <div className="lg-card">
+        <div className="lg-art" style={loginBgImg ? { backgroundImage: `url('${loginBgImg}')` } : undefined} aria-hidden="true">
+          <div className="lg-art-caption">
+            <strong>{TAGLINE}</strong>
+            <span>{SUBLINE}</span>
+          </div>
         </div>
 
-        <div className="col-md-6 p-0 m-0 row pt-5 justify-content-center " style={{minHeight:"70vh"}}> 
-          <div className="col-md-10 p-lg-0 m-0 pt-5 mt-4 row justify-content-center  ">
+        <div className="lg-panel">
+          <div className="lg-form-wrap">
             <MainLoginInputs
+              fancy
               showCreateAccount={showCreateAccount}
               appName={appName}
               appLogo={appLogo}
@@ -76,11 +37,16 @@ device_id
               changePasswordUrl={changePasswordUrl}
               registerUrl={registerUrl}
             />
-            <div className="" id="alert_box" />
+            <div id="alert_box" />
+
+            {/* the image panel is hidden on tablets / phones, so the tagline moves under the form */}
+            <div className="lg-tagline">
+              <strong>{TAGLINE}</strong>
+              <span>{SUBLINE}</span>
+            </div>
           </div>
         </div>
       </div>
-
     </div>
   );
 }

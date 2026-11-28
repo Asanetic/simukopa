@@ -14,7 +14,7 @@ import TopLoader from './components/TopLoader.jsx';
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
         <link
           href="https://fonts.googleapis.com/css?family=Poppins:400,300"

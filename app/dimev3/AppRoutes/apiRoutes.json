@@ -65,6 +65,11 @@
         "delete": "/api/dimev3/reminderstemplates/list/delete",
         "import": "/api/dimev3/reminderstemplates/import"
     },
+    "systemlogs": {
+        "base": "/api/dimev3/systemlogs/list",
+        "delete": "/api/dimev3/systemlogs/list/delete",
+        "import": "/api/dimev3/systemlogs/import"
+    },
     "systemsettings": {
         "base": "/api/dimev3/systemsettings/list",
         "delete": "/api/dimev3/systemsettings/list/delete",

@@ -797,7 +797,7 @@ export default function SmartGridClean({
   // Action zones
   const zoneOf = (a, fallback) => a.zone || fallback;
   const tagged = [
-    ...g.gridProfileActions.map((a) => ({ ...a, _run: () => g.runProfileAction(a), _zone: zoneOf(a, a.type === 'action' ? 'toolbar' : 'header') })),
+    ...g.gridProfileActions.map((a) => ({ ...a, _run: () => g.runProfileAction(a, g.selectedRows), _zone: zoneOf(a, a.type === 'action' ? 'toolbar' : 'header') })),
     ...g.toolbarActions.map((a) => ({ ...a, _run: () => g.runToolbarAction(a), _zone: zoneOf(a, 'toolbar') })),
   ].filter((a) => !isHidden(a.key));
   const headerActions = tagged.filter((a) => a._zone === 'header');

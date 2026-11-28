@@ -1,7 +1,10 @@
 import mosyThemeConfigs from '../appConfigs/mosyTheme'; // <-- Import your global config
+import { companyThemeBootScript } from '../MosyUtils/companyTheme';
 
 
 const MosyUiTheme = () => (
+  <>
+  <script dangerouslySetInnerHTML={{ __html: companyThemeBootScript(mosyThemeConfigs.mosySystemName) }} />
   <style>{`
       
 
@@ -411,7 +414,7 @@ body.modal-open {
   inset: 0;
   border-radius: 50%;
   background: conic-gradient(from 0deg,
-    ${mosyThemeConfigs. btnSecondColor}10,
+    color-mix(in srgb, ${mosyThemeConfigs.btnSecondColor} 6%, transparent),
     #ccc,
     ${mosyThemeConfigs.btnSecondColor},
     ${mosyThemeConfigs.btnFirstColor}
@@ -556,7 +559,7 @@ p {
 
 
 thead {
-  background-color: ${mosyThemeConfigs.btnSecondColor}10;
+  background-color: color-mix(in srgb, ${mosyThemeConfigs.btnSecondColor} 6%, transparent);
 }
 
 .description_text {
@@ -1138,6 +1141,7 @@ body {
 
 .btn-primary {
   background: linear-gradient(225deg, ${mosyThemeConfigs.btnFirstColor}, ${mosyThemeConfigs.btnSecondColor});
+  color: ${mosyThemeConfigs.btnTxt};
   /*box-shadow:  -10px 10px 90px #000000,
              10px -10px 50px #ffffff;*/
   border: 2px;
@@ -1236,7 +1240,7 @@ body {
 }
 
 .sun-editor .se-toolbar {
-  background-color: ${mosyThemeConfigs.btnSecondColor}10;
+  background-color: color-mix(in srgb, ${mosyThemeConfigs.btnSecondColor} 6%, transparent);
   border-bottom: 1px solid #fff;
 }
 
@@ -1536,6 +1540,7 @@ body {
       }
                               
   `}</style>
+  </>
 );
 
 export default MosyUiTheme;

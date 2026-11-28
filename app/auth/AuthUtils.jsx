@@ -9,6 +9,7 @@ import saAuthConfigs from './featureConfig/saAuthConfigs';
 import {hiveRoutes} from '../appConfigs/hiveRoutes'; 
 import { useRouter } from 'next/navigation';
 import {mosyACTRLSaveSession} from './authAccesControl';
+import { saveCompanyTheme } from '../MosyUtils/companyTheme';
 
 
 // Store all user info in cookies and track which keys were set
@@ -51,6 +52,7 @@ export async function ProcessUserLogin(e, { url, splashUrl } = {}) { // url / sp
     removeAuthSession();
     setUserSession(user);
     mosyACTRLSaveSession(result)
+    saveCompanyTheme(sessionPrefix, result.theme);
 
     console.log('Login successful');
 

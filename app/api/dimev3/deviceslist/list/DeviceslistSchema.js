@@ -41,6 +41,7 @@ export const DeviceslistSchema = {
   // Optional: joins enriching each row with data from another table.
   // Same shape as your existing *BatchMutations.js files.
   batchMutations: {
+    loan_totals: { type: 'loan_totals', link: 'device_id:device_id' },
     // "_staff_full_name_staff_id": {
     //   type: "join", table: "staff", link: "staff_id:record_id",
     //   select: { "_staff_full_name_staff_id": "full_name" }

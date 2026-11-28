@@ -7,7 +7,7 @@
 // regroup, add dashboards or quick actions and set `roles` freely.
 // Your own grouping: app/<app>/AppRoutes/menuGroups.txt  ("Sales = fuel_sales, sales_orders").
 
-// Only Devices can be added / managed / imported from the menu; every other data set is view-only here.
+// Devices and Clients can be added / managed / imported from the menu; every other data set is view-only here.
 const path = (p) => (routes) => `${routes.dimev3}/${p}`;
 const item = (label, p) => ({ label, href: path(p), roles: [] });
 const view = (label, module) => item(label, `${module}/list?setgv=table`);
@@ -26,13 +26,22 @@ export const dimev3SidebarConfig = [
     item("Manage Devices", "deviceslist/list?setgv=sheet"),
     item("Import Devices", "deviceslist/import"),
   ]),
-  viewLink("Clients", "fa-users", "clients"),
+  group("Clients", "fa-users", [
+    item("New Client", "clients/profile"),
+    view("Client List", "clients"),
+    item("Manage Clients", "clients/list?setgv=sheet"),
+    item("Import Clients", "clients/import"),
+  ]),
   group("Loans", "fa-money", [view("Loan List", "loans"), view("Loan Plans", "loansplans")]),
   viewLink("Allocations", "fa-exchange", "devicesallocations"),
   viewLink("Payments", "fa-credit-card", "loansrepayments"),
   group("Lock & Unlock", "fa-lock", [view("Lock Logs", "paytriggerlogs"), view("Lock Settings", "paytriggersettings")]),
   group("Notifications", "fa-bell", [view("Reminders", "remindershistory"), view("Templates", "reminderstemplates")]),
-  viewLink("System Settings", "fa-cog", "systemsettings"),
+  group("System", "fa-cog", [
+    item("Business Profile", "branding"),
+    view("System Logs", "systemlogs"),
+    view("System Settings", "systemsettings"),
+  ]),
 
   // ============================================================
   // REPORTS  (added by gen-report.js)

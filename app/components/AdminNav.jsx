@@ -1,4 +1,5 @@
 'use client';
+import { useBrandColours } from '../MosyUtils/useBrand';
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -24,6 +25,7 @@ export default function NavSidebar({
   indexPage = '/',
   userRole = 'User', // pass role from auth/session
 }) {
+  useBrandColours(); // the business's own colours, if set
   const { sessionPrefix, usernameCol } = saAuthConfigs;
   const cookieKey = `${sessionPrefix}_sa_authsess_${usernameCol}_val`;
   const [username, setUsername] = useState('User');

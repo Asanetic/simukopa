@@ -1,4 +1,4 @@
-import { mosyFlexSelect , mmres , base64Encode, mosySecureSelect, mosySqlUpdate, magicRandomStr } from '../../apiUtils/dataControl/dataUtils';
+import { mosyFlexSelect , mmres , base64Encode, mosySecureSelect, mosySqlUpdate, magicRandomStr, mosyFlexQuickSel } from '../../apiUtils/dataControl/dataUtils';
 import { connectDB, activeDB } from '../../apiUtils/dataControl/conn';
 import saAuthConfigs from '../../../auth/featureConfig/saAuthConfigs';
 import { generateAuthToken } from '../authManager';
@@ -55,7 +55,6 @@ export async function POST(loginAuth) {
 
       const loginQuery = `WHERE ${emailCol} = '${safeUsername}' AND ${passwordCol} = '${safePassword}'`
       
-      console.log("loginQuery "+loginQuery)
       const enhancedParams = {
         tbl: oauthTable,
         colstr: base64Encode(sessionColumns), // base64 of '*'
@@ -75,7 +74,6 @@ export async function POST(loginAuth) {
         );
       }
 
-      console.log(`loginresult`, result)
       // First login for a site with no payment_account: generate one and share it
       // with every user of that site, then use it for the billing account.
       const siteId = result.data[0].hive_site_id;
@@ -105,7 +103,19 @@ export async function POST(loginAuth) {
       // Remove the password field
       delete userData[passwordCol];
 
+      // the business's branding; a missing profile or table must never block signing in
+      let theme = null;
+      try {
+        if (siteId) {
+          const [company] = await mosyFlexQuickSel('companies', 'primary_color,secondary_color', `WHERE hive_site_id='${mmres(String(siteId))}' LIMIT 1`);
+          if (company) theme = company;
+        }
+      } catch (err) {
+        console.error('Business theme not loaded:', err.message);
+      }
+
       return Response.json({
+        theme,
         status: 'success',
         message: `Login successful`,
         accessToken : authToken,

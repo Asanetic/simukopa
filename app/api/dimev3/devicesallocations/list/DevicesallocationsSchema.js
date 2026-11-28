@@ -34,9 +34,11 @@ export const DevicesallocationsSchema = {
   // Optional: joins enriching each row with data from another table.
   // Same shape as your existing *BatchMutations.js files.
   batchMutations: {
+    loan_totals: { type: 'loan_totals', link: 'loan_id:loan_id' },
     ...resolveJoin('device_id', { as: 'model_name' }),
     ...resolveJoin('loan_id', { as: 'loan_id_2' }),
     ...resolveJoin('client_id', { as: 'name' }),
+    lock_status: { type: 'join', table: 'devices_list', link: 'device_id:device_id', select: { lock_status: 'lock_status' } },
   },
 
   roles: { view: 'view_devicesallocations', manage: 'manage_devicesallocations' },

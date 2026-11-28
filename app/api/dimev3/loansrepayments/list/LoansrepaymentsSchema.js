@@ -39,6 +39,7 @@ export const LoansrepaymentsSchema = {
   // Optional: joins enriching each row with data from another table.
   // Same shape as your existing *BatchMutations.js files.
   batchMutations: {
+    loan_totals: { type: 'loan_totals', link: 'loan_id:loan_id' },
     ...resolveJoin('loan_id', { as: 'loan_id_2' }),
     ...resolveJoin('client_id', { as: 'name' }),
     ...resolveJoin('device_id', { as: 'model_name' }),

@@ -17,8 +17,8 @@ const mosyThemeConfigs = {
 
   // Color Scheme
   themeName: "Mosy",
-  btnBg: "#00B6E1",
-  btnTxt: "#fff",
+  btnBg: "var(--btn-bg, #00B6E1)", // a business's own colours (MosyUtils/companyTheme.js) replace these
+  btnTxt: "var(--btn-txt, #fff)",
   ctnBg: "#FCFCFC",
   ctnTxt: "#000",
   bodyColor: "#fff",//"rgba(247, 244, 244, 0.9)",
@@ -36,8 +36,8 @@ const mosyThemeConfigs = {
   systemBorderRadius : "1px",
 
   // Gradient and Sidebar
-  btnFirstColor: "#00B6E1",
-  btnSecondColor: "#000000",
+  btnFirstColor: "var(--btn-bg, #00B6E1)",
+  btnSecondColor: "var(--btn-second, #000000)",
   get sideBarBg() {
     return `linear-gradient(225deg, ${this.btnFirstColor}, ${this.btnSecondColor})`;
     //return this.btnBg;

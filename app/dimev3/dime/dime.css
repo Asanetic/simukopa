@@ -56,7 +56,7 @@
 .dui-radio { width: 18px; height: 18px; flex: none; border: 2px solid #cbd5e1; border-radius: 50%; background: #fff; }
 .dui-on .dui-radio { border: 5px solid var(--dui-c2); }
 
-.dui-btn { width: 100%; margin-top: 16px; height: 44px; border: 0; border-radius: 12px; background: linear-gradient(225deg, var(--dui-c1), var(--dui-c2)); color: #fff; font-weight: 600; }
+.dui-btn { width: 100%; margin-top: 16px; height: 44px; border: 0; border-radius: 12px; background: linear-gradient(225deg, var(--dui-c1), var(--dui-c2)); color: var(--btn-txt, #fff); font-weight: 600; }
 .dui-btn.dui-danger { background: #dc2626; }
 .dui-btn.dui-success { background: #16a34a; }
 .dui-btn:disabled { background: #e5e7eb; color: #9ca3af; }

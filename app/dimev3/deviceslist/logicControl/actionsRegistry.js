@@ -41,7 +41,7 @@ const DeviceslistActions = {
   // refresh, create, update, remove, filter, setFilterValue,
   // setAdvancedQuery, setDateRange, applyFilter, clearFilterValue }.
 
-  ...(({ allocate_device, lock_device, unlock_device }) => ({ allocate_device, lock_device, unlock_device }))(dimeActions),
+  ...(({ allocate_device, lock_device, unlock_device, refresh_lock_status }) => ({ allocate_device, lock_device, unlock_device, refresh_lock_status }))(dimeActions),
 
   // <auto-relations:actions>
   filter_deviceslist_lock_status: (ctx) => openSmartTagFilter(ctx, {

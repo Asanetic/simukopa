@@ -124,7 +124,7 @@ export const LoansrepaymentsSchema = {
 
   fieldGroups: [],
   // Field keys shown as columns in list view, in display order.
-  showInList: ['row_count', 'payment_date', 'paid_amount', 'loan_id_2', 'name', 'model_name', 'payment_mode','ref_number', 'previous_balance', 'new_balance'],
+  showInList: ['row_count', 'payment_date', 'paid_amount', 'loan_id_2', 'name', 'model_name', 'payment_mode','ref_number', 'previous_balance', 'new_balance', 'loan_principal', 'loan_interest', 'loan_paid', 'loan_balance'],
 
   //export columns these columns are used to generate upload csv template file
   exportColumns: ['payment_id', 'payment_date', 'paid_amount', 'loan_id', 'client_id', 'device_id', 'payment_mode', 'ref_number','previous_balance','new_balance'],
@@ -135,6 +135,11 @@ export const LoansrepaymentsSchema = {
   ],
 
   fields: [
+    // from the loans table (API batchMutations), never saved here
+    { key: 'loan_principal', label: 'Loan Principal', type: 'money', computed: true, editable: false },
+    { key: 'loan_interest', label: 'Loan Interest', type: 'money', computed: true, editable: false },
+    { key: 'loan_paid', label: 'Total Paid', type: 'money', computed: true, editable: false },
+    { key: 'loan_balance', label: 'Loan Balance', type: 'money', computed: true, editable: false },
     // key: DB column name | label: shown on screen | type: drives input + SQL type
     { key: 'primkey', label: 'Primkey', type: 'number', system: true, editable: false },
     { key: 'payment_id', label: 'Payment Id', type: 'text', system: true, editable: false },

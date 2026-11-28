@@ -89,6 +89,8 @@ export const DevicesallocationsSchema = {
     { key: 'back', label: 'Back to list', icon: 'arrow-left', variant: 'outline-secondary', navigateTo: '/dimev3/devicesallocations/list', grid: false, form: true },
     { key: 'save', label: 'Save', icon: 'save', variant: 'primary', grid: false, form: true, rowAction: false },
     { key: 'delete', label: 'Delete', icon: 'trash', variant: 'outline-danger', confirm: 'Are you sure you want to delete this allocation?', editOnly: true, role: 'manage_devicesallocations', grid: false, form: false, rowAction: false },
+    // only while a lock / unlock is waiting for the phone
+    { key: 'refresh_lock_status', label: 'Refresh lock status', icon: 'refresh', variant: 'outline-primary', type: 'action', editOnly: true, grid: false, form: true, rowAction: true, role: 'manage_deviceslist', showIf: (record) => /_pending$/.test(record?.lock_status || '') },
     { key: 'view', label: 'View more', icon: 'edit', rowAction: true },
     { key: 'new', label: 'New Allocation', icon: 'plus', variant: 'outline-primary', navigateTo: '/dimev3/devicesallocations/profile', grid: false, form: false, rowAction: false },
     { key: 'clone', label: 'Clone Record', icon: 'copy', variant: 'outline-secondary', editOnly: true, role: 'manage_devicesallocations', grid: false, form: false, rowAction: false },
@@ -128,7 +130,7 @@ export const DevicesallocationsSchema = {
 
   fieldGroups: [],
   // Field keys shown as columns in list view, in display order.
-  showInList: ['row_count', 'model_name', 'loan_id_2', 'allocation_date', 'status', 'name'],
+  showInList: ['row_count', 'model_name', 'loan_id_2', 'allocation_date', 'status', 'lock_status', 'name', 'loan_principal', 'loan_interest', 'loan_paid', 'loan_balance'],
 
   //export columns these columns are used to generate upload csv template file
   exportColumns: ['location_id', 'device_id', 'loan_id', 'allocation_date', 'status', 'client_id'],
@@ -138,11 +140,18 @@ export const DevicesallocationsSchema = {
   ],
 
   fields: [
+    // from the loans table (API batchMutations), never saved here
+    { key: 'loan_principal', label: 'Principal', type: 'money', computed: true, editable: false },
+    { key: 'loan_interest', label: 'Interest', type: 'money', computed: true, editable: false },
+    { key: 'loan_paid', label: 'Amount Paid', type: 'money', computed: true, editable: false },
+    { key: 'loan_balance', label: 'Balance', type: 'money', computed: true, editable: false },
     // key: DB column name | label: shown on screen | type: drives input + SQL type
     { key: 'primkey', label: 'Primkey', type: 'number', system: true, editable: false },
     { key: 'location_id', label: 'Location Id', type: 'text', system: true, editable: false },
     ...resolveField('device_id', { as: 'model_name', colSpan: 4 }),
     ...resolveField('loan_id', { as: 'loan_id_2', colSpan: 4 }),
+    // read from the device (joined in the API schema), never saved here
+    { key: 'lock_status', label: 'Lock Status', type: 'text', computed: true, editable: false, badges: { unlocked: 'green', locked: 'red', lock_pending: 'amber', unlock_pending: 'amber' } },
     { key: 'allocation_date', label: 'Allocation Date', type: 'datetime' },
     { key: 'status', label: 'Status', type: 'groupedSelect', endpoint: moduleApi, groupByField: 'status' },
     //   ↑ colour it: add  badges: { active: 'green', inactive: 'red', pending: 'amber' }  inside the braces above

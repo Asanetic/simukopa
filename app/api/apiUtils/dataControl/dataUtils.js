@@ -1279,6 +1279,39 @@ export async function mosySecureJoin({
 }
 
 
+// loans.interest is a percentage of the principal, so the interest column here is the money amount.
+async function mosySecureLoanTotals({ config, rows, enrichedMap, authData, conn, recordIdColumn }) {
+  const [loanColumn, rowColumn] = config.link.split(":");
+  const wanted = [...new Set(rows.map((r) => r?.[rowColumn]).filter(Boolean))];
+  let found = {};
+
+  if (wanted.length) {
+    const values = [...wanted];
+    let tenant = "";
+    if (authData?.hive_site_id) {
+      tenant = "AND `hive_site_id` = ?";
+      values.push(authData.hive_site_id);
+    }
+    const sql = `SELECT \`${loanColumn}\` AS ref_id,
+             SUM(principal) AS loan_principal, SUM(ROUND(principal * interest / 100, 2)) AS loan_interest,
+             SUM(total_paid) AS loan_paid, SUM(balance) AS loan_balance
+      FROM \`${activeDB}\`.\`loans\`
+      WHERE \`${loanColumn}\` IN (${wanted.map(() => "?").join(",")}) ${tenant}
+      GROUP BY \`${loanColumn}\``;
+    const results = await mosyBatchSelect({ sql, values, conn });
+    found = Object.fromEntries(results.map((r) => [r.ref_id, r]));
+  }
+
+  for (const row of rows) {
+    const id = row[recordIdColumn];
+    const totals = found[row[rowColumn]];
+    enrichedMap[id] = enrichedMap[id] || {};
+    for (const key of ["loan_principal", "loan_interest", "loan_paid", "loan_balance"]) {
+      enrichedMap[id][key] = totals?.[key] ?? 0;
+    }
+  }
+}
+
 export function mosySecureCompute({
   key,
   config,
@@ -1809,6 +1842,11 @@ export async function mosyEnrichFinalResponse({
           conn,
           recordIdColumn
         });
+        break;
+
+      // principal / interest / paid / balance of the loans behind each row. link = "<loans column>:<row column>"
+      case "loan_totals":
+        await mosySecureLoanTotals({ config, rows: hydratedRows, enrichedMap, authData, conn, recordIdColumn });
         break;
 
       case "mini":

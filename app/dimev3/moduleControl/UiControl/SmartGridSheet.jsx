@@ -1045,7 +1045,7 @@ export default function ExcelSheetGrid({
   const gridExtraKeys = new Set(gridExtras.map((a) => a.key));
   const sheetOnlyExtras = profileDefs.filter((a) => a.sheet === true && !gridExtraKeys.has(a.key) && !hidden(a.key) && !RESERVED.includes(a.key) && (!a.role || mosyACTRLHasRole(a.role))); // sheet:true on actions that aren't grid:true
   const extraActions = [
-    ...[...gridExtras, ...sheetOnlyExtras].map((a) => ({ a, run: () => g.runProfileAction(a) })),
+    ...[...gridExtras, ...sheetOnlyExtras].map((a) => ({ a, run: () => g.runProfileAction(a, rowsRef.current.filter((r) => selected.has(r._id) && hasId(r))) })),
     ...g.toolbarActions.filter((a) => !hidden(a.key)).map((a) => ({ a, run: () => g.runToolbarAction(a) })),
   ];
 

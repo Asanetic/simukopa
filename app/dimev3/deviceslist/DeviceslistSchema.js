@@ -103,6 +103,8 @@ export const DeviceslistSchema = {
     { key: 'back', label: 'Back to list', icon: 'arrow-left', variant: 'outline-secondary', navigateTo: '/dimev3/deviceslist/list', grid: false, form: true },
     { key: 'save', label: 'Save', icon: 'save', variant: 'primary', grid: false, form: true, rowAction: false },
     { key: 'delete', label: 'Delete', icon: 'trash', variant: 'outline-danger', confirm: 'Are you sure you want to delete this device?', editOnly: true, grid: false, form: true, rowAction: true, role: 'manage_deviceslist' },
+    // only while a lock / unlock is waiting for the phone
+    { key: 'refresh_lock_status', label: 'Refresh lock status', icon: 'refresh', variant: 'outline-primary', type: 'action', editOnly: true, grid: false, form: true, rowAction: true, role: 'manage_deviceslist', showIf: (record) => /_pending$/.test(record?.lock_status || '') },
     { key: 'view', label: 'View more', icon: 'edit', rowAction: true },
     { key: 'new', label: 'New Device', icon: 'plus', variant: 'outline-primary', navigateTo: '/dimev3/deviceslist/profile', grid: true, form: false, rowAction: false },
     { key: 'clone', label: 'Clone Record', icon: 'copy', variant: 'outline-secondary', editOnly: true, grid: false, form: true, rowAction: false, role: 'manage_deviceslist' },
@@ -145,7 +147,7 @@ export const DeviceslistSchema = {
 
   fieldGroups: [],
   // Field keys shown as columns in list view, in display order.
-  showInList: ['row_count', 'photo', 'imei_photo', 'model_name', 'brand_name', 'status', 'lock_status', 'imei1', 'imei2', 'buying_price', 'selling_price'],
+  showInList: ['row_count', 'model_name', 'brand_name', 'status', 'lock_status', 'imei1', 'imei2', 'buying_price', 'selling_price', 'loan_principal', 'loan_interest', 'loan_paid', 'loan_balance'],
 
   //export columns these columns are used to generate upload csv template file
   exportColumns: ['device_id', 'model_name', 'brand_name', 'imei1', 'imei2', 'buying_price', 'selling_price', 'installment_price'],
@@ -158,6 +160,11 @@ export const DeviceslistSchema = {
   ],
 
   fields: [
+    // from the loans table (API batchMutations), never saved here
+    { key: 'loan_principal', label: 'Principal', type: 'money', computed: true, editable: false, sum: true },
+    { key: 'loan_interest', label: 'Interest', type: 'money', computed: true, editable: false, sum: true },
+    { key: 'loan_paid', label: 'Amount Paid', type: 'money', computed: true, editable: false, sum: true },
+    { key: 'loan_balance', label: 'Balance', type: 'money', computed: true, editable: false, sum: true },
     // key: DB column name | label: shown on screen | type: drives input + SQL type
     { key: 'primkey', label: 'Primkey', type: 'number', system: true, editable: false },
     { key: 'device_id', label: 'Device Id', type: 'text', system: true, editable: false },

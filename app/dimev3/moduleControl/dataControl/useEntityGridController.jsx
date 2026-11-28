@@ -272,7 +272,7 @@ export function useEntityGridController(
   const gridProfileActions = (schema?.profileActions || []).filter(
     (a) => a.grid && (!a.role || mosyACTRLHasRole(a.role))
   );
-  const runProfileAction = async (action) => {
+  const runProfileAction = async (action, rows = []) => {
     if (action.confirm && typeof window !== 'undefined' && !window.confirm(action.confirm)) return;
     if (typeof action.onClick === 'function') return action.onClick(router);
     if (action.navigateTo) {
@@ -281,7 +281,7 @@ export function useEntityGridController(
     if (action.type === 'action' && action.key) {
       return dispatchAction(
         runRegisteredAction(moduleActions, action.key, {
-          rows: [],
+          rows,
           schema,
           router,
           refresh: reload,

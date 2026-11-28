@@ -95,7 +95,7 @@ export default function EntityRowActionsMenu({
   // Anything else flagged rowAction: true, minus 'view'/'delete' (handled
   // above with their own dedicated flows).
   const otherRowActions = (schema.profileActions || []).filter(
-    (a) => a.rowAction && a.key !== 'delete' && a.key !== 'view' && (!a.role || mosyACTRLHasRole(a.role))
+    (a) => a.rowAction && a.key !== 'delete' && a.key !== 'view' && (!a.role || mosyACTRLHasRole(a.role)) && (!a.showIf || a.showIf(row))
   );
 
   return (

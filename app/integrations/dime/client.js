@@ -32,7 +32,7 @@ function mask(value) {
 const parseJson = (text) => { try { return JSON.parse(text); } catch { return null; } };
 const maskText = (text) => { const j = parseJson(text); return j ? JSON.stringify(mask(j)) : String(text ?? ''); };
 
-function fileLogger(file) {
+export function fileLogger(file) {
   return async (e) => {
     if (!file) return;
     const entry = `[${e.time}] ${e.method} ${e.url}\n`
@@ -147,7 +147,7 @@ export function createDimeClient(config, { fetchImpl = fetch, logger = fileLogge
         time: new Date().toISOString(), method, url,
         headers: mask(headers),
         payload: payload ? maskText(payload) : '',
-        http: result.http, trace: result.trace,
+        http: result.http, ok: !!result.ok, trace: result.trace,
         response: maskText(result.raw || result.message),
       });
     } catch (err) {

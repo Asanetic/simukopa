@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { magicRandomStr, mosySqlInsert } from '../../../apiUtils/dataControl/dataUtils';
 import { mosySendSMS } from '../../../apiUtils/dataControl/send-sms';
+import { writeSystemLog } from '../../systemLog';
 import { mosySendEmail } from '../../../apiUtils/dataControl/send-gmail';
 
 function nowSqlDateTime() {
@@ -112,6 +113,12 @@ export async function sendUtilMessage({ auth = {}, payload = {} }) {
 
       const sendResult = await sendByChannel(channel, row);
       const sentNow = sendResult?.status === 'success';
+      if (channel === 'sms') {
+        await writeSystemLog({
+          category: 'sms', action: 'Send SMS', status: sentNow ? 'success' : 'failed', url: 'asanetic SMS gateway',
+          payload: JSON.stringify({ phone: row.recipient_phone, message: row.message_content }), response: sendResult?.message,
+        }, auth);
+      }
       const nowDateTime = nowSqlDateTime();
 
       row.message_status = sentNow ? 'sent' : 'failed';
