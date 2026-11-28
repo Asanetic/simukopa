@@ -256,6 +256,9 @@ export function createDimeClient(config, { fetchImpl = fetch, logger = fileLogge
       return request('POST', '/paytrigger/enroll/', { body: { imei_list: devices.map(({ imei, expiration }) => ({ imei, expiration })), pre_lock_flag: false } });
     },
 
+    // Success means the SMS provider accepted it, not that the handset received it.
+    sendSms: ({ phone, message }) => request('POST', '/api/v1/sms/send/', { body: { phone_number: phone, message } }),
+
     toggleLock: ({ imei, flag, reason, by }) => (
       ['LOCK', 'UNLOCK'].includes(flag)
         ? request('POST', '/paytrigger/lock/toggle/', { body: { imei, flag, reason, toggled_by: by } })

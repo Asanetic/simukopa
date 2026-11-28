@@ -29,7 +29,7 @@ export async function writeSystemLog(entry, user = {}) {
 const ACTIONS = [
   ['/partner/token', 'Sign in to Dime'], ['/customers/register', 'Register customer'], ['/loans/apply', 'Apply for loan'],
   ['/lock/toggle', 'Lock / unlock'], ['/enroll', 'Enroll device'], ['/device/state', 'Check device'],
-  ['/products', 'Search products'], ['/customers', 'Search customers'],
+  ['/sms/send', 'Send SMS'], ['/products', 'Search products'], ['/customers', 'Search customers'],
 ];
 const seen = new Map(); // repeated failed reads (e.g. while typing) -> one row per 5 minutes
 

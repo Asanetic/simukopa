@@ -81,7 +81,8 @@ function ProductCard({ product, selected, onSelect }) {
   );
 }
 
-export default function DimeAllocateModal({ deviceId, onDone }) {
+// preset: the customer chosen before the popup opened (allocating from a client)
+export default function DimeAllocateModal({ deviceId, preset = null, onDone }) {
   const [context, setContext] = useState(null);
   const [products, setProducts] = useState(null); // DimeResult
   const [product, setProduct] = useState(null);
@@ -101,7 +102,7 @@ export default function DimeAllocateModal({ deviceId, onDone }) {
       const res = await dimeGet({ deviceId });
       if (res?.status !== 'success') { setError(res?.message || 'Could not load the device.'); return; }
       setContext(res);
-      setClient(res.client);
+      setClient(preset || res.client);
       setAmount(String(Number(res.device.selling_price) || ''));
     })();
   }, [deviceId]);

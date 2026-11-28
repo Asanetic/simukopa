@@ -37,12 +37,12 @@ function cleanValue(v, fallback = '') {
   return v === undefined || v === null ? fallback : String(v);
 }
 
-async function sendByChannel(channel, messagePayload) {
+async function sendByChannel(channel, messagePayload, sms = mosySendSMS) {
   if (channel === 'sms') {
     if (!messagePayload.recipient_phone) {
       return { status: 'error', message: 'Missing recipient phone', data: null };
     }
-    return mosySendSMS(messagePayload.recipient_phone, messagePayload.message_content);
+    return sms(messagePayload.recipient_phone, messagePayload.message_content);
   }
 
   if (channel === 'email') {
@@ -101,7 +101,7 @@ function buildMessageRow({ payload = {}, auth = {}, channel, requestId }) {
   };
 }
 
-export async function sendUtilMessage({ auth = {}, payload = {} }) {
+export async function sendUtilMessage({ auth = {}, payload = {}, sms }) {
   try {
     const channels = normalizeChannel(payload?.message_channel || payload?.channel);
     const requestId = cleanValue(payload?.request_id, `REQ-${Date.now()}-${magicRandomStr(4)}`);
@@ -111,9 +111,9 @@ export async function sendUtilMessage({ auth = {}, payload = {} }) {
     for (const channel of channels) {
       const row = buildMessageRow({ payload, auth, channel, requestId });
 
-      const sendResult = await sendByChannel(channel, row);
+      const sendResult = await sendByChannel(channel, row, sms);
       const sentNow = sendResult?.status === 'success';
-      if (channel === 'sms') {
+      if (channel === 'sms' && !sms) { // a custom sender does its own logging
         await writeSystemLog({
           category: 'sms', action: 'Send SMS', status: sentNow ? 'success' : 'failed', url: 'asanetic SMS gateway',
           payload: JSON.stringify({ phone: row.recipient_phone, message: row.message_content }), response: sendResult?.message,

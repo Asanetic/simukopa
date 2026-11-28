@@ -55,6 +55,7 @@ const ClientsActions = {
   }),
 
   sync_client_dime: dimeActions.sync_client_dime,
+  allocate_to_client: dimeActions.allocate_to_client,
 
   ...commsActions, // send_sms / call_contact
 

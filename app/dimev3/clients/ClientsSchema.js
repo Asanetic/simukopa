@@ -95,6 +95,8 @@ export const ClientsSchema = {
 
     { key: 'scan_national_id', label: 'Scan National ID', icon: 'id-card', variant: 'outline-primary', form: true, grid: false, rowAction: false },
 
+    { key: 'allocate_to_client', label: 'Allocate device', icon: 'mobile', variant: 'primary', type: 'action', editOnly: true, grid: false, form: true, rowAction: true, role: 'manage_deviceslist' },
+
     // SMS / call popups (app/dimev3/comms)
     { key: 'send_sms', label: 'Send SMS', icon: 'comment', variant: 'primary', type: 'action', grid: true, form: true, rowAction: true, role: 'view_clients' },
     { key: 'call_contact', label: 'Call', icon: 'phone', variant: 'outline-primary', type: 'action', grid: true, form: true, rowAction: true, role: 'view_clients' },

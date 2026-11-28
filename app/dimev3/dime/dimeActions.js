@@ -4,6 +4,7 @@ import { DimeShell, openDimeCard } from './dimeUi';
 import DimeAllocateModal from './DimeAllocateModal';
 import DimeLockModal from './DimeLockModal';
 import DimeBulkSync from './DimeBulkSync';
+import ClientAllocate from './ClientAllocate';
 import DimeRegisterForm, { registrationFromClient } from './DimeRegisterForm';
 import { dimeGet, dimePost } from './dimeApi';
 import { MosyNotify } from '../../MosyUtils/ActionModals';
@@ -51,7 +52,17 @@ async function refreshLockStatus({ rows, refresh }) {
   if (!failed) refresh?.();
 }
 
+function allocateToClient({ rows, refresh }) {
+  const client = rows?.[0];
+  if (!client?.client_id || !client.national_id_number) {
+    MosyNotify({ message: 'The client needs to be saved with an ID number first.', icon: 'info-circle', iconColor: 'text-primary' });
+    return;
+  }
+  openDimeCard('Allocate device', React.createElement(ClientAllocate, { key: `${client.client_id}-${Date.now()}`, client, onDone: refresh }));
+}
+
 export const dimeActions = {
+  allocate_to_client: (ctx) => { allocateToClient(ctx); },
   refresh_lock_status: refreshLockStatus,
   sync_client_dime: syncClient,
   allocate_device: (ctx) => { open('Allocate device', DimeAllocateModal, ctx); },
