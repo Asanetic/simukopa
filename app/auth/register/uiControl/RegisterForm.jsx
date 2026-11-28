@@ -105,14 +105,14 @@ function LoginBox({ loginBgImg, appLogo, appName, loginUrl = '#' }) {
                       </div>
 
                       <div className="form-group">
-                        <label>Email address</label>
+                        <label>Username</label>
                         <input
                           className="form-control"
                           required
                           id={`txt_${emailCol}`}
                           name={`txt_${emailCol}`}
-                          placeholder="Enter your email"
-                          type="email"
+                          placeholder="Enter a username"
+                          type="text"
                         />
                       </div>
 

@@ -98,14 +98,13 @@ export async function SAuthCreateAccount(e) {
 
   const formData = new FormData(form);
   const emailValue = formData.get(`txt_${emailCol}`);
-  const whereStr = `where ${emailCol} = '${emailValue}'`;
     
 
   try {
-    // 🔍 Step 1: Check for duplicate email
+    // 🔍 Step 1: Check for duplicate username
     const fetchResponse = await mosyGetData({
       endpoint: createUserApi,
-      params: { q: btoa(whereStr) },
+      params: { username: emailValue },
     });
 
     if (fetchResponse.status !== 'success') {
@@ -120,7 +119,7 @@ export async function SAuthCreateAccount(e) {
     if (existingUsers.length > 0) {
       return {
         status: 'exists',
-        message: 'An account with this email already exists.',
+        message: 'An account with this username already exists.',
       };
     }
 
