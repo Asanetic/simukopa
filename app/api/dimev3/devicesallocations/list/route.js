@@ -20,6 +20,7 @@ import { validateRoleAccess } from '../../validateRoleAccess';
 import { processAuthToken } from '../../../auth/authManager';
 import { DevicesallocationsSchema as schema } from './DevicesallocationsSchema';
 import { syncDeviceStatus } from '../syncDeviceStatus';
+import { pushExpiry } from '../pushExpiry';
 
 // schema.fields[0] and [1] are always the system PK columns (primkey, record_id)
 // — see db-cli.js. Resolve them here instead of hardcoding the column names,
@@ -259,6 +260,7 @@ export async function PUT(request) {
     const previous = await mosyQddata(schema.entity, primkeyCol, dataNodeValue);
     const result = await mosySqlUpdate(schema.entity, mutatedDataArray, body, `${primkeyCol}='${dataNodeValue}'`);
     await syncDeviceStatus(previous?.device_id, body.device_id);
+    const expiryNote = await pushExpiry(previous, body);
 
     // Only clean up the old file once the update actually persisted the
     // new one — never delete on a failed write.
@@ -268,7 +270,7 @@ export async function PUT(request) {
 
     return Response.json({
       status: 'success',
-      message: result.message,
+      message: `${result.message}${expiryNote}`,
       [`${schema.entity}_dataNode`]: dataNodeValue,
     });
   } catch (err) {
