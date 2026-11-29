@@ -1,55 +1,99 @@
 import { query, transaction, agentRoute, newId, AgentError } from '../agentDb';
 import { findDevice } from '../terms';
 import { readPhotos, savePhotos, removePhotos } from '../photos';
+import { applyLoan, enrollDevice, customerForLoan, loanProduct, expiryFor } from '../dime';
+import { quote } from '../../../agent/quote';
 
-// loan + deposit payment + allocation + device marked issued, in one transaction
+const inFlight = new Set(); // devices with an application running (double-submit guard)
+const NEXT = { DAILY: ['INTERVAL 1 DAY', 'DAYS'], WEEKLY: ['INTERVAL 1 WEEK', 'WEEKS'], MONTHLY: ['INTERVAL 1 MONTH', 'MONTHS'] };
+
+// Dime loan application, then loan + payment + allocation in one transaction, then enrolment
 export const POST = agentRoute(async (request, { agentId, siteId }) => {
   const form = await request.formData();
-  const { clientId, imei, mpesaCode } = Object.fromEntries(form);
+  const { clientId, imei, mpesaCode, amountPaid, productId, productName, amount } = Object.fromEntries(form);
+
+  // payment is optional: no code means nothing is recorded as paid
   const code = String(mpesaCode || '').toUpperCase();
-  if (!/^[A-Z0-9]{10}$/.test(code)) throw new AgentError('Enter the 10-character M-Pesa code.');
+  const paid = code ? Number(amountPaid) : 0;
+  if (code && !/^[A-Z0-9]{10}$/.test(code)) throw new AgentError('Enter the 10-character M-Pesa code.');
+  if (code && !(paid > 0)) throw new AgentError('Enter the amount paid.');
+  if (!productId || !(Number(amount) > 0)) throw new AgentError('Pick a loan product and enter an amount.');
 
-  const [client] = await query('SELECT client_id FROM clients WHERE client_id = ? AND registered_by = ?', [String(clientId || ''), agentId]);
-  if (!client) throw new AgentError('Customer not found.', 404);
+  const client = await customerForLoan(String(clientId || ''), siteId);
+  const { device, product } = await findDevice(imei, siteId);
 
-  const { device, product } = await findDevice(imei, siteId); // terms are priced here, never taken from the browser
-  const loanId = newId('LN-');
-  const site = [device.hive_site_id, device.hive_site_name];
-  const interest = Math.round(((product.total - product.price) / product.price) * 10000) / 100;
-  const balance = product.total - product.deposit;
-  const nextDue = product.frequency.startsWith('WEEK') ? 'INTERVAL 1 WEEK' : product.frequency.startsWith('DA') ? 'INTERVAL 1 DAY' : 'INTERVAL 1 MONTH';
+  // figures are worked out from Dime's own product settings, never taken from the browser
+  const dimeProduct = await loanProduct(productId, productName);
+  const terms = quote(dimeProduct.settings, amount);
+  if (!terms) throw new AgentError('That Dime product has no usable loan terms.');
+  if (Number(amount) < terms.minimum) throw new AgentError(`The minimum loan for this product is KSh ${terms.minimum}.`);
+  if (paid > terms.total) throw new AgentError('The amount paid is more than the loan total.');
+
+  if (code) {
+    const [spent] = await query('SELECT primkey FROM loans_repayments WHERE ref_number = ? LIMIT 1', [code]);
+    if (spent) throw new AgentError('That M-Pesa code has already been used.', 409);
+  }
 
   const photos = await readPhotos(form, { boxPhoto: 'box and IMEI photo', customerPhoto: 'customer photo' });
-  const paths = await savePhotos(photos);
+  if (inFlight.has(device.device_id)) throw new AgentError('An application for this device is already in progress.', 409);
+  inFlight.add(device.device_id);
+
+  let paths = {};
+  let loan;
+  try {
+    paths = await savePhotos(photos);
+    loan = await applyLoan(client, productId, amount);
+  } catch (err) {
+    inFlight.delete(device.device_id);
+    await removePhotos(paths);
+    throw err;
+  }
+
+  // sample mode returns a fixed fake id, so use our own there
+  const loanId = loan.sample ? newId('LN-') : loan.loanId;
+  const reply = loan.sample ? {} : loan.data;
+  const total = Number(reply.total_amount) || terms.total;
+  const installment = Number(reply.installment_amount) || terms.installment;
+  const dueOn = /^\d{4}-\d{2}-\d{2}/.exec(String(reply.next_repayment_due_date || ''))?.[0] || null;
+  const [nextDue, durationType] = NEXT[terms.frequency];
+  const interest = Math.round(((total - terms.principal) / terms.principal) * 10000) / 100;
+  const balance = total - paid;
+  const site = [device.hive_site_id, device.hive_site_name];
+  const expiry = expiryFor(reply.next_repayment_due_date);
 
   await transaction(async (run) => {
     // claiming the device first stops two agents issuing the same one
     const claimed = await run("UPDATE devices_list SET status = 'issued' WHERE device_id = ? AND LOWER(status) = 'available'", [device.device_id]);
     if (!claimed.affectedRows) throw new AgentError('That device is no longer available.', 409);
 
-    const used = await run('SELECT primkey FROM loans_repayments WHERE ref_number = ? LIMIT 1 FOR UPDATE', [code]);
-    if (used.length) throw new AgentError('That M-Pesa code has already been used.', 409);
-
     await run(
       `INSERT INTO loans (loan_id, client_id, device_id, date_issued, principal, interest, deposit, next_payment_date,
          payment_frequency, duration_type, installment_amount, total_paid, balance, last_payment_date, last_paid_amount, hive_site_id, hive_site_name)
-       VALUES (?, ?, ?, NOW(), ?, ?, ?, DATE_ADD(NOW(), ${nextDue}), ?, ?, ?, ?, ?, NOW(), ?, ?, ?)`,
-      [loanId, client.client_id, device.device_id, product.price, interest, product.deposit, product.frequency,
-        product.frequency.startsWith('WEEK') ? 'WEEKS' : product.frequency.startsWith('DA') ? 'DAYS' : 'MONTHS',
-        product.installment, product.deposit, balance, product.deposit, ...site]
+       VALUES (?, ?, ?, NOW(), ?, ?, ?, COALESCE(?, DATE_ADD(NOW(), ${nextDue})), ?, ?, ?, ?, ?, IF(? > 0, NOW(), NULL), ?, ?, ?)`,
+      [loanId, client.client_id, device.device_id, terms.principal, interest, paid, dueOn, terms.frequency, durationType,
+        installment, paid, balance, paid, paid, ...site]
     );
+    if (code) {
+      await run(
+        `INSERT INTO loans_repayments (payment_id, payment_date, paid_amount, loan_id, client_id, device_id, payment_mode,
+           previous_balance, new_balance, remark, hive_site_id, hive_site_name, ref_number)
+         VALUES (?, NOW(), ?, ?, ?, ?, 'M-PESA', ?, ?, 'Paid at issue (agent entry)', ?, ?, ?)`,
+        [newId('PAY-'), paid, loanId, client.client_id, device.device_id, total, balance, ...site, code]
+      );
+    }
     await run(
-      `INSERT INTO loans_repayments (payment_id, payment_date, paid_amount, loan_id, client_id, device_id, payment_mode,
-         previous_balance, new_balance, remark, hive_site_id, hive_site_name, ref_number)
-       VALUES (?, NOW(), ?, ?, ?, ?, 'M-PESA', ?, ?, 'Deposit (agent entry)', ?, ?, ?)`,
-      [newId('PAY-'), product.deposit, loanId, client.client_id, device.device_id, product.total, balance, ...site, code]
+      `INSERT INTO devices_allocations (location_id, device_id, loan_id, allocation_date, status, hive_site_id, hive_site_name, client_id, allocated_by, box_photo, customer_photo, next_expiration_date)
+       VALUES (?, ?, ?, NOW(), 'ISSUED', ?, ?, ?, ?, ?, ?, ?)`,
+      [newId(), device.device_id, loanId, ...site, client.client_id, agentId, paths.boxPhoto, paths.customerPhoto, expiry.date]
     );
-    await run(
-      `INSERT INTO devices_allocations (location_id, device_id, loan_id, allocation_date, status, hive_site_id, hive_site_name, client_id, allocated_by, box_photo, customer_photo)
-       VALUES (?, ?, ?, NOW(), 'ISSUED', ?, ?, ?, ?, ?, ?)`,
-      [newId(), device.device_id, loanId, ...site, client.client_id, agentId, paths.boxPhoto, paths.customerPhoto]
-    );
-  }).catch(async (err) => { await removePhotos(paths); throw err; });
+  }).catch(async (err) => {
+    await removePhotos(paths);
+    if (loan.sample) throw err;
+    console.error(`Dime loan ${loanId} applied but not saved:`, err);
+    throw new AgentError(`The loan was applied (${loanId}) but could not be saved here. Do not apply again; contact support.`, 500);
+  }).finally(() => inFlight.delete(device.device_id));
 
-  return { ref: loanId, product };
+  const enrolled = await enrollDevice(device, imei, expiry.epoch);
+
+  return { ref: loanId, product, terms: { ...terms, total, installment }, paid, pending: !!loan.pending, sample: loan.sample, enrolled, expiresOn: expiry.date };
 });

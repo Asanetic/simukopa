@@ -11,7 +11,7 @@ export const useAgent = () => useContext(Ctx);
 export function AgentProvider({ children }) {
   const [agent, setAgent] = useState(null);
   const [data, setData] = useState(EMPTY);
-  const [selectedId, select] = useState(null);
+  const [selected, select] = useState(null);
   const [filter, setFilter] = useState('All');
   const [error, setError] = useState('');
 
@@ -32,7 +32,7 @@ export function AgentProvider({ children }) {
   }, [agent?.code, refresh]);
 
   return (
-    <Ctx.Provider value={{ ...data, agent, setAgent, selectedId, select, filter, setFilter, refresh, error }}>
+    <Ctx.Provider value={{ ...data, agent, setAgent, selected, select, filter, setFilter, refresh, error }}>
       {children}
     </Ctx.Provider>
   );

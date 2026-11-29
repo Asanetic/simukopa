@@ -15,7 +15,7 @@ export default function MyCustomers() {
   const list = customers.filter(
     (c) => (filter === 'All' || c.status === filter) && `${c.name} ${c.phone} ${c.idNumber}`.toLowerCase().includes(q.toLowerCase())
   );
-  const allocate = (id) => { select(id); router.push('/agent/allocate'); };
+  const allocate = (customer) => { select(customer); router.push('/agent/allocate'); };
 
   return (
     <Screen title="My customers"
@@ -33,7 +33,7 @@ export default function MyCustomers() {
             <div><h2>{c.name}</h2><p>{c.phone} · ID {c.idNumber}</p></div>
             <Badge status={c.status} />
           </div>
-          {c.status !== 'Issued' && <button className={s.outline} onClick={() => allocate(c.id)}>Allocate device</button>}
+          {c.status !== 'Issued' && <button className={s.outline} onClick={() => allocate(c)}>Allocate device</button>}
         </div>
       ))}
       {!list.length && <p className={s.empty}>No customers found.</p>}

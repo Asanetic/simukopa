@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Screen } from '../ui';
+import { Screen, Badge } from '../ui';
 import { useAgent } from '../store';
 import { agentFetch } from '../session';
 import PhotoInput from '../PhotoInput';
@@ -18,6 +18,23 @@ export default function NewCustomer() {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const set = (key) => (e) => setF({ ...f, [key]: e.target.value });
+  const [checked, setChecked] = useState(false);
+  const [existing, setExisting] = useState(null);
+
+  const check = async (e) => {
+    e.preventDefault();
+    setBusy(true);
+    setError('');
+    try {
+      const { results } = await agentFetch(`search?q=${encodeURIComponent(f.idNumber)}`);
+      const match = results.find((c) => c.idNumber === f.idNumber);
+      setExisting(match || null);
+      setChecked(!match);
+    } catch (err) {
+      setError(err.message);
+    }
+    setBusy(false);
+  };
 
   const save = async (e) => {
     e.preventDefault();
@@ -28,7 +45,7 @@ export default function NewCustomer() {
       Object.entries({ ...f, ...photos }).forEach(([key, value]) => body.append(key, value));
       const { id } = await agentFetch('customers', { method: 'POST', body });
       await refresh();
-      select(id);
+      select({ id, name: f.name, phone: f.phone, idNumber: f.idNumber, status: 'Needs device' });
       router.push('/agent/allocate');
     } catch (err) {
       setError(err.message);
@@ -42,15 +59,39 @@ export default function NewCustomer() {
     </label>
   );
 
+  if (!checked) {
+    return (
+      <Screen title="New customer">
+        <form onSubmit={check}>
+          <label className={s.field}>ID number
+            <input className={s.input} inputMode="numeric" autoFocus value={f.idNumber}
+              onChange={(e) => { setF({ ...f, idNumber: e.target.value.replace(/\D/g, '') }); setExisting(null); setError(''); }} />
+          </label>
+          {error && <p className={s.error}>{error}</p>}
+          <button className={s.primary} disabled={busy || f.idNumber.length < 5}>{busy ? 'Checking…' : 'Continue'}</button>
+        </form>
+        {existing && (
+          <div className={s.card} style={{ marginTop: 16 }}>
+            <div className={s.cardHead}><h2>{existing.name}</h2><Badge status={existing.status} /></div>
+            <p>{existing.phone} · ID {existing.idNumber}</p>
+            {existing.status === 'Issued'
+              ? <p className={s.error}>This customer already has a device.</p>
+              : <button type="button" className={s.outline} onClick={() => { select(existing); router.push('/agent/allocate'); }}>Select and allocate device</button>}
+          </div>
+        )}
+      </Screen>
+    );
+  }
+
   return (
-    <Screen title="New customer"
+    <Screen title="New customer" onBack={() => setChecked(false)}
       footer={<>
         {error && <p className={s.error}>{error}</p>}
         <button className={s.primary} form="kyc" disabled={busy || !f.gender || !f.consent || !photos.idFront || !photos.idBack || !photos.passport}>{busy ? 'Saving…' : 'Save and allocate device'}</button>
       </>}>
       <form id="kyc" onSubmit={save}>
         {field('name', 'Full name')}
-        {field('idNumber', 'ID number', { inputMode: 'numeric' })}
+        {field('idNumber', 'ID number', { readOnly: true })}
         {field('dob', 'Date of birth', { type: 'date' })}
         <div className={s.field}>Gender
           <div className={s.split}>

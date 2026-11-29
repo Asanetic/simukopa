@@ -15,7 +15,7 @@ export default function Home() {
     ['Returned', 'Returned', count('Returned'), '#b91c1c'],
   ];
   const todo = customers.filter((c) => c.status === 'Needs device')
-    .map((c) => [c.id, c.name, 'Waiting for a device', 'Allocate', () => { select(c.id); router.push('/agent/allocate'); }]);
+    .map((c) => [c.id, c.name, 'Waiting for a device', 'Allocate', () => { select(c); router.push('/agent/allocate'); }]);
 
   return (
     <Screen title="Home"

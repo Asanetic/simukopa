@@ -76,8 +76,9 @@ async function recordLog(device, type, result) {
 }
 
 // Live only: keep a local allocation that points at the Dime loan.
-async function recordAllocation({ device, allocation }, client, loanId) {
-  const fields = { loan_id: loanId, client_id: client.client_id, status: 'ISSUED' };
+async function recordAllocation({ device, allocation }, client, loanId, expiration) {
+  const expiresOn = new Date((expiration + 3 * 3600) * 1000).toISOString().slice(0, 10); // EAT
+  const fields = { loan_id: loanId, client_id: client.client_id, status: 'ISSUED', next_expiration_date: expiresOn };
   if (allocation) {
     await mosySqlUpdate('devices_allocations', fields, {}, `primkey=${q(allocation.primkey)}`);
   } else {
@@ -193,7 +194,7 @@ async function allocate(context, { idNumber: picked, productId, amount }, siteId
     const now = Math.floor(Date.now() / 1000);
     const expiration = dueAt > now ? dueAt : now + client_.enrollExpiryDays * 86400;
 
-    let note = '';
+    let note = outcome.pending ? `The loan is PENDING APPROVAL on Dime (${outcome.loanId}). Do not apply again. ` : '';
     if (!client_.sample) {
       try {
         await recordLoan(context, client, outcome.loanId, amount, loan.data);
@@ -202,7 +203,7 @@ async function allocate(context, { idNumber: picked, productId, amount }, siteId
         note = `The loan was created (${outcome.loanId}) but could not be added to Loans here. Do not apply again. `;
       }
       try {
-        await recordAllocation(context, client, outcome.loanId);
+        await recordAllocation(context, client, outcome.loanId, expiration);
       } catch (err) {
         console.error('Issue record not saved:', err.message);
         note += `The loan was created (${outcome.loanId}) but the issue record could not be saved here. Do not apply again. `;

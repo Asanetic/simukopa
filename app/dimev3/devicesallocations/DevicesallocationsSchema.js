@@ -130,13 +130,13 @@ export const DevicesallocationsSchema = {
 
   fieldGroups: [],
   // Field keys shown as columns in list view, in display order.
-  showInList: ['row_count', 'model_name', 'loan_id_2', 'allocation_date', 'status', 'agent_name', 'lock_status', 'name', 'loan_principal', 'loan_interest', 'loan_paid', 'loan_balance'],
+  showInList: ['row_count', 'model_name', 'loan_id_2', 'allocation_date', 'next_expiration_date', 'status', 'agent_name', 'lock_status', 'name', 'loan_principal', 'loan_interest', 'loan_paid', 'loan_balance'],
 
   //export columns these columns are used to generate upload csv template file
-  exportColumns: ['location_id', 'device_id', 'loan_id', 'allocation_date', 'status', 'client_id', 'allocated_by'],
+  exportColumns: ['location_id', 'device_id', 'loan_id', 'allocation_date', 'status', 'client_id', 'allocated_by', 'next_expiration_date'],
 
   sections: [
-    { key: 'basic_information', label: 'Basic Information', columns: 3, fields: ['device_id', 'loan_id', 'allocation_date', 'status', 'client_id', 'allocated_by'] },
+    { key: 'basic_information', label: 'Basic Information', columns: 3, fields: ['device_id', 'loan_id', 'allocation_date', 'next_expiration_date', 'status', 'client_id', 'allocated_by'] },
     { key: 'photos', label: 'Photos', columns: 2, fields: ['box_photo', 'customer_photo'] },
   ],
 
@@ -149,6 +149,7 @@ export const DevicesallocationsSchema = {
     // read from the device (joined in the API schema), never saved here
     { key: 'lock_status', label: 'Lock Status', type: 'text', computed: true, editable: false, badges: { unlocked: 'green', locked: 'red', lock_pending: 'amber', unlock_pending: 'amber' } },
     { key: 'allocation_date', label: 'Issue Date', type: 'datetime' },
+    { key: 'next_expiration_date', label: 'Next Expiration Date', type: 'date' },
     { key: 'status', label: 'Status', type: 'groupedSelect', endpoint: moduleApi, groupByField: 'status' },
     ...resolveField('allocated_by', { as: 'agent_name', label: 'Allocated By', colSpan: 4 }, { label: 'Allocated By' }),
     //   ↑ colour it: add  badges: { active: 'green', inactive: 'red', pending: 'amber' }  inside the braces above

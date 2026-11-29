@@ -41,3 +41,6 @@ ALTER TABLE `devices_allocations`
 ALTER TABLE `clients`
   ADD COLUMN `id_front` varchar(500) NULL,
   ADD COLUMN `id_back` varchar(500) NULL;
+
+ALTER TABLE `devices_allocations`
+  ADD COLUMN `next_expiration_date` date NULL;

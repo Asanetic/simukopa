@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { FiCamera } from 'react-icons/fi';
 import { toCanvas } from '../components/imageTools';
+import PhotoPicker from './PhotoPicker';
 import s from './agent.module.css';
 
 // phone photos are large: shrink to a JPEG before upload
@@ -23,10 +23,7 @@ export default function PhotoInput({ label, value, onChange }) {
     return () => URL.revokeObjectURL(next);
   }, [value]);
 
-  const pick = async (e) => {
-    const file = e.target.files?.[0];
-    e.target.value = '';
-    if (!file) return;
+  const pick = async (file) => {
     try {
       onChange(await shrink(file));
       setError('');
@@ -36,11 +33,11 @@ export default function PhotoInput({ label, value, onChange }) {
   };
 
   return (
-    <label className={s.scan}>
-      {url ? <img src={url} alt={label} className={s.preview} /> : <FiCamera />}
+    <div className={s.photoBox}>
       <b>{label}</b>
-      <span>{error || (url ? 'Tap to retake' : 'Take or upload a photo')}</span>
-      <input type="file" accept="image/*" hidden onChange={pick} />
-    </label>
+      {url && <img src={url} alt={label} className={s.preview} />}
+      {error && <p className={s.error}>{error}</p>}
+      <PhotoPicker onFile={pick} />
+    </div>
   );
 }

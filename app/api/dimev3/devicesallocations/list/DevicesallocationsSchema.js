@@ -24,6 +24,7 @@ export const DevicesallocationsSchema = {
     { key: 'device_id', type: 'text', searchable: true },
     { key: 'loan_id', type: 'text', searchable: true },
     { key: 'allocation_date', type: 'datetime' },
+    { key: 'next_expiration_date', type: 'date' },
     { key: 'status', type: 'groupedSelect', endpoint: '/api/dimev3/devicesallocations/list', groupByField: 'status', searchable: true },
     { key: 'allocated_by', type: 'text' },
     { key: 'hive_site_id', type: 'text', searchable: true },

@@ -79,14 +79,17 @@ const failure = (message, extra = {}) => ({
   ok: false, http: 0, message, data: null, raw: '', url: '', payload: '', trace: '', code: '', ...extra,
 });
 
-// Did the loan really go through? Conservative: anything unclear counts as "not yet", so the phone is not enrolled.
+// Did the loan go through? A successful but pending-approval reply counts (the customer already has the phone).
+// Failed, rejected or unclear replies do not, so the phone is not enrolled.
 export function loanOutcome(result) {
   if (!result.ok) return { approved: false, loanId: '', reason: 'The loan request failed.' };
   const data = result.data && typeof result.data === 'object' ? result.data : {};
   const loanId = String(data.loan_id ?? data.id ?? '');
   const words = [data.status, data.ledger_status, result.code, result.message].join(' ');
-  if (result.http === 202 || /pending|await|approval[ _]required|requires?[ _]approval|under[ _]review|reject|declin|cancel|fail/i.test(words)) {
-    return { approved: false, loanId, reason: 'The loan is pending approval or was not accepted.' };
+  if (/reject|declin|cancel|fail/i.test(words)) return { approved: false, loanId, reason: 'The loan was not accepted.' };
+  if (result.http === 202 || /pending|await|approval[ _]required|requires?[ _]approval|under[ _]review/i.test(words)) {
+    // some pending replies carry no loan id yet: keep a local reference so the issue is still recorded
+    return { approved: true, pending: true, loanId: loanId || `PENDING-${Date.now()}`, reason: '' };
   }
   if (!loanId) return { approved: false, loanId, reason: 'The reply has no loan id, so the loan could not be confirmed.' };
   return { approved: true, loanId, reason: '' };

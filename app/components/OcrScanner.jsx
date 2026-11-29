@@ -1,5 +1,5 @@
 'use client';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { MosyCard, closeMosyCard } from './MosyCard';
 import { toCanvas, rotateCanvas, ROTATIONS } from './imageTools';
 
@@ -35,7 +35,7 @@ export async function readImageText(image, onProgress) {
 //   extract(text) -> string[]   optional: pick the values of interest
 //   labels: optional input captions; the found values are shown (and editable) in these
 //   onApply(values, text, file) called when the user accepts the result; file = the photo as cropped
-export default function OcrScanner({ extract, labels = [], onApply, applyLabel = 'Use these values' }) {
+export default function OcrScanner({ extract, labels = [], onApply, applyLabel = 'Use these values', initialFile }) {
   const [card, setCard] = useState(null);         // { canvas, url }
   const [box, setBox] = useState(null);           // crop selection, as 0-1 fractions
   const [uncropped, setUncropped] = useState(null);
@@ -76,6 +76,8 @@ export default function OcrScanner({ extract, labels = [], onApply, applyLabel =
       if (run === latestRun.current) setError(err?.message || 'Could not open the photo.');
     }
   };
+
+  useEffect(() => { if (initialFile) read(initialFile); }, [initialFile]);
 
   const rotate = (degrees) => scan(rotateCanvas(card.canvas, degrees), ++latestRun.current);
 
