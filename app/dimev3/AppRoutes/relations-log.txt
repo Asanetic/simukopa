@@ -1,5 +1,5 @@
-RELATIONS REPORT — 10/26/2026, 1:40:43 PM — app: dimev3
-Modules found: 11   FK links found: 12
+RELATIONS REPORT — 11/29/2026, 3:56:58 PM — app: dimev3
+Modules found: 14   FK links found: 12
 
 LINKED (12)
   loans.client_id -> clients
@@ -66,11 +66,18 @@ LINKED (12)
 PENDING / PARTIAL (0)
   (none)
 
-COLUMN FILTERS (22)   — date columns and status/type/category-like columns
+COLUMN FILTERS (29)   — date columns and status/type/category-like columns
   loans.date_issued [date]   loans: filter_loans_date_issued
   loans.next_payment_date [date]   loans: filter_loans_next_payment_date
   loans.duration_type [tag]   loans: filter_loans_duration_type
   loans.last_payment_date [date]   loans: filter_loans_last_payment_date
+  agents.regdate [date]   agents: filter_agents_regdate
+  agents.user_gender [tag]   agents: filter_agents_user_gender
+  agents.last_seen [date]   agents: filter_agents_last_seen
+  agents.token_status [tag]   agents: filter_agents_token_status
+  agents.user_role [tag]   agents: filter_agents_user_role
+  agents.account_status [tag]   agents: filter_agents_account_status
+  clients.date_of_birth [date]   clients: filter_clients_date_of_birth
   clients.national_id_type [tag]   clients: filter_clients_national_id_type
   clients.date_registered [date]   clients: filter_clients_date_registered
   clients.country [tag]   clients: filter_clients_country
@@ -78,8 +85,8 @@ COLUMN FILTERS (22)   — date columns and status/type/category-like columns
   clients.status [tag]   clients: filter_clients_status
   loansplans.device_model_group [tag]   loansplans: filter_loansplans_device_model_group
   loansplans.reg_date [date]   loansplans: filter_loansplans_reg_date
-  deviceslist.lock_status [tag]   deviceslist: filter_deviceslist_lock_status
-  deviceslist.status [tag]   deviceslist: filter_deviceslist_status
+  deviceslist.model_name [tag]   deviceslist: filter_deviceslist_model_name
+  deviceslist.brand_name [tag]   deviceslist: filter_deviceslist_brand_name
   deviceslist.purchase_date [date]   deviceslist: filter_deviceslist_purchase_date
   paytriggerlogs.date [date]   paytriggerlogs: filter_paytriggerlogs_date
   paytriggerlogs.log_type [tag]   paytriggerlogs: filter_paytriggerlogs_log_type
@@ -92,9 +99,24 @@ COLUMN FILTERS (22)   — date columns and status/type/category-like columns
 
 ROW MENU LIMIT (5 per module) — these are on the profile page only, not in the row dropdown
   loans: add_loans_devicesallocations, add_loans_loansrepayments, add_loans_remindershistory
-  clients: add_clients_loans, add_clients_loansrepayments, add_clients_remindershistory
-  deviceslist: add_deviceslist_devicesallocations, add_deviceslist_loans, add_deviceslist_loansrepayments, add_deviceslist_paytriggerlogs, add_deviceslist_remindershistory
+  clients: view_clients_loansrepayments, view_clients_remindershistory, add_clients_devicesallocations, add_clients_loans, add_clients_loansrepayments, add_clients_remindershistory
+  deviceslist: view_deviceslist_loans, view_deviceslist_loansrepayments, view_deviceslist_paytriggerlogs, view_deviceslist_remindershistory, add_deviceslist_devicesallocations, add_deviceslist_loans, add_deviceslist_loansrepayments, add_deviceslist_paytriggerlogs, add_deviceslist_remindershistory
+  devicesallocations: view_devicesallocations_loans_profile
 
-FILES CHANGED (2) — previous copy of each is in <module>/_recycled/
+FILES CHANGED (16) — previous copy of each is in <module>/_recycled/
+  app/dimev3/loans/logicControl/actionsRegistry.js
+  app/dimev3/loans/LoansSchema.js
+  app/dimev3/agents/logicControl/actionsRegistry.js
+  app/dimev3/agents/AgentsSchema.js
+  app/dimev3/clients/logicControl/actionsRegistry.js
+  app/dimev3/clients/ClientsSchema.js
+  app/dimev3/deviceslist/logicControl/actionsRegistry.js
+  app/dimev3/deviceslist/DeviceslistSchema.js
+  app/dimev3/paytriggerlogs/logicControl/actionsRegistry.js
+  app/dimev3/paytriggerlogs/PaytriggerlogsSchema.js
+  app/dimev3/loansrepayments/logicControl/actionsRegistry.js
+  app/dimev3/loansrepayments/LoansrepaymentsSchema.js
+  app/dimev3/remindershistory/logicControl/actionsRegistry.js
+  app/dimev3/remindershistory/RemindershistorySchema.js
   app/dimev3/devicesallocations/logicControl/actionsRegistry.js
   app/dimev3/devicesallocations/DevicesallocationsSchema.js

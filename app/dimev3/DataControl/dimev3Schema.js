@@ -27,6 +27,16 @@ const apiRoute = getApiRoutes();
 
 export const globalRelations = {
 
+  allocated_by: {
+    table: "agents",
+    endpoint: apiRoute.agents.base,
+    valueField: "user_no",
+    displayField: "name",
+    cacheField: "name",
+    label: "Agent",
+    // used by: devices_allocations
+  },
+
   client_id: {
     table: "clients",
     endpoint: apiRoute.clients.base,
@@ -55,6 +65,16 @@ export const globalRelations = {
     cacheField: "loan_id",
     label: "Loan",
     // used by: devices_allocations, loans_repayments, reminders_history
+  },
+
+  registered_by: {
+    table: "agents",
+    endpoint: apiRoute.agents.base,
+    valueField: "user_no",
+    displayField: "name",
+    cacheField: "name",
+    label: "Agent",
+    // used by: clients
   },
 
 };

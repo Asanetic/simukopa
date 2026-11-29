@@ -10,6 +10,7 @@
 // entity/fields/batchMutations/roles.
 
 import { getApiRoutes } from '../AppRoutes/apiRoutesHandler';
+import { resolveField } from '../DataControl/dimev3Schema';
 // Use default base root (/)
 const apiRoutes = getApiRoutes();
 const moduleApi = apiRoutes.clients.base;
@@ -109,14 +110,15 @@ export const ClientsSchema = {
     // put hand-written actions OUTSIDE the markers.
     // <auto-relations:actions>
     { key: 'filter_clients_country', label: 'Filter by country', icon: 'tag', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false },
+    { key: 'filter_clients_date_of_birth', label: 'Filter by date of birth', icon: 'calendar', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false },
     { key: 'filter_clients_date_registered', label: 'Filter by date registered', icon: 'calendar', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false },
     { key: 'filter_clients_national_id_type', label: 'Filter by national id type', icon: 'tag', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false },
     { key: 'filter_clients_status', label: 'Filter by status', icon: 'tag', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false },
     { key: 'filter_clients_town', label: 'Filter by town', icon: 'tag', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false },
-    { key: 'view_clients_devicesallocations', label: 'View Issued Devices', icon: 'list', form: true, grid: false, rowAction: true, editOnly: true, role: 'view_devicesallocations' },
+    { key: 'view_clients_devicesallocations', label: 'View Devices allocations', icon: 'list', form: true, grid: false, rowAction: true, editOnly: true, role: 'view_devicesallocations' },
     { key: 'view_clients_loans', label: 'View Loans', icon: 'list', form: true, grid: false, rowAction: true, editOnly: true, role: 'view_loans' },
-    { key: 'view_clients_loansrepayments', label: 'View Payments', icon: 'list', form: true, grid: false, rowAction: true, editOnly: true, role: 'view_loansrepayments' },
-    { key: 'view_clients_remindershistory', label: 'View Reminders', icon: 'list', form: true, grid: false, rowAction: true, editOnly: true, role: 'view_remindershistory' },
+    { key: 'view_clients_loansrepayments', label: 'View Loans repayments', icon: 'list', form: true, grid: false, rowAction: false, editOnly: true, role: 'view_loansrepayments' },
+    { key: 'view_clients_remindershistory', label: 'View Reminders history', icon: 'list', form: true, grid: false, rowAction: false, editOnly: true, role: 'view_remindershistory' },
     // </auto-relations:actions>
   ],
 
@@ -135,13 +137,13 @@ export const ClientsSchema = {
 
   fieldGroups: [],
   // Field keys shown as columns in list view, in display order.
-  showInList: ['row_count', 'photo', 'name', 'phone', 'email', 'national_id_number', 'national_id_type', 'date_registered', 'loan_principal', 'loan_interest', 'loan_paid', 'loan_balance'],
+  showInList: ['row_count', 'photo', 'name', 'phone', 'agent_name', 'email', 'national_id_number', 'national_id_type', 'date_registered', 'loan_principal', 'loan_interest', 'loan_paid', 'loan_balance'],
 
   //export columns these columns are used to generate upload csv template file
   exportColumns: ['client_id', 'name', 'phone', 'email', 'national_id_number', 'national_id_type', 'date_registered', 'registered_by'],
 
   sections: [
-    { key: 'uploads', label: 'Photos & Files', columns: 3, fields: ['photo'] },
+    { key: 'uploads', label: 'Photos & Files', columns: 3, fields: ['photo', 'id_front', 'id_back'] },
     { key: 'basic_information', label: 'Basic Information', columns: 3, fields: ['name', 'gender', 'date_of_birth', 'phone', 'email', 'national_id_number', 'national_id_type', 'date_registered', 'registered_by'] },
     { key: 'other_details', label: 'Other Details', columns: 3, fields: ['country', 'town', 'status', 'dime_synced'] },
   ],
@@ -161,11 +163,13 @@ export const ClientsSchema = {
     { key: 'national_id_number', label: 'National Id Number', type: 'text' },
     { key: 'national_id_type', label: 'National Id Type', type: 'groupedSelect', endpoint: moduleApi, groupByField: 'national_id_type' },
     { key: 'date_registered', label: 'Date Registered', type: 'datetime' },
-    { key: 'registered_by', label: 'Registered By', type: 'text' },
+    ...resolveField('registered_by', { as: 'agent_name', label: 'Created By', colSpan: 4 }, { label: 'Created By' }),
     { key: 'country', label: 'Country', type: 'groupedSelect', endpoint: moduleApi, groupByField: 'country' },
     { key: 'town', label: 'Town', type: 'groupedSelect', endpoint: moduleApi, groupByField: 'town' },
     { key: 'status', label: 'Status', type: 'groupedSelect', endpoint: moduleApi, groupByField: 'status' },
     //   ↑ colour it: add  badges: { active: 'green', inactive: 'red', pending: 'amber' }  inside the braces above
+    { key: 'id_front', label: 'ID Front', type: 'image', colSpan: 6 },
+    { key: 'id_back', label: 'ID Back', type: 'image', colSpan: 6 },
     { key: 'row_count', label: '#', type: 'number', computed: true, editable: false },
     //  live search field sample 
     // { key: 'permissions', label: 'Permissions',

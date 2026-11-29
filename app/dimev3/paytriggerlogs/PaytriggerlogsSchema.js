@@ -99,10 +99,10 @@ export const PaytriggerlogsSchema = {
     // put hand-written actions OUTSIDE the markers.
     // <auto-relations:actions>
     { key: 'filter_paytriggerlogs_date', label: 'Filter by date', icon: 'calendar', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false },
-    { key: 'filter_paytriggerlogs_deviceslist', label: 'Filter by device', icon: 'filter', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false, role: 'view_deviceslist' },
+    { key: 'filter_paytriggerlogs_deviceslist', label: 'Filter by Devices list', icon: 'filter', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false, role: 'view_deviceslist' },
     { key: 'filter_paytriggerlogs_log_type', label: 'Filter by log type', icon: 'tag', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false },
     { key: 'filter_paytriggerlogs_status', label: 'Filter by status', icon: 'tag', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false },
-    { key: 'view_paytriggerlogs_deviceslist_profile', label: 'View Device', icon: 'list', form: true, grid: false, rowAction: true, editOnly: true, role: 'view_deviceslist' },
+    { key: 'view_paytriggerlogs_deviceslist_profile', label: 'View Devices list', icon: 'list', form: true, grid: false, rowAction: true, editOnly: true, role: 'view_deviceslist' },
     // </auto-relations:actions>
   ],
 

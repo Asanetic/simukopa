@@ -1,0 +1,81 @@
+'use client';
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { Screen } from '../ui';
+import { useAgent } from '../store';
+import { agentFetch } from '../session';
+import PhotoInput from '../PhotoInput';
+import s from '../agent.module.css';
+
+const COUNTIES = ['Nairobi', 'Mombasa', 'Kisumu', 'Nakuru', 'Uasin Gishu', 'Kiambu', 'Machakos', 'Nyeri', 'Meru', 'Kakamega'];
+const EMPTY = { name: '', idNumber: '', dob: '', gender: '', phone: '', email: '', county: '', town: '', consent: false };
+
+export default function NewCustomer() {
+  const router = useRouter();
+  const { select, refresh } = useAgent();
+  const [f, setF] = useState(EMPTY);
+  const [photos, setPhotos] = useState({});
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const set = (key) => (e) => setF({ ...f, [key]: e.target.value });
+
+  const save = async (e) => {
+    e.preventDefault();
+    setBusy(true);
+    setError('');
+    try {
+      const body = new FormData();
+      Object.entries({ ...f, ...photos }).forEach(([key, value]) => body.append(key, value));
+      const { id } = await agentFetch('customers', { method: 'POST', body });
+      await refresh();
+      select(id);
+      router.push('/agent/allocate');
+    } catch (err) {
+      setError(err.message);
+      setBusy(false);
+    }
+  };
+
+  const field = (key, label, props) => (
+    <label className={s.field}>{label}
+      <input className={s.input} value={f[key]} onChange={set(key)} required {...props} />
+    </label>
+  );
+
+  return (
+    <Screen title="New customer"
+      footer={<>
+        {error && <p className={s.error}>{error}</p>}
+        <button className={s.primary} form="kyc" disabled={busy || !f.gender || !f.consent || !photos.idFront || !photos.idBack || !photos.passport}>{busy ? 'Saving…' : 'Save and allocate device'}</button>
+      </>}>
+      <form id="kyc" onSubmit={save}>
+        {field('name', 'Full name')}
+        {field('idNumber', 'ID number', { inputMode: 'numeric' })}
+        {field('dob', 'Date of birth', { type: 'date' })}
+        <div className={s.field}>Gender
+          <div className={s.split}>
+            {['Male', 'Female'].map((g) => (
+              <button type="button" key={g} className={f.gender === g ? s.toggleOn : s.toggle} onClick={() => setF({ ...f, gender: g })}>{g}</button>
+            ))}
+          </div>
+        </div>
+        {field('phone', 'Phone number', { type: 'tel', placeholder: '07XX XXX XXX' })}
+        {field('email', 'Email (optional)', { type: 'email', required: false })}
+        <label className={s.field}>County
+          <select className={s.input} value={f.county} onChange={set('county')} required>
+            <option value="">Choose county</option>
+            {COUNTIES.map((c) => <option key={c}>{c}</option>)}
+          </select>
+        </label>
+        {field('town', 'Town')}
+        <PhotoInput label="Customer passport photo" value={photos.passport} onChange={(file) => setPhotos((p) => ({ ...p, passport: file }))} />
+        <PhotoInput label="ID card: front" value={photos.idFront} onChange={(file) => setPhotos((p) => ({ ...p, idFront: file }))} />
+        <PhotoInput label="ID card: back" value={photos.idBack} onChange={(file) => setPhotos((p) => ({ ...p, idBack: file }))} />
+        <label className={s.consent}>
+          <input type="checkbox" checked={f.consent} onChange={(e) => setF({ ...f, consent: e.target.checked })} />
+          <span>Customer agrees to the collection of their ID details and photos.</span>
+        </label>
+      </form>
+    </Screen>
+  );
+}

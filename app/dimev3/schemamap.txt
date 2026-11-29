@@ -1,6 +1,8 @@
-clients:name|
+agents:name|
 
-devices_allocations:location_id|device_id:device_id:devices_list(Device),loan_id:loan_id:loans(Loan),client_id:client_id:clients(Client)
+clients:name|registered_by:user_no:agents(Agent)
+
+devices_allocations:location_id|device_id:device_id:devices_list(Device),loan_id:loan_id:loans(Loan),client_id:client_id:clients(Client),allocated_by:user_no:agents(Agent)
 
 devices_list:model_name|
 

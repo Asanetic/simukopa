@@ -106,12 +106,12 @@ export const DevicesallocationsSchema = {
     // <auto-relations:actions>
     { key: 'filter_devicesallocations_allocation_date', label: 'Filter by issue date', icon: 'calendar', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false },
     { key: 'filter_devicesallocations_clients', label: 'Filter by Client', icon: 'filter', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false, role: 'view_clients' },
-    { key: 'filter_devicesallocations_deviceslist', label: 'Filter by device', icon: 'filter', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false, role: 'view_deviceslist' },
+    { key: 'filter_devicesallocations_deviceslist', label: 'Filter by Devices list', icon: 'filter', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false, role: 'view_deviceslist' },
     { key: 'filter_devicesallocations_loans', label: 'Filter by Loan', icon: 'filter', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false, role: 'view_loans' },
     { key: 'filter_devicesallocations_status', label: 'Filter by status', icon: 'tag', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false },
     { key: 'view_devicesallocations_clients_profile', label: 'View Client', icon: 'list', form: true, grid: false, rowAction: true, editOnly: true, role: 'view_clients' },
-    { key: 'view_devicesallocations_deviceslist_profile', label: 'View Device', icon: 'list', form: true, grid: false, rowAction: true, editOnly: true, role: 'view_deviceslist' },
-    { key: 'view_devicesallocations_loans_profile', label: 'View Loan', icon: 'list', form: true, grid: false, rowAction: true, editOnly: true, role: 'view_loans' },
+    { key: 'view_devicesallocations_deviceslist_profile', label: 'View Devices list', icon: 'list', form: true, grid: false, rowAction: true, editOnly: true, role: 'view_deviceslist' },
+    { key: 'view_devicesallocations_loans_profile', label: 'View Loan', icon: 'list', form: true, grid: false, rowAction: false, editOnly: true, role: 'view_loans' },
     // </auto-relations:actions>
   ],
 
@@ -130,13 +130,14 @@ export const DevicesallocationsSchema = {
 
   fieldGroups: [],
   // Field keys shown as columns in list view, in display order.
-  showInList: ['row_count', 'model_name', 'loan_id_2', 'allocation_date', 'status', 'lock_status', 'name', 'loan_principal', 'loan_interest', 'loan_paid', 'loan_balance'],
+  showInList: ['row_count', 'model_name', 'loan_id_2', 'allocation_date', 'status', 'agent_name', 'lock_status', 'name', 'loan_principal', 'loan_interest', 'loan_paid', 'loan_balance'],
 
   //export columns these columns are used to generate upload csv template file
-  exportColumns: ['location_id', 'device_id', 'loan_id', 'allocation_date', 'status', 'client_id'],
+  exportColumns: ['location_id', 'device_id', 'loan_id', 'allocation_date', 'status', 'client_id', 'allocated_by'],
 
   sections: [
-    { key: 'basic_information', label: 'Basic Information', columns: 3, fields: ['device_id', 'loan_id', 'allocation_date', 'status', 'client_id'] },
+    { key: 'basic_information', label: 'Basic Information', columns: 3, fields: ['device_id', 'loan_id', 'allocation_date', 'status', 'client_id', 'allocated_by'] },
+    { key: 'photos', label: 'Photos', columns: 2, fields: ['box_photo', 'customer_photo'] },
   ],
 
   fields: [
@@ -149,8 +150,11 @@ export const DevicesallocationsSchema = {
     { key: 'lock_status', label: 'Lock Status', type: 'text', computed: true, editable: false, badges: { unlocked: 'green', locked: 'red', lock_pending: 'amber', unlock_pending: 'amber' } },
     { key: 'allocation_date', label: 'Issue Date', type: 'datetime' },
     { key: 'status', label: 'Status', type: 'groupedSelect', endpoint: moduleApi, groupByField: 'status' },
+    ...resolveField('allocated_by', { as: 'agent_name', label: 'Allocated By', colSpan: 4 }, { label: 'Allocated By' }),
     //   ↑ colour it: add  badges: { active: 'green', inactive: 'red', pending: 'amber' }  inside the braces above
     ...resolveField('client_id', { as: 'name', colSpan: 4 }),
+    { key: 'box_photo', label: 'Box & IMEI', type: 'image', colSpan: 6 },
+    { key: 'customer_photo', label: 'Customer with phone & ID', type: 'image', colSpan: 6 },
     { key: 'row_count', label: '#', type: 'number', computed: true, editable: false },
     //  live search field sample 
     // { key: 'permissions', label: 'Permissions',

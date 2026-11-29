@@ -99,12 +99,12 @@ export const LoansrepaymentsSchema = {
     // put hand-written actions OUTSIDE the markers.
     // <auto-relations:actions>
     { key: 'filter_loansrepayments_clients', label: 'Filter by Client', icon: 'filter', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false, role: 'view_clients' },
-    { key: 'filter_loansrepayments_deviceslist', label: 'Filter by device', icon: 'filter', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false, role: 'view_deviceslist' },
+    { key: 'filter_loansrepayments_deviceslist', label: 'Filter by Devices list', icon: 'filter', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false, role: 'view_deviceslist' },
     { key: 'filter_loansrepayments_loans', label: 'Filter by Loan', icon: 'filter', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false, role: 'view_loans' },
     { key: 'filter_loansrepayments_payment_date', label: 'Filter by payment date', icon: 'calendar', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false },
     { key: 'filter_loansrepayments_payment_mode', label: 'Filter by payment mode', icon: 'tag', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false },
     { key: 'view_loansrepayments_clients_profile', label: 'View Client', icon: 'list', form: true, grid: false, rowAction: true, editOnly: true, role: 'view_clients' },
-    { key: 'view_loansrepayments_deviceslist_profile', label: 'View Device', icon: 'list', form: true, grid: false, rowAction: true, editOnly: true, role: 'view_deviceslist' },
+    { key: 'view_loansrepayments_deviceslist_profile', label: 'View Devices list', icon: 'list', form: true, grid: false, rowAction: true, editOnly: true, role: 'view_deviceslist' },
     { key: 'view_loansrepayments_loans_profile', label: 'View Loan', icon: 'list', form: true, grid: false, rowAction: true, editOnly: true, role: 'view_loans' },
     // </auto-relations:actions>
   ],

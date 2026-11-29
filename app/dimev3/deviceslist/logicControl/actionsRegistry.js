@@ -22,8 +22,19 @@ import { dimeActions } from "../../dime/dimeActions";
 import React from 'react';
 import { MosyCard } from "../../../components/MosyCard";
 import ViewAllLink from "../../../components/ViewAllLink";
+import { openEntityCreateModal, buildPresetFromRow } from "../../moduleControl/UiControl/EntityCreateModal";
+import DevicesallocationsProfile from "../../devicesallocations/uiControl/DevicesallocationsProfile";
+import LoansProfile from "../../loans/uiControl/LoansProfile";
+import LoansrepaymentsProfile from "../../loansrepayments/uiControl/LoansrepaymentsProfile";
+import PaytriggerlogsProfile from "../../paytriggerlogs/uiControl/PaytriggerlogsProfile";
+import RemindershistoryProfile from "../../remindershistory/uiControl/RemindershistoryProfile";
 import { openSmartTagFilter } from "../../moduleControl/UiControl/smartFilterActions";
 import { openSmartDateFilter } from "../../moduleControl/UiControl/smartFilterActions";
+import { DevicesallocationsSchema } from "../../devicesallocations/DevicesallocationsSchema";
+import { LoansSchema } from "../../loans/LoansSchema";
+import { LoansrepaymentsSchema } from "../../loansrepayments/LoansrepaymentsSchema";
+import { PaytriggerlogsSchema } from "../../paytriggerlogs/PaytriggerlogsSchema";
+import { RemindershistorySchema } from "../../remindershistory/RemindershistorySchema";
 // </auto-relations:imports>
 
 
@@ -44,9 +55,20 @@ const DeviceslistActions = {
   ...(({ allocate_device, lock_device, unlock_device, refresh_lock_status }) => ({ allocate_device, lock_device, unlock_device, refresh_lock_status }))(dimeActions),
 
   // <auto-relations:actions>
-  filter_deviceslist_lock_status: (ctx) => openSmartTagFilter(ctx, {
-    title: 'Filter by lock status',
-    columnKey: 'lock_status',
+
+
+
+
+
+  filter_deviceslist_brand_name: (ctx) => openSmartTagFilter(ctx, {
+    title: 'Filter by brand name',
+    columnKey: 'brand_name',
+    combine: true,
+  }),
+
+  filter_deviceslist_model_name: (ctx) => openSmartTagFilter(ctx, {
+    title: 'Filter by model name',
+    columnKey: 'model_name',
     combine: true,
   }),
 
@@ -54,12 +76,6 @@ const DeviceslistActions = {
     title: 'Filter by purchase date',
     columnKey: 'purchase_date',
     inputType: 'datetime-local',
-    combine: true,
-  }),
-
-  filter_deviceslist_status: (ctx) => openSmartTagFilter(ctx, {
-    title: 'Filter by status',
-    columnKey: 'status',
     combine: true,
   }),
 
@@ -74,7 +90,7 @@ const DeviceslistActions = {
     MosyCard('', React.createElement(React.Fragment, null,
       React.createElement(DevicesallocationsList, {
         customProfilePath: '../devicesallocations/profile',
-        title: `Issued Devices — ${row.model_name || row.device_id}`,
+        title: `Devices allocations — ${row.model_name || row.device_id}`,
         fixedQuery,
         hiddenActions: ['new'],
       }),
@@ -112,7 +128,7 @@ const DeviceslistActions = {
     MosyCard('', React.createElement(React.Fragment, null,
       React.createElement(LoansrepaymentsList, {
         customProfilePath: '../loansrepayments/profile',
-        title: `Payments — ${row.model_name || row.device_id}`,
+        title: `Loans repayments — ${row.model_name || row.device_id}`,
         fixedQuery,
         hiddenActions: ['new'],
       }),
@@ -131,7 +147,7 @@ const DeviceslistActions = {
     MosyCard('', React.createElement(React.Fragment, null,
       React.createElement(PaytriggerlogsList, {
         customProfilePath: '../paytriggerlogs/profile',
-        title: `Lock Logs — ${row.model_name || row.device_id}`,
+        title: `Paytrigger logs — ${row.model_name || row.device_id}`,
         fixedQuery,
         hiddenActions: ['new'],
       }),
@@ -150,7 +166,7 @@ const DeviceslistActions = {
     MosyCard('', React.createElement(React.Fragment, null,
       React.createElement(RemindershistoryList, {
         customProfilePath: '../remindershistory/profile',
-        title: `Reminders — ${row.model_name || row.device_id}`,
+        title: `Reminders history — ${row.model_name || row.device_id}`,
         fixedQuery,
         hiddenActions: ['new'],
       }),

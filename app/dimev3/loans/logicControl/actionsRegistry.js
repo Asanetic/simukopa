@@ -19,11 +19,18 @@
 import React from 'react';
 import { MosyCard } from "../../../components/MosyCard";
 import ViewAllLink from "../../../components/ViewAllLink";
-import { openSmartTagFilter } from "../../moduleControl/UiControl/smartFilterActions";
+import { openEntityCreateModal, buildPresetFromRow } from "../../moduleControl/UiControl/EntityCreateModal";
+import DevicesallocationsProfile from "../../devicesallocations/uiControl/DevicesallocationsProfile";
+import LoansrepaymentsProfile from "../../loansrepayments/uiControl/LoansrepaymentsProfile";
+import RemindershistoryProfile from "../../remindershistory/uiControl/RemindershistoryProfile";
 import { openSmartDateFilter } from "../../moduleControl/UiControl/smartFilterActions";
+import { openSmartTagFilter } from "../../moduleControl/UiControl/smartFilterActions";
 import { openSmartMapFilter } from "../../moduleControl/UiControl/smartFilterActions";
 import { ClientsSchema } from "../../clients/ClientsSchema";
 import { DeviceslistSchema } from "../../deviceslist/DeviceslistSchema";
+import { DevicesallocationsSchema } from "../../devicesallocations/DevicesallocationsSchema";
+import { LoansrepaymentsSchema } from "../../loansrepayments/LoansrepaymentsSchema";
+import { RemindershistorySchema } from "../../remindershistory/RemindershistorySchema";
 // </auto-relations:imports>
 
 
@@ -42,6 +49,9 @@ const LoansActions = {
   // setAdvancedQuery, setDateRange, applyFilter, clearFilterValue }.
 
   // <auto-relations:actions>
+
+
+
   filter_loans_clients: (ctx) => openSmartMapFilter(ctx, {
     title: 'Filter by client',
     searchSchema: ClientsSchema,
@@ -59,7 +69,7 @@ const LoansActions = {
   }),
 
   filter_loans_deviceslist: (ctx) => openSmartMapFilter(ctx, {
-    title: 'Filter by device',
+    title: 'Filter by devices list',
     searchSchema: DeviceslistSchema,
     displayField: 'model_name',
     valueField: 'device_id',
@@ -117,7 +127,7 @@ const LoansActions = {
     MosyCard('', React.createElement(React.Fragment, null,
       React.createElement(DevicesallocationsList, {
         customProfilePath: '../devicesallocations/profile',
-        title: `Issued Devices — ${row.loan_id || row.loan_id}`,
+        title: `Devices allocations — ${row.loan_id || row.loan_id}`,
         fixedQuery,
         hiddenActions: ['new'],
       }),
@@ -136,7 +146,7 @@ const LoansActions = {
     MosyCard('', React.createElement(React.Fragment, null,
       React.createElement(DeviceslistList, {
         customProfilePath: '../deviceslist/profile',
-        title: `Device — ${row.model_name || ''}`,
+        title: `Devices list — ${row.model_name || ''}`,
         fixedQuery,
         hiddenActions: ['new'],
       }),
@@ -155,7 +165,7 @@ const LoansActions = {
     MosyCard('', React.createElement(React.Fragment, null,
       React.createElement(LoansrepaymentsList, {
         customProfilePath: '../loansrepayments/profile',
-        title: `Payments — ${row.loan_id || row.loan_id}`,
+        title: `Loans repayments — ${row.loan_id || row.loan_id}`,
         fixedQuery,
         hiddenActions: ['new'],
       }),
@@ -174,7 +184,7 @@ const LoansActions = {
     MosyCard('', React.createElement(React.Fragment, null,
       React.createElement(RemindershistoryList, {
         customProfilePath: '../remindershistory/profile',
-        title: `Reminders — ${row.loan_id || row.loan_id}`,
+        title: `Reminders history — ${row.loan_id || row.loan_id}`,
         fixedQuery,
         hiddenActions: ['new'],
       }),

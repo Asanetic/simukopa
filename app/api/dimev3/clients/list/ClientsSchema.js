@@ -9,6 +9,8 @@
 // `fields` array in sync between the two by regenerating both together
 // (this tool writes both from the same column read).
 
+import { resolveJoin } from '../../dimev3Schema';
+
 export const ClientsSchema = {
   entity: 'clients',
 
@@ -36,12 +38,15 @@ export const ClientsSchema = {
     { key: 'status', type: 'groupedSelect', endpoint: '/api/dimev3/clients/list', groupByField: 'status', searchable: true },
     { key: 'hive_site_id', type: 'text', searchable: true },
     { key: 'hive_site_name', type: 'text', title: true, searchable: true },
+    { key: 'id_front', type: 'image' },
+    { key: 'id_back', type: 'image' },
     { key: 'row_count', type: 'number', computed: true, editable: false },
   ],
 
   // Optional: joins enriching each row with data from another table.
   // Same shape as your existing *BatchMutations.js files.
   batchMutations: {
+    ...resolveJoin('registered_by', { as: 'agent_name' }),
     loan_totals: { type: 'loan_totals', link: 'client_id:client_id' },
     // "_staff_full_name_staff_id": {
     //   type: "join", table: "staff", link: "staff_id:record_id",

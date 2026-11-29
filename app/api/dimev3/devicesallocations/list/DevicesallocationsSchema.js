@@ -25,15 +25,19 @@ export const DevicesallocationsSchema = {
     { key: 'loan_id', type: 'text', searchable: true },
     { key: 'allocation_date', type: 'datetime' },
     { key: 'status', type: 'groupedSelect', endpoint: '/api/dimev3/devicesallocations/list', groupByField: 'status', searchable: true },
+    { key: 'allocated_by', type: 'text' },
     { key: 'hive_site_id', type: 'text', searchable: true },
     { key: 'hive_site_name', type: 'text', title: true, searchable: true },
     { key: 'client_id', type: 'text', searchable: true },
+    { key: 'box_photo', type: 'image' },
+    { key: 'customer_photo', type: 'image' },
     { key: 'row_count', type: 'number', computed: true, editable: false },
   ],
 
   // Optional: joins enriching each row with data from another table.
   // Same shape as your existing *BatchMutations.js files.
   batchMutations: {
+    ...resolveJoin('allocated_by', { as: 'agent_name' }),
     loan_totals: { type: 'loan_totals', link: 'loan_id:loan_id' },
     ...resolveJoin('device_id', { as: 'model_name' }),
     ...resolveJoin('loan_id', { as: 'loan_id_2' }),

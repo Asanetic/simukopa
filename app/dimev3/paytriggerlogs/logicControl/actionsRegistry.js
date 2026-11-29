@@ -49,7 +49,7 @@ const PaytriggerlogsActions = {
   }),
 
   filter_paytriggerlogs_deviceslist: (ctx) => openSmartMapFilter(ctx, {
-    title: 'Filter by device',
+    title: 'Filter by devices list',
     searchSchema: DeviceslistSchema,
     displayField: 'model_name',
     valueField: 'device_id',
@@ -80,7 +80,7 @@ const PaytriggerlogsActions = {
     MosyCard('', React.createElement(React.Fragment, null,
       React.createElement(DeviceslistList, {
         customProfilePath: '../deviceslist/profile',
-        title: `Device — ${row.model_name || ''}`,
+        title: `Devices list — ${row.model_name || ''}`,
         fixedQuery,
         hiddenActions: ['new'],
       }),

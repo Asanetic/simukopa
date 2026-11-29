@@ -122,5 +122,10 @@
     },
     "loanslendingforecast": {
         "base": "/api/dimev3/reports/loans/lendingforecast/list"
+    },
+    "agents": {
+        "base": "/api/dimev3/agents/list",
+        "delete": "/api/dimev3/agents/list/delete",
+        "import": "/api/dimev3/agents/import"
     }
 }

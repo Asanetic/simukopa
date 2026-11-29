@@ -119,14 +119,14 @@ export const DeviceslistSchema = {
     // lines by build-relations.js. Anything inside is regenerated on every run;
     // put hand-written actions OUTSIDE the markers.
     // <auto-relations:actions>
-    { key: 'filter_deviceslist_lock_status', label: 'Filter by lock status', icon: 'tag', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false },
+    { key: 'filter_deviceslist_brand_name', label: 'Filter by brand name', icon: 'tag', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false },
+    { key: 'filter_deviceslist_model_name', label: 'Filter by model name', icon: 'tag', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false },
     { key: 'filter_deviceslist_purchase_date', label: 'Filter by purchase date', icon: 'calendar', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false },
-    { key: 'filter_deviceslist_status', label: 'Filter by status', icon: 'tag', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false },
-    { key: 'view_deviceslist_devicesallocations', label: 'View Issued Devices', icon: 'list', form: true, grid: false, rowAction: true, editOnly: true, role: 'view_devicesallocations' },
-    { key: 'view_deviceslist_loans', label: 'View Loans', icon: 'list', form: true, grid: false, rowAction: true, editOnly: true, role: 'view_loans' },
-    { key: 'view_deviceslist_loansrepayments', label: 'View Payments', icon: 'list', form: true, grid: false, rowAction: true, editOnly: true, role: 'view_loansrepayments' },
-    { key: 'view_deviceslist_paytriggerlogs', label: 'View Lock Logs', icon: 'list', form: true, grid: false, rowAction: true, editOnly: true, role: 'view_paytriggerlogs' },
-    { key: 'view_deviceslist_remindershistory', label: 'View Reminders', icon: 'list', form: true, grid: false, rowAction: true, editOnly: true, role: 'view_remindershistory' },
+    { key: 'view_deviceslist_devicesallocations', label: 'View Devices allocations', icon: 'list', form: true, grid: false, rowAction: true, editOnly: true, role: 'view_devicesallocations' },
+    { key: 'view_deviceslist_loans', label: 'View Loans', icon: 'list', form: true, grid: false, rowAction: false, editOnly: true, role: 'view_loans' },
+    { key: 'view_deviceslist_loansrepayments', label: 'View Loans repayments', icon: 'list', form: true, grid: false, rowAction: false, editOnly: true, role: 'view_loansrepayments' },
+    { key: 'view_deviceslist_paytriggerlogs', label: 'View Paytrigger logs', icon: 'list', form: true, grid: false, rowAction: false, editOnly: true, role: 'view_paytriggerlogs' },
+    { key: 'view_deviceslist_remindershistory', label: 'View Reminders history', icon: 'list', form: true, grid: false, rowAction: false, editOnly: true, role: 'view_remindershistory' },
     // </auto-relations:actions>
   ],
 

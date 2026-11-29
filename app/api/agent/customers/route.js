@@ -1,0 +1,67 @@
+import { query, agentRoute, newId, AgentError } from '../agentDb';
+import { readPhotos, savePhotos, removePhotos } from '../photos';
+
+// the signed-in agent's customers and the devices they issued
+export const GET = agentRoute(async (request, { agentId }) => {
+  const customers = await query(
+    `SELECT c.client_id AS id, c.name, c.phone, c.national_id_number AS idNumber,
+       (SELECT a.status FROM devices_allocations a WHERE a.client_id = c.client_id ORDER BY a.primkey DESC LIMIT 1) AS allocation
+     FROM clients c WHERE c.registered_by = ? ORDER BY c.primkey DESC`,
+    [agentId]
+  );
+  const allocations = await query(
+    `SELECT a.location_id AS id, a.loan_id AS ref, a.status, DATE_FORMAT(a.allocation_date, '%e %b %Y') AS date,
+       c.name AS customer, d.model_name AS device, d.imei1 AS imei, l.deposit,
+       c.photo AS passport, a.box_photo AS boxPhoto, a.customer_photo AS customerPhoto
+     FROM devices_allocations a
+     LEFT JOIN clients c ON c.client_id = a.client_id
+     LEFT JOIN devices_list d ON d.device_id = a.device_id
+     LEFT JOIN loans l ON l.loan_id = a.loan_id
+     WHERE a.allocated_by = ? ORDER BY a.primkey DESC`,
+    [agentId]
+  );
+
+  const label = (status) => {
+    if (status === null) return 'Needs device';
+    return String(status).toLowerCase() === 'returned' ? 'Returned' : 'Issued';
+  };
+  return {
+    customers: customers.map(({ allocation, ...c }) => ({ ...c, status: label(allocation) })),
+    allocations: allocations.map((a) => ({ ...a, status: label(a.status ?? '') })),
+  };
+});
+
+export const POST = agentRoute(async (request, { agentId, siteId, siteName }) => {
+  const form = await request.formData();
+  const body = Object.fromEntries(form);
+  const text = (key) => String(body[key] ?? '').trim();
+
+  const name = text('name');
+  const idNumber = text('idNumber');
+  const phone = text('phone').replace(/[\s-]/g, '');
+  const dob = text('dob');
+  if (!name) throw new AgentError('Enter the full name.');
+  if (!/^\d{5,10}$/.test(idNumber)) throw new AgentError('Enter a valid ID number.');
+  if (!/^\+?\d{9,15}$/.test(phone)) throw new AgentError('Enter a valid phone number.');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dob)) throw new AgentError('Enter the date of birth.');
+  if (!['Male', 'Female'].includes(text('gender'))) throw new AgentError('Choose a gender.');
+  if (body.consent !== 'true') throw new AgentError('The customer must agree first.');
+
+  const [existing] = await query(
+    'SELECT client_id FROM clients WHERE national_id_number = ? AND (? IS NULL OR hive_site_id = ?) LIMIT 1',
+    [idNumber, siteId, siteId]
+  );
+  if (existing) throw new AgentError('A customer with this ID number already exists.', 409);
+
+  const photos = await readPhotos(form, { idFront: 'ID front photo', idBack: 'ID back photo', passport: 'passport photo' });
+  const id = newId('CLT-');
+  const paths = await savePhotos(photos);
+  await query(
+    `INSERT INTO clients (client_id, name, gender, date_of_birth, phone, email, national_id_number, national_id_type,
+       date_registered, registered_by, country, town, status, hive_site_id, hive_site_name, id_front, id_back, photo)
+     VALUES (?, ?, ?, ?, ?, ?, ?, 'National ID', NOW(), ?, 'Kenya', ?, 'active', ?, ?, ?, ?, ?)`,
+    [id, name, text('gender'), dob, phone, text('email'), idNumber, agentId,
+      [text('town'), text('county')].filter(Boolean).join(', '), siteId, siteName, paths.idFront, paths.idBack, paths.passport]
+  ).catch(async (err) => { await removePhotos(paths); throw err; });
+  return { id };
+});

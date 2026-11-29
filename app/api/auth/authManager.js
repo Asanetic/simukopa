@@ -66,6 +66,11 @@ export function processAuthToken(request) {
 
   const { valid, data, reason } = validateAuthToken(token);
 
+  // agent tokens are valid only for agent routes
+  if (valid && data?.account_type === 'agent') {
+    return { valid: false, data: null, reason: 'Agent accounts cannot access this resource' };
+  }
+
   // student-portal tokens are valid only for student routes (processStudentAuthToken)
   if (valid && data?.account_type === 'student') {
     return { valid: false, data: null, reason: 'Student accounts cannot access this resource' };
@@ -87,3 +92,14 @@ export function processStudentAuthToken(request) {
 
 
 
+
+// For agent-portal API routes: accepts ONLY agent tokens.
+export function processAgentAuthToken(request) {
+  const authHeader = request.headers.get('authorization');
+  if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    return { valid: false, reason: 'Missing or malformed Authorization header', data: null };
+  }
+  const { valid, data, reason } = validateAuthToken(authHeader.split(' ')[1]);
+  if (valid && data?.account_type !== 'agent') return { valid: false, data: null, reason: 'Not an agent account' };
+  return { valid, data, reason };
+}

@@ -32,16 +32,16 @@ export const dimev3SidebarConfig = [
     item("Manage Clients", "clients/list?setgv=sheet"),
     item("Import Clients", "clients/import"),
   ]),
+  group("Agents", "fa-user-secret", [
+    item("New Agent", "agents/profile"),
+    view("Agent List", "agents"),
+    item("Manage Agents", "agents/list?setgv=sheet"),
+    item("Import Agents", "agents/import"),
+  ]),
   group("Loans", "fa-money", [view("Loan List", "loans"), view("Loan Plans", "loansplans")]),
   viewLink("Issued Devices", "fa-exchange", "devicesallocations"),
   viewLink("Payments", "fa-credit-card", "loansrepayments"),
-  group("Lock & Unlock", "fa-lock", [view("Lock Logs", "paytriggerlogs"), view("Lock Settings", "paytriggersettings")]),
   group("Notifications", "fa-bell", [view("Reminders", "remindershistory"), view("Templates", "reminderstemplates")]),
-  group("System", "fa-cog", [
-    item("Business Profile", "branding"),
-    view("System Logs", "systemlogs"),
-    view("System Settings", "systemsettings"),
-  ]),
 
   // ============================================================
   // REPORTS  (added by gen-report.js)
@@ -129,5 +129,13 @@ export const dimev3SidebarConfig = [
       // gen-report:reports:end
 
     ]
-  }
+  },
+
+  group("Settings", "fa-cog", [
+    item("Business Profile", "branding"),
+    view("Lock Logs", "paytriggerlogs"),
+    view("Lock Settings", "paytriggersettings"),
+    view("System Logs", "systemlogs"),
+    view("System Settings", "systemsettings"),
+  ]),
 ];

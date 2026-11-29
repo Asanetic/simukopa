@@ -24,6 +24,15 @@
 
 export const globalRelations = {
 
+  allocated_by: {
+    table: "agents",
+    valueField: "user_no",
+    displayField: "name",
+    cacheField: "name",
+    label: "Agent",
+    // used by: devices_allocations
+  },
+
   client_id: {
     table: "clients",
     valueField: "client_id",
@@ -49,6 +58,15 @@ export const globalRelations = {
     cacheField: "loan_id",
     label: "Loan",
     // used by: devices_allocations, loans_repayments, reminders_history
+  },
+
+  registered_by: {
+    table: "agents",
+    valueField: "user_no",
+    displayField: "name",
+    cacheField: "name",
+    label: "Agent",
+    // used by: clients
   },
 
 };
