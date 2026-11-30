@@ -9,7 +9,7 @@ const POPUP = 'modal4';
 const THEME = { '--dui-c1': mosyThemeConfigs.btnFirstColor, '--dui-c2': mosyThemeConfigs.btnSecondColor };
 
 // Outside clicks do not close it, so a request is never abandoned by accident.
-export const openDimeCard = (title, body) => MosyCard(title, body, false, POPUP, 'dime-dialog');
+export const openDimeCard = (title, body, dismiss = false) => MosyCard(title, body, dismiss, POPUP, 'dime-dialog');
 export const closeDimeCard = () => closeMosyCard(POPUP);
 
 export function DimeShell({ icon = 'mobile', title, subtitle, children }) {

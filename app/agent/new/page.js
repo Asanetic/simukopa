@@ -83,9 +83,7 @@ export default function NewCustomer() {
           <div className={s.card} style={{ marginTop: 16 }}>
             <div className={s.cardHead}><h2>{existing.name}</h2><Badge status={existing.status} /></div>
             <p>{existing.phone} · ID {existing.idNumber}</p>
-            {existing.status === 'Issued'
-              ? <p className={s.error}>This customer already has a device.</p>
-              : <button type="button" className={s.outline} onClick={() => { select(existing); router.push('/agent/allocate'); }}>Select and allocate device</button>}
+            <button type="button" className={s.outline} onClick={() => { select(existing); router.push('/agent/allocate'); }}>Select and allocate device</button>
           </div>
         )}
       </Screen>

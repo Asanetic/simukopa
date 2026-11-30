@@ -33,7 +33,7 @@ export default function MyCustomers() {
             <div><h2>{c.name}</h2><p>{c.phone} · ID {c.idNumber}</p></div>
             <Badge status={c.status} />
           </div>
-          {c.status !== 'Issued' && <button className={s.outline} onClick={() => allocate(c)}>Allocate device</button>}
+          <button className={s.outline} onClick={() => allocate(c)}>Allocate device</button>
         </div>
       ))}
       {!list.length && <p className={s.empty}>No customers found.</p>}

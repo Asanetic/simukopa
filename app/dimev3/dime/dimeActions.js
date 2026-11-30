@@ -11,10 +11,10 @@ import { dimeGet, dimePost } from './dimeApi';
 import { MosyNotify } from '../../MosyUtils/ActionModals';
 import { confirmLive } from './confirmLive';
 
-function open(title, Component, { rows, refresh }, props = {}) {
+function open(title, Component, { rows, refresh }, props = {}, dismiss = false) {
   const deviceId = rows?.[0]?.device_id;
   if (!deviceId) return { ok: false, message: 'Save the record with a device first.' };
-  openDimeCard(title, React.createElement(Component, { key: `${deviceId}-${Date.now()}`, deviceId, onDone: refresh, ...props }));
+  openDimeCard(title, React.createElement(Component, { key: `${deviceId}-${Date.now()}`, deviceId, onDone: refresh, ...props }), dismiss);
   return { ok: true };
 }
 
@@ -81,7 +81,7 @@ function allocateToClient({ rows, refresh }) {
 export const dimeActions = {
   allocate_to_client: (ctx) => { allocateToClient(ctx); },
   activate_device: activateDevice,
-  check_device_status: (ctx) => { open('Device status', DeviceStatus, ctx); },
+  check_device_status: (ctx) => { open('Device status', DeviceStatus, ctx, {}, true); },
   refresh_lock_status: refreshLockStatus,
   sync_client_dime: syncClient,
   allocate_device: (ctx) => { open('Issue device', DimeAllocateModal, ctx); },
