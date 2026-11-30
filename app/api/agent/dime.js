@@ -26,8 +26,8 @@ async function ensureCustomer(customer) {
   const idNumber = String(customer.national_id_number || '').trim();
   if (!idNumber || idNumber.length > 10) throw new AgentError('The customer needs an ID number of at most 10 characters.');
 
-  const found = customerList(await dime().customers({ idNumber })).find((c) => String(c.id_number) === idNumber);
-  if (found) return idNumber;
+  const lookup = await dime().customers({ idNumber });
+  if (customerList(lookup).some((c) => String(c.id_number) === idNumber)) return idNumber;
 
   const names = String(customer.name || '').trim().split(/\s+/);
   if (names.length < 2) throw new AgentError('Dime needs a first and last name for this customer.');
@@ -45,7 +45,11 @@ async function ensureCustomer(customer) {
     throw new AgentError('The customer needs a date of birth and gender before applying.');
   }
   const result = await dime().registerCustomer(body);
-  if (!result.ok) throw new AgentError(`Dime registration failed: ${result.message}`, 502);
+  // "already exists" means Dime has them: carry on and apply
+  if (!result.ok && !/already|exist|duplicate/i.test(`${result.message} ${result.raw}`)) {
+    const looked = lookup.ok ? 'Dime has no customer with this ID number' : `the Dime customer check failed (${lookup.message})`;
+    throw new AgentError(`Not applied: ${looked}, and registering them failed: ${result.message}`, 502);
+  }
   return idNumber;
 }
 

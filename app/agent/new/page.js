@@ -5,6 +5,7 @@ import { Screen, Badge } from '../ui';
 import { useAgent } from '../store';
 import { agentFetch } from '../session';
 import PhotoInput from '../PhotoInput';
+import { Btn, usePopError, popInfo } from '../feedback';
 import s from '../agent.module.css';
 
 const COUNTIES = ['Nairobi', 'Mombasa', 'Kisumu', 'Nakuru', 'Uasin Gishu', 'Kiambu', 'Machakos', 'Nyeri', 'Meru', 'Kakamega'];
@@ -18,6 +19,7 @@ export default function NewCustomer() {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const set = (key) => (e) => setF({ ...f, [key]: e.target.value });
+  usePopError(error);
   const [checked, setChecked] = useState(false);
   const [existing, setExisting] = useState(null);
 
@@ -43,15 +45,22 @@ export default function NewCustomer() {
     try {
       const body = new FormData();
       Object.entries({ ...f, ...photos }).forEach(([key, value]) => body.append(key, value));
-      const { id } = await agentFetch('customers', { method: 'POST', body });
+      const { id, existing: found } = await agentFetch('customers', { method: 'POST', body });
       await refresh();
-      select({ id, name: f.name, phone: f.phone, idNumber: f.idNumber, status: 'Needs device' });
+      if (found) popInfo(`${found.name} is already registered, so that customer was selected.`);
+      select(found || { id, name: f.name, phone: f.phone, idNumber: f.idNumber, status: 'Needs device' });
       router.push('/agent/allocate');
     } catch (err) {
       setError(err.message);
       setBusy(false);
     }
   };
+
+  const missing = !f.gender ? 'Choose the gender.'
+    : !photos.passport ? 'Add the customer passport photo.'
+    : !photos.idFront ? 'Add the front photo of the ID card.'
+    : !photos.idBack ? 'Add the back photo of the ID card.'
+    : !f.consent && 'Tick the box to confirm the customer agrees.';
 
   const field = (key, label, props) => (
     <label className={s.field}>{label}
@@ -68,7 +77,7 @@ export default function NewCustomer() {
               onChange={(e) => { setF({ ...f, idNumber: e.target.value.replace(/\D/g, '') }); setExisting(null); setError(''); }} />
           </label>
           {error && <p className={s.error}>{error}</p>}
-          <button className={s.primary} disabled={busy || f.idNumber.length < 5}>{busy ? 'Checking…' : 'Continue'}</button>
+          <Btn type="submit" busy={busy} why={f.idNumber.length < 5 && 'Enter the ID number (at least 5 digits).'}>{busy ? 'Checking…' : 'Continue'}</Btn>
         </form>
         {existing && (
           <div className={s.card} style={{ marginTop: 16 }}>
@@ -87,7 +96,7 @@ export default function NewCustomer() {
     <Screen title="New customer" onBack={() => setChecked(false)}
       footer={<>
         {error && <p className={s.error}>{error}</p>}
-        <button className={s.primary} form="kyc" disabled={busy || !f.gender || !f.consent || !photos.idFront || !photos.idBack || !photos.passport}>{busy ? 'Saving…' : 'Save and allocate device'}</button>
+        <Btn type="submit" form="kyc" busy={busy} why={missing}>{busy ? 'Saving…' : 'Save and allocate device'}</Btn>
       </>}>
       <form id="kyc" onSubmit={save}>
         {field('name', 'Full name')}

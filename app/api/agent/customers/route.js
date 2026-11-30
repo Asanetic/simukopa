@@ -48,10 +48,10 @@ export const POST = agentRoute(async (request, { agentId, siteId, siteName }) =>
   if (body.consent !== 'true') throw new AgentError('The customer must agree first.');
 
   const [existing] = await query(
-    'SELECT client_id FROM clients WHERE national_id_number = ? AND (? IS NULL OR hive_site_id = ?) LIMIT 1',
+    'SELECT client_id AS id, name, phone, national_id_number AS idNumber FROM clients WHERE national_id_number = ? AND (? IS NULL OR hive_site_id = ?) LIMIT 1',
     [idNumber, siteId, siteId]
   );
-  if (existing) throw new AgentError('A customer with this ID number already exists.', 409);
+  if (existing) return { id: existing.id, existing }; // use the record we already have
 
   const photos = await readPhotos(form, { idFront: 'ID front photo', idBack: 'ID back photo', passport: 'passport photo' });
   const id = newId('CLT-');

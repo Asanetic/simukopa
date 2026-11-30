@@ -15,6 +15,7 @@
  * register functions under those two keys, they will never fire.
  */
 
+import { MosyNotify } from '../../../MosyUtils/ActionModals';
 // <auto-relations:imports>
 import React from 'react';
 import { MosyCard } from "../../../components/MosyCard";
@@ -34,7 +35,7 @@ const LoansrepaymentsActions = {
   // fallback chain for whatever field this module's rows actually have.
   gridCheckBoxAction: async ({ rows }) => {
     const displayName = (row) => row?.title || row?.name || row?.record_id || 'record';
-    alert(`${rows.length} record(s) selected: ${rows.map(displayName).join(', ')}`);
+    MosyNotify({ message: `${rows.length} record(s) selected: ${rows.map(displayName).join(', ')}` });
   },
 
   // Add more as needed — see actionRegistryDocs.md for patterns to copy.

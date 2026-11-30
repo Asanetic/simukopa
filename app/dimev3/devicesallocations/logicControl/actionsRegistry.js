@@ -15,6 +15,7 @@
  * register functions under those two keys, they will never fire.
  */
 
+import { MosyNotify } from '../../../MosyUtils/ActionModals';
 import { dimeActions } from "../../dime/dimeActions";
 
 // <auto-relations:imports>
@@ -36,7 +37,7 @@ const DevicesallocationsActions = {
   // fallback chain for whatever field this module's rows actually have.
   gridCheckBoxAction: async ({ rows }) => {
     const displayName = (row) => row?.title || row?.name || row?.record_id || 'record';
-    alert(`${rows.length} record(s) selected: ${rows.map(displayName).join(', ')}`);
+    MosyNotify({ message: `${rows.length} record(s) selected: ${rows.map(displayName).join(', ')}` });
   },
 
   // Add more as needed — see actionRegistryDocs.md for patterns to copy.

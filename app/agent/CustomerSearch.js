@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { Badge } from './ui';
 import { useAgent } from './store';
 import { agentFetch } from './session';
+import { popInfo, usePopError } from './feedback';
 import s from './agent.module.css';
 
 // Shows my customers waiting for a device; typing searches the server.
@@ -12,6 +13,7 @@ export default function CustomerSearch({ onSelect }) {
   const [results, setResults] = useState(null);
   const [error, setError] = useState('');
   const term = q.trim();
+  usePopError(error);
 
   useEffect(() => {
     setResults(null);
@@ -35,7 +37,8 @@ export default function CustomerSearch({ onSelect }) {
       {error && <p className={s.error}>{error}</p>}
       {term.length >= 3 && !results && !error && <p className={s.empty}>Searching…</p>}
       {list?.map((c) => (
-        <button type="button" className={`${s.card} ${s.pick}`} key={c.id} disabled={c.status === 'Issued'} onClick={() => onSelect(c)}>
+        <button type="button" className={`${s.card} ${s.pick}`} key={c.id} aria-disabled={c.status === 'Issued'}
+          onClick={() => (c.status === 'Issued' ? popInfo(`${c.name} already has a device.`) : onSelect(c))}>
           <div className={s.cardHead}><h2>{c.name}</h2><Badge status={c.status} /></div>
           <p>{c.phone} · ID {c.idNumber}</p>
         </button>

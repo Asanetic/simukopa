@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { DEFAULT_PRODUCT, pickDefault } from './quote';
 import { agentFetch } from './session';
+import { usePopError } from './feedback';
 import s from './agent.module.css';
 
 // pick the Dime loan product and confirm the amount
@@ -10,6 +11,8 @@ export default function LoanStep({ loan, onChange }) {
   const [products, setProducts] = useState(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+
+  usePopError(error);
 
   const search = async (e) => {
     e?.preventDefault();

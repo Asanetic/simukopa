@@ -138,3 +138,4 @@
 .camera button { max-width: 640px; }
 .app .camera p { color: #fff; }
 .app .chosen { border: 2px solid var(--blue); background: #eff5ff; }
+.off { opacity: .5; }

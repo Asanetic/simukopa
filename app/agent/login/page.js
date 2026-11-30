@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { Support } from '../ui';
 import { useAgent } from '../store';
 import { agentFetch, saveSession } from '../session';
+import { Btn, usePopError } from '../feedback';
 import s from '../agent.module.css';
 
 export default function Login() {
@@ -14,6 +15,8 @@ export default function Login() {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const { setAgent } = useAgent();
+
+  usePopError(error);
 
   const signIn = async (e) => {
     e.preventDefault();
@@ -46,7 +49,7 @@ export default function Login() {
           <span>Show PIN</span>
         </label>
         {error && <p className={s.error}>{error}</p>}
-        <button className={s.primary} disabled={busy || !phone || pin.length < 4}>{busy ? 'Signing in…' : 'Sign in'}</button>
+        <Btn type="submit" busy={busy} why={!phone ? 'Enter your phone number.' : pin.length < 4 && 'Enter your PIN or password (at least 4 characters).'}>{busy ? 'Signing in…' : 'Sign in'}</Btn>
         <a href="https://wa.me/254700000000">Forgot PIN? Chat with support</a>
       </form>
       <Support className={s.loginFabs} />
