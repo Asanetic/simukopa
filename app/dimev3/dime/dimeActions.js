@@ -3,6 +3,7 @@ import React from 'react';
 import { DimeShell, openDimeCard } from './dimeUi';
 import DimeAllocateModal from './DimeAllocateModal';
 import DimeLockModal from './DimeLockModal';
+import DeviceStatus from './DeviceStatus';
 import DimeBulkSync from './DimeBulkSync';
 import ClientAllocate from './ClientAllocate';
 import DimeRegisterForm, { registrationFromClient } from './DimeRegisterForm';
@@ -80,6 +81,7 @@ function allocateToClient({ rows, refresh }) {
 export const dimeActions = {
   allocate_to_client: (ctx) => { allocateToClient(ctx); },
   activate_device: activateDevice,
+  check_device_status: (ctx) => { open('Device status', DeviceStatus, ctx); },
   refresh_lock_status: refreshLockStatus,
   sync_client_dime: syncClient,
   allocate_device: (ctx) => { open('Issue device', DimeAllocateModal, ctx); },

@@ -53,7 +53,7 @@ const DeviceslistActions = {
   // refresh, create, update, remove, filter, setFilterValue,
   // setAdvancedQuery, setDateRange, applyFilter, clearFilterValue }.
 
-  ...(({ activate_device, allocate_device, lock_device, unlock_device, refresh_lock_status }) => ({ activate_device, allocate_device, lock_device, unlock_device, refresh_lock_status }))(dimeActions),
+  ...(({ activate_device, allocate_device, lock_device, unlock_device, refresh_lock_status, check_device_status }) => ({ check_device_status, activate_device, allocate_device, lock_device, unlock_device, refresh_lock_status }))(dimeActions),
 
   // <auto-relations:actions>
 
