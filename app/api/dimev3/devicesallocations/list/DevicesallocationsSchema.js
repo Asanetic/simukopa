@@ -33,6 +33,9 @@ export const DevicesallocationsSchema = {
     { key: 'box_photo', type: 'image' },
     { key: 'customer_photo', type: 'image' },
     { key: 'review_status', type: 'groupedSelect', endpoint: '/api/dimev3/devicesallocations/list', groupByField: 'review_status', searchable: true },
+    { key: 'review_remark', type: 'textarea', searchable: true },
+    { key: 'reviewed_by', type: 'text' },
+    { key: 'reviewed_at', type: 'datetime' },
     { key: 'row_count', type: 'number', computed: true, editable: false },
   ],
 
