@@ -2,7 +2,7 @@
 import { createDimeClient, fileLogger, customerList, dimeConfigFromEnv, loanOutcome } from '../../integrations/dime/client';
 import { dimeLogRow, writeSystemLog } from '../dimev3/systemLog';
 import { mosySqlInsert } from '../apiUtils/dataControl/dataUtils';
-import { query, newId, AgentError } from './agentDb';
+import { query, newId, caller, AgentError } from './agentDb';
 
 let client; // one instance keeps the token cache
 
@@ -13,7 +13,7 @@ export function dime() {
     client = createDimeClient(config, {
       logger: async (entry) => {
         const row = dimeLogRow(entry);
-        if (row) await writeSystemLog(row);
+        if (row) await writeSystemLog(row, caller.getStore());
         await toFile(entry);
       },
     });

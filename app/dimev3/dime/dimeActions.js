@@ -8,6 +8,7 @@ import ClientAllocate from './ClientAllocate';
 import DimeRegisterForm, { registrationFromClient } from './DimeRegisterForm';
 import { dimeGet, dimePost } from './dimeApi';
 import { MosyNotify } from '../../MosyUtils/ActionModals';
+import { confirmLive } from './confirmLive';
 
 function open(title, Component, { rows, refresh }, props = {}) {
   const deviceId = rows?.[0]?.device_id;
@@ -52,6 +53,21 @@ async function refreshLockStatus({ rows, refresh }) {
   if (!failed) refresh?.();
 }
 
+// Enrolls the device on PayTrigger.
+async function activateDevice({ rows, refresh }) {
+  const row = rows?.[0];
+  if (!row?.device_id) return;
+  const name = row.model_name || row.device_id;
+  if (!(await confirmLive(`Activate (enroll) ${name} on PayTrigger?`))) return;
+  MosyNotify({ message: 'Enrolling the phone…', icon: 'refresh', addTimer: false });
+  const res = await dimePost({ action: 'enroll', deviceId: row.device_id });
+  const ok = res?.status === 'success' && res.result?.ok;
+  let message = res?.result?.message || res?.message || 'Could not enroll the device.';
+  if (ok) message = res.result.sample ? 'SAMPLE: nothing was sent to PayTrigger.' : `${name} enrolled on PayTrigger.`;
+  MosyNotify({ message, icon: ok ? 'check-circle' : 'times-circle', iconColor: ok ? 'text-success' : 'text-danger' });
+  if (ok) refresh?.();
+}
+
 function allocateToClient({ rows, refresh }) {
   const client = rows?.[0];
   if (!client?.client_id || !client.national_id_number) {
@@ -63,6 +79,7 @@ function allocateToClient({ rows, refresh }) {
 
 export const dimeActions = {
   allocate_to_client: (ctx) => { allocateToClient(ctx); },
+  activate_device: activateDevice,
   refresh_lock_status: refreshLockStatus,
   sync_client_dime: syncClient,
   allocate_device: (ctx) => { open('Issue device', DimeAllocateModal, ctx); },

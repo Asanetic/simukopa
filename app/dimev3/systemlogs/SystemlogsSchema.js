@@ -26,7 +26,7 @@ export const SystemlogsSchema = {
     { key: 'primkey', label: 'Primkey', type: 'number', system: true, editable: false },
     text('log_id', 'Log Id', { system: true }),
     { key: 'created_at', label: 'When (EAT)', type: 'datetime', editable: false },
-    text('category', 'Type', { badges: { dime: 'blue', sms: 'purple' } }),
+    text('category', 'Type', { badges: { dime: 'blue', sms: 'purple', agent: 'green' } }),
     text('action', 'Action'),
     text('status', 'Status', { badges: { success: 'green', failed: 'red', simulated: 'amber' } }),
     text('http', 'HTTP'),

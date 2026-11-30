@@ -1,5 +1,5 @@
 import { generateAuthToken } from '../../auth/authManager';
-import { query, isBlocked, publicAgent, fail } from '../agentDb';
+import { query, isBlocked, publicAgent, fail, logAgent } from '../agentDb';
 
 // lock a phone number after repeated wrong PINs (per server process)
 const MAX_TRIES = 5;
@@ -22,10 +22,14 @@ export async function POST(request) {
       [key]
     );
     const agent = rows.find((row) => row.user_no && row.login_password === String(pin));
-    if (!agent) return fail('Wrong phone number or PIN.', 401);
+    if (!agent) {
+      await logAgent(request, { name: `0${key}`, hive_site_id: rows[0]?.hive_site_id, hive_site_name: rows[0]?.hive_site_name }, { phone: key }, { message: 'Wrong phone number or PIN.' }, 401);
+      return fail('Wrong phone number or PIN.', 401);
+    }
     if (isBlocked(agent)) return fail('This account is not active.', 403);
 
     tries.delete(key);
+    await logAgent(request, { name: `${agent.name} (${agent.user_no})`, hive_site_id: agent.hive_site_id, hive_site_name: agent.hive_site_name }, { phone: key }, { message: 'Signed in.' }, 200);
     const token = generateAuthToken({
       account_type: 'agent',
       agent_id: agent.user_no,

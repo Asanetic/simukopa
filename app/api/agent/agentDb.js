@@ -1,4 +1,6 @@
 import crypto from 'crypto';
+import { AsyncLocalStorage } from 'node:async_hooks';
+import { writeSystemLog } from '../dimev3/systemLog';
 import { connectDB } from '../apiUtils/dataControl/conn';
 import { processAgentAuthToken } from '../auth/authManager';
 
@@ -42,18 +44,50 @@ export class AgentError extends Error {
   }
 }
 
+export const caller = new AsyncLocalStorage(); // who the request belongs to, for the logs
+const OPERATIONS = { customers: 'Agent: new customer', allocate: 'Agent: issue device', login: 'Agent: sign in' };
+const SECRET = /pin|password|token/i;
+
+// every agent write goes to system_logs (never PINs; photos are only named)
+export async function logAgent(request, user, payload, response, http) {
+  const path = new URL(request.url).pathname;
+  const clean = Object.fromEntries(Object.entries(payload || {})
+    .filter(([key]) => !SECRET.test(key))
+    .map(([key, value]) => [key, typeof value === 'string' ? value : '[file]']));
+  await writeSystemLog({
+    category: 'agent', action: OPERATIONS[path.split('/').pop()] || 'Agent request', status: http < 400 ? 'success' : 'failed',
+    http, url: path, payload: JSON.stringify(clean), response: JSON.stringify(response),
+  }, user);
+}
+
 // wraps a handler that needs a signed-in, active agent
 export const agentRoute = (handler) => async (request) => {
   try {
     const { valid, reason, data } = processAgentAuthToken(request);
     if (!valid) return fail(reason, 401);
-    const [agent] = await query('SELECT account_status FROM agents WHERE user_no = ?', [data.agent_id]);
+    const [agent] = await query('SELECT name, account_status FROM agents WHERE user_no = ?', [data.agent_id]);
     if (!agent || isBlocked(agent)) return fail('This account is not active.', 401);
 
     const session = { agentId: data.agent_id, siteId: data.hive_site_id || null, siteName: data.hive_site_name || null };
-    return Response.json({ status: 'success', ...(await handler(request, session)) });
+    const user = { name: `${agent.name} (${data.agent_id})`, hive_site_id: data.hive_site_id, hive_site_name: data.hive_site_name };
+
+    // only writes are logged; keep a copy of the body before the handler reads it
+    const copy = request.method === 'GET' ? null : request.clone();
+    let body;
+    let status = 200;
+    try {
+      body = { status: 'success', ...(await caller.run(user, () => handler(request, session))) };
+    } catch (err) {
+      if (!(err instanceof AgentError)) console.error('Agent API failed:', err);
+      status = err instanceof AgentError ? err.status : 500;
+      body = { status: 'error', message: err instanceof AgentError ? err.message : 'Something went wrong. Try again.' };
+    }
+    if (copy) {
+      const sent = await copy.formData().then((form) => Object.fromEntries(form)).catch(() => ({}));
+      await logAgent(request, user, sent, body, status);
+    }
+    return Response.json(body, { status });
   } catch (err) {
-    if (err instanceof AgentError) return fail(err.message, err.status);
     console.error('Agent API failed:', err);
     return fail('Something went wrong. Try again.', 500);
   }

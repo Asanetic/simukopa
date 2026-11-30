@@ -269,6 +269,16 @@ export async function POST(request) {
     if (!/^\d{15,18}$/.test(imei)) return refuse('This device has no valid IMEI (15-18 digits).');
     const flag = body.flag === 'LOCK' || body.flag === 'UNLOCK' ? body.flag : '';
 
+    if (body.action === 'enroll') {
+      // keep the allocation's expiry when it is still ahead, else the default period
+      const now = Math.floor(Date.now() / 1000);
+      const due = Math.floor(Date.parse(`${String(context.allocation?.next_expiration_date || '').slice(0, 10)}T23:59:59+03:00`) / 1000);
+      const expiration = due > now ? due : now + dime().enrollExpiryDays * 86400;
+      const result = await dime().enroll([{ imei, expiration }]);
+      await recordLog(device, 'ENROLL', result);
+      return reply({ result, expiration });
+    }
+
     if (body.action === 'toggle') {
       if (!flag) return refuse('flag must be LOCK or UNLOCK.');
       const result = await dime().toggleLock({
