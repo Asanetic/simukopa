@@ -44,3 +44,11 @@ ALTER TABLE `clients`
 
 ALTER TABLE `devices_allocations`
   ADD COLUMN `next_expiration_date` date NULL;
+
+ALTER TABLE `devices_allocations`
+  ADD COLUMN `review_status` varchar(20) NULL,
+  ADD COLUMN `review_remark` text NULL,
+  ADD COLUMN `reviewed_by` varchar(255) NULL,
+  ADD COLUMN `reviewed_at` datetime NULL;
+
+UPDATE `devices_allocations` SET `review_status` = 'Pending' WHERE COALESCE(`allocated_by`, '') <> '';

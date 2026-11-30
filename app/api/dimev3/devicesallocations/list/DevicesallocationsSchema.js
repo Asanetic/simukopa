@@ -32,6 +32,7 @@ export const DevicesallocationsSchema = {
     { key: 'client_id', type: 'text', searchable: true },
     { key: 'box_photo', type: 'image' },
     { key: 'customer_photo', type: 'image' },
+    { key: 'review_status', type: 'groupedSelect', endpoint: '/api/dimev3/devicesallocations/list', groupByField: 'review_status', searchable: true },
     { key: 'row_count', type: 'number', computed: true, editable: false },
   ],
 

@@ -139,3 +139,4 @@
 .app .camera p { color: #fff; }
 .app .chosen { border: 2px solid var(--blue); background: #eff5ff; }
 .off { opacity: .5; }
+.app .drawer .logout { display: flex; align-items: center; gap: 14px; margin-top: auto; padding: 13px 14px; border: 0; background: none; color: #fca5a5; font-weight: 600; font-size: inherit; }

@@ -97,6 +97,8 @@ export const DevicesallocationsSchema = {
     //{ key: 'filterByDate', label: 'Filter by date', icon: 'calendar', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false },
 
     // Dime (app/dimev3/dime)
+    { key: 'approve_application', label: 'Approve application', icon: 'check', variant: 'outline-success', type: 'action', editOnly: true, grid: false, form: true, rowAction: true, role: 'manage_devicesallocations' },
+    { key: 'reject_application', label: 'Reject application', icon: 'times', variant: 'outline-danger', type: 'action', editOnly: true, grid: false, form: true, rowAction: true, role: 'manage_devicesallocations' },
     { key: 'check_device_status', label: 'Check device status', icon: 'signal', variant: 'outline-primary', type: 'action', editOnly: true, grid: false, form: true, rowAction: true, role: 'manage_deviceslist' },
     { key: 'lock_device', label: 'Lock device', icon: 'lock', variant: 'outline-danger', type: 'action', editOnly: true, grid: false, form: true, rowAction: true, role: 'manage_deviceslist' },
     { key: 'unlock_device', label: 'Unlock device', icon: 'unlock', variant: 'outline-success', type: 'action', editOnly: true, grid: false, form: true, rowAction: true, role: 'manage_deviceslist' },
@@ -110,6 +112,7 @@ export const DevicesallocationsSchema = {
     { key: 'filter_devicesallocations_deviceslist', label: 'Filter by Devices list', icon: 'filter', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false, role: 'view_deviceslist' },
     { key: 'filter_devicesallocations_loans', label: 'Filter by Loan', icon: 'filter', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false, role: 'view_loans' },
     { key: 'filter_devicesallocations_status', label: 'Filter by status', icon: 'tag', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false },
+    { key: 'filter_devicesallocations_review_status', label: 'Filter by review status', icon: 'check-square', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false },
     { key: 'view_devicesallocations_clients_profile', label: 'View Client', icon: 'list', form: true, grid: false, rowAction: true, editOnly: true, role: 'view_clients' },
     { key: 'view_devicesallocations_deviceslist_profile', label: 'View Devices list', icon: 'list', form: true, grid: false, rowAction: true, editOnly: true, role: 'view_deviceslist' },
     { key: 'view_devicesallocations_loans_profile', label: 'View Loan', icon: 'list', form: true, grid: false, rowAction: false, editOnly: true, role: 'view_loans' },
@@ -131,7 +134,7 @@ export const DevicesallocationsSchema = {
 
   fieldGroups: [],
   // Field keys shown as columns in list view, in display order.
-  showInList: ['row_count', 'model_name', 'loan_id_2', 'allocation_date', 'next_expiration_date', 'status', 'agent_name', 'lock_status', 'name', 'loan_principal', 'loan_interest', 'loan_paid', 'loan_balance'],
+  showInList: ['row_count', 'model_name', 'loan_id_2', 'allocation_date', 'next_expiration_date', 'status', 'review_status', 'review_remark', 'agent_name', 'lock_status', 'name', 'loan_principal', 'loan_interest', 'loan_paid', 'loan_balance'],
 
   //export columns these columns are used to generate upload csv template file
   exportColumns: ['location_id', 'device_id', 'loan_id', 'allocation_date', 'status', 'client_id', 'allocated_by', 'next_expiration_date'],
@@ -139,6 +142,7 @@ export const DevicesallocationsSchema = {
   sections: [
     { key: 'basic_information', label: 'Basic Information', columns: 3, fields: ['device_id', 'loan_id', 'allocation_date', 'next_expiration_date', 'status', 'client_id', 'allocated_by'] },
     { key: 'photos', label: 'Photos', columns: 2, fields: ['box_photo', 'customer_photo'] },
+    { key: 'review', label: 'Application Review', columns: 3, fields: ['review_status', 'review_remark', 'reviewed_by', 'reviewed_at'] },
   ],
 
   fields: [
@@ -157,6 +161,10 @@ export const DevicesallocationsSchema = {
     ...resolveField('client_id', { as: 'name', colSpan: 4 }),
     { key: 'box_photo', label: 'Box & IMEI', type: 'image', colSpan: 6 },
     { key: 'customer_photo', label: 'Customer with phone & ID', type: 'image', colSpan: 6 },
+    { key: 'review_status', label: 'Review', type: 'text', editable: false, badges: { Pending: 'amber', Approved: 'green', Rejected: 'red' } },
+    { key: 'review_remark', label: 'Review Remark', type: 'textarea', editable: false },
+    { key: 'reviewed_by', label: 'Reviewed By', type: 'text', editable: false },
+    { key: 'reviewed_at', label: 'Reviewed At', type: 'datetime', editable: false },
     { key: 'row_count', label: '#', type: 'number', computed: true, editable: false },
     //  live search field sample 
     // { key: 'permissions', label: 'Permissions',

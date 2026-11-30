@@ -2,9 +2,9 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { FiHome, FiMenu,FiUserPlus, FiUsers, FiSmartphone, FiRotateCcw, FiFileText, FiUser, FiMessageCircle, FiPhone, FiCamera } from 'react-icons/fi';
+import { FiHome, FiMenu,FiUserPlus, FiUsers, FiSmartphone, FiRotateCcw, FiFileText, FiUser, FiMessageCircle, FiPhone, FiCamera, FiLogOut } from 'react-icons/fi';
 import { useAgent } from './store';
-import { agentFetch, getSession } from './session';
+import { agentFetch, clearSession, getSession } from './session';
 import s from './agent.module.css';
 
 const NAV = [
@@ -54,7 +54,8 @@ export function Screen({ title, onBack, footer, children }) {
 }
 
 const Nav = ({ path, onPick }) => {
-  const { agent } = useAgent();
+  const { agent, setAgent } = useAgent();
+  const signOut = () => { clearSession(); setAgent(null); }; // Screen then redirects to login
   return (
   <nav className={s.drawer} onClick={(e) => e.stopPropagation()}>
     <strong>Agent Portal</strong>
@@ -64,6 +65,7 @@ const Nav = ({ path, onPick }) => {
         <Icon /> {label}
       </Link>
     ))}
+    <button type="button" className={s.logout} onClick={signOut}><FiLogOut /> Sign out</button>
   </nav>
   );
 };
@@ -75,7 +77,7 @@ export const Support = ({ className }) => (
   </div>
 );
 
-const TONES = { 'Needs device': s.amber, Issued: s.green, Approved: s.green, Returned: s.red, Submitted: s.blue };
+const TONES = { Pending: s.amber, Rejected: s.red, 'Needs device': s.amber, Issued: s.green, Approved: s.green, Returned: s.red, Submitted: s.blue };
 export const Badge = ({ status }) => <span className={`${s.badge} ${TONES[status] || s.blue}`}>{status}</span>;
 
 export const Rows = ({ items }) =>

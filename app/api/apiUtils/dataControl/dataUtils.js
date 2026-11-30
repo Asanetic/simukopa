@@ -11,6 +11,7 @@ export async function mosySecureSelect({
   authData,
   searchableColumns = null,
   defaultOrderColumn = "primkey",
+  defaultFirst = null, // { column, value }: matching rows on top (server-set only)
   batchMutations = null,
   extraWhere = ""   // trusted, server-built SQL condition (never user input)
 }) {
@@ -207,7 +208,10 @@ if (!searchParams || !(searchParams instanceof URLSearchParams)) {
     }
   }
 
-  const orderClause = `ORDER BY \`${orderColumn}\` ${orderType}`;
+  const first = defaultFirst && !orderByRaw && !groupByClause && /^\w+$/.test(defaultFirst.column) && /^\w+$/.test(defaultFirst.value)
+    ? `(\`${defaultFirst.column}\` <=> '${defaultFirst.value}') DESC, `
+    : '';
+  const orderClause = `ORDER BY ${first}\`${orderColumn}\` ${orderType}`;
 
   const conn = await connectDB();
 

@@ -82,8 +82,8 @@ export const POST = agentRoute(async (request, { agentId, siteId }) => {
       );
     }
     await run(
-      `INSERT INTO devices_allocations (location_id, device_id, loan_id, allocation_date, status, hive_site_id, hive_site_name, client_id, allocated_by, box_photo, customer_photo, next_expiration_date)
-       VALUES (?, ?, ?, NOW(), 'ISSUED', ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO devices_allocations (location_id, device_id, loan_id, allocation_date, status, hive_site_id, hive_site_name, client_id, allocated_by, box_photo, customer_photo, next_expiration_date, review_status)
+       VALUES (?, ?, ?, NOW(), 'ISSUED', ?, ?, ?, ?, ?, ?, ?, 'Pending')`,
       [newId(), device.device_id, loanId, ...site, client.client_id, agentId, paths.boxPhoto, paths.customerPhoto, expiry.date]
     );
   }).catch(async (err) => {

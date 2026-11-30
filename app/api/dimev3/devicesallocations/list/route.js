@@ -174,6 +174,7 @@ export async function GET(request) {
       authData,
       batchMutations: Object.keys(schema.batchMutations || {}).length ? schema.batchMutations : null,
       defaultOrderColumn: primkeyCol,
+      defaultFirst: { column: 'review_status', value: 'Pending' },
     });
 
     return Response.json({ status: 'success', message: `${schema.entity} data retrieved`, ...result });
@@ -256,6 +257,8 @@ export async function PUT(request) {
     const newId = magicRandomStr(7);
     const inputsArr = buildInputsArr();
     const mutatedDataArray = mutateInputArray(schema.entity, inputsArr, body, newId, authData);
+
+    delete mutatedDataArray.review_status; // only the Approve / Reject actions change it
 
     const previous = await mosyQddata(schema.entity, primkeyCol, dataNodeValue);
     const result = await mosySqlUpdate(schema.entity, mutatedDataArray, body, `${primkeyCol}='${dataNodeValue}'`);
