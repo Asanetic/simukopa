@@ -21,13 +21,37 @@ export function dime() {
   return client;
 }
 
-// registers the customer on Dime when Dime does not know the ID number yet
+// Dime's own record for this person: searched by phone number first, then by ID number.
+// Returns the ID number to apply with, or '' when Dime does not have them.
+async function findOnDime(customer, phone, idNumber) {
+  const lastNine = (v) => String(v || '').replace(/\D/g, '').slice(-9);
+  const words = (v) => String(v || '').toLowerCase().split(/\s+/).filter((w) => w.length > 1);
+
+  const byPhone = await dime().customers({ phone });
+  if (!byPhone.ok) throw new AgentError(`Dime customer search failed: ${byPhone.message}`, 502);
+  const match = customerList(byPhone).find((c) => c.id_number && lastNine(c.phone_number) === lastNine(phone));
+  if (match) {
+    // a loan is never put on someone else: a different ID must at least share a name
+    const sameName = words(customer.name).some((w) => words(match.full_name).includes(w));
+    if (String(match.id_number) !== idNumber && !sameName) {
+      throw new AgentError(`Not applied: on Dime, phone ${customer.phone} belongs to ${match.full_name}. Check the customer's phone and name.`, 409);
+    }
+    return String(match.id_number);
+  }
+
+  const byId = await dime().customers({ idNumber });
+  if (!byId.ok) throw new AgentError(`Dime customer search failed: ${byId.message}`, 502);
+  return customerList(byId).some((c) => String(c.id_number) === idNumber) ? idNumber : '';
+}
+
+// registers the customer on Dime when neither search finds them
 async function ensureCustomer(customer) {
   const idNumber = String(customer.national_id_number || '').trim();
   if (!idNumber || idNumber.length > 10) throw new AgentError('The customer needs an ID number of at most 10 characters.');
 
-  const lookup = await dime().customers({ idNumber });
-  if (customerList(lookup).some((c) => String(c.id_number) === idNumber)) return idNumber;
+  const phone = String(customer.phone || '').replace(/[\s+-]/g, '').replace(/^0/, '254');
+  const known = await findOnDime(customer, phone, idNumber);
+  if (known) return known;
 
   const names = String(customer.name || '').trim().split(/\s+/);
   if (names.length < 2) throw new AgentError('Dime needs a first and last name for this customer.');
@@ -35,7 +59,7 @@ async function ensureCustomer(customer) {
     id_number: idNumber,
     first_name: names[0].slice(0, 30),
     last_name: names[names.length - 1].slice(0, 30),
-    phone_number: String(customer.phone || '').replace(/[\s+-]/g, '').replace(/^0/, '254'),
+    phone_number: phone,
     date_of_birth: customer.dob,
     gender: customer.gender,
     ...(names.length > 2 && { middle_name: names.slice(1, -1).join(' ').slice(0, 30) }),
@@ -47,8 +71,7 @@ async function ensureCustomer(customer) {
   const result = await dime().registerCustomer(body);
   // "already exists" means Dime has them: carry on and apply
   if (!result.ok && !/already|exist|duplicate/i.test(`${result.message} ${result.raw}`)) {
-    const looked = lookup.ok ? 'Dime has no customer with this ID number' : `the Dime customer check failed (${lookup.message})`;
-    throw new AgentError(`Not applied: ${looked}, and registering them failed: ${result.message}`, 502);
+    throw new AgentError(`Not applied: Dime has no customer with this phone or ID number, and registering them failed: ${result.message}`, 502);
   }
   return idNumber;
 }
