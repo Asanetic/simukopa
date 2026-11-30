@@ -24,3 +24,7 @@ export function quote(settings, amount) {
 
 const PERIOD = { MONTHLY: ['Monthly', 'months'], WEEKLY: ['Weekly', 'weeks'], DAILY: ['Daily', 'days'] };
 export const planLabel = ({ frequency, count }) => `${PERIOD[frequency][0]}, ${count} ${PERIOD[frequency][1]}`;
+
+// searched and pre-selected when allocating, in the agent portal and the back office
+export const DEFAULT_PRODUCT = 'Kopa Simu';
+export const pickDefault = (list) => list.find((p) => String(p.name).toLowerCase() === DEFAULT_PRODUCT.toLowerCase()) || list[0];

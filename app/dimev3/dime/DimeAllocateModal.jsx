@@ -5,6 +5,7 @@ import { confirmLive } from './confirmLive';
 import { announce } from './announce';
 import { eatDateTime } from '../../integrations/dime/interpret';
 import { dimeGet, dimePost } from './dimeApi';
+import { DEFAULT_PRODUCT, pickDefault } from '../../agent/quote';
 import DimeRegisterForm, { registrationFromTerm } from './DimeRegisterForm';
 import { Avatar, Chip, DimeLoading, DimeShell, Footer, SearchBox, Spinner } from './dimeUi';
 
@@ -95,7 +96,7 @@ export default function DimeAllocateModal({ deviceId, preset = null, onDone }) {
   const [busy, setBusy] = useState(false);
   const [outcome, setOutcome] = useState(null);
   const [error, setError] = useState('');
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState(DEFAULT_PRODUCT);
   const [searching, setSearching] = useState(false);
 
   useEffect(() => {
@@ -121,6 +122,8 @@ export default function DimeAllocateModal({ deviceId, preset = null, onDone }) {
       if (stale) return;
       setSearching(false);
       setProducts(res?.status === 'success' ? res.result : { ok: false, http: 0, message: res?.message || 'Product search failed.' });
+      const found = res?.status === 'success' ? res.result?.data?.results || res.result?.data : null;
+      if (search === DEFAULT_PRODUCT && Array.isArray(found) && found.length) { setProduct(pickDefault(found)); setDropped(false); }
     }, 500);
     return () => { stale = true; clearTimeout(timer); };
   }, [search]);

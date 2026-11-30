@@ -1,26 +1,32 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { DEFAULT_PRODUCT, pickDefault } from './quote';
 import { agentFetch } from './session';
 import s from './agent.module.css';
 
 // pick the Dime loan product and confirm the amount
 export default function LoanStep({ loan, onChange }) {
-  const [term, setTerm] = useState('');
+  const [term, setTerm] = useState(DEFAULT_PRODUCT);
   const [products, setProducts] = useState(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
   const search = async (e) => {
-    e.preventDefault();
+    e?.preventDefault();
     setBusy(true);
     setError('');
     try {
-      setProducts((await agentFetch(`products?term=${encodeURIComponent(term)}`)).products);
+      const { products: list } = await agentFetch(`products?term=${encodeURIComponent(term)}`);
+      setProducts(list);
+      // on opening, pre-select the default product (never replacing the agent's own choice)
+      if (!e && !loan.product && list.length) onChange({ ...loan, product: pickDefault(list) });
     } catch (err) {
       setError(err.message);
     }
     setBusy(false);
   };
+
+  useEffect(() => { search(); }, []);
 
   return (
     <>
