@@ -103,7 +103,7 @@ export default function Allocate() {
   const button = [
     null,
     next(2, !loan.product ? 'Pick a loan product first.' : !terms ? 'Enter the loan amount.' : !loanReady && `The minimum loan is ${ksh(terms.minimum)}.`),
-    next(3, !paymentReady && 'Enter the 10-character M-Pesa code and the amount paid, or tick "M-Pesa code not available".'),
+    next(3, !paymentReady && 'Enter the 10-character M-Pesa code and the amount paid, or tick "M-Pesa payment code not available".'),
     next(4, !photos.boxPhoto ? 'Take the photo of the phone box with the IMEI.' : !photos.customerPhoto && 'Take the photo of the customer holding the phone and ID card.'),
     <button key="issue" className={s.primary} disabled={busy} onClick={issue}>{busy ? 'Applying…' : 'Apply for loan and enroll'}</button>,
   ][step];
@@ -151,7 +151,7 @@ export default function Allocate() {
           )}
           <label className={s.consent}>
             <input type="checkbox" checked={noCode} onChange={(e) => setNoCode(e.target.checked)} />
-            <span>M-Pesa code not available</span>
+            <span>M-Pesa payment code not available</span>
           </label>
         </>
       )}
