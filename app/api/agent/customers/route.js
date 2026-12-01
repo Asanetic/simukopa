@@ -1,11 +1,11 @@
-import { query, agentRoute, newId, AgentError } from '../agentDb';
+import { query, agentRoute, newId, AgentError, ALL_ISSUES } from '../agentDb';
 import { readPhotos, savePhotos, removePhotos } from '../photos';
 
 // the signed-in agent's customers and the devices they issued
 export const GET = agentRoute(async (request, { agentId }) => {
   const customers = await query(
     `SELECT c.client_id AS id, c.name, c.phone, c.national_id_number AS idNumber,
-       (SELECT a.status FROM devices_allocations a WHERE a.client_id = c.client_id ORDER BY a.primkey DESC LIMIT 1) AS allocation
+       (SELECT a.status FROM ${ALL_ISSUES} a WHERE a.client_id = c.client_id ORDER BY a.allocation_date DESC LIMIT 1) AS allocation
      FROM clients c WHERE c.registered_by = ? ORDER BY c.primkey DESC`,
     [agentId]
   );
@@ -13,11 +13,11 @@ export const GET = agentRoute(async (request, { agentId }) => {
     `SELECT a.location_id AS id, a.loan_id AS ref, a.status, DATE_FORMAT(a.allocation_date, '%e %b %Y') AS date,
        c.name AS customer, d.model_name AS device, d.imei1 AS imei, l.deposit,
        a.review_status AS review, a.review_remark AS remark, c.email, c.town, c.photo AS passport, a.box_photo AS boxPhoto, a.customer_photo AS customerPhoto
-     FROM devices_allocations a
+     FROM ${ALL_ISSUES} a
      LEFT JOIN clients c ON c.client_id = a.client_id
      LEFT JOIN devices_list d ON d.device_id = a.device_id
      LEFT JOIN loans l ON l.loan_id = a.loan_id
-     WHERE a.allocated_by = ? ORDER BY a.primkey DESC`,
+     WHERE a.allocated_by = ? ORDER BY a.allocation_date DESC`,
     [agentId]
   );
 

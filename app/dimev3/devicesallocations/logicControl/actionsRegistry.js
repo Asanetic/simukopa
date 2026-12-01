@@ -18,7 +18,6 @@
 import { MosyNotify } from '../../../MosyUtils/ActionModals';
 import { dimeActions } from "../../dime/dimeActions";
 
-import ReviewForm from "./ReviewForm";
 // <auto-relations:imports>
 import React from 'react';
 import { MosyCard } from "../../../components/MosyCard";
@@ -45,21 +44,6 @@ const DevicesallocationsActions = {
   // Every one of them gets whatever's on ctx: { rows, schema, router,
   // refresh, create, update, remove, filter, setFilterValue,
   // setAdvancedQuery, setDateRange, applyFilter, clearFilterValue }.
-
-  filter_devicesallocations_review_status: (ctx) => openSmartTagFilter(ctx, {
-    title: 'Filter by review status',
-    columnKey: 'review_status',
-    combine: true,
-  }),
-
-  approve_application: ({ rows, refresh }) => {
-    const row = rows?.[0];
-    if (row?.location_id) MosyCard('Approve application', <ReviewForm row={row} decision="Approved" onDone={refresh} />);
-  },
-  reject_application: ({ rows, refresh }) => {
-    const row = rows?.[0];
-    if (row?.location_id) MosyCard('Reject application', <ReviewForm row={row} decision="Rejected" onDone={refresh} />);
-  },
 
   ...(({ lock_device, unlock_device, refresh_lock_status, check_device_status }) => ({ check_device_status, lock_device, unlock_device, refresh_lock_status }))(dimeActions),
 

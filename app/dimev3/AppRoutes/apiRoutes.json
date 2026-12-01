@@ -30,6 +30,9 @@
         "delete": "/api/dimev3/deviceslist/list/delete",
         "import": "/api/dimev3/deviceslist/import"
     },
+    "applications": {
+        "base": "/api/dimev3/applications/list"
+    },
     "devicesallocations": {
         "base": "/api/dimev3/devicesallocations/list",
         "delete": "/api/dimev3/devicesallocations/list/delete",

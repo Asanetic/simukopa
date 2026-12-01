@@ -1,12 +1,12 @@
 // PayTrigger state of a device this agent issued.
-import { query, agentRoute, AgentError } from '../agentDb';
+import { query, agentRoute, AgentError, ALL_ISSUES } from '../agentDb';
 import { dime } from '../dime';
 import { interpretDeviceState } from '../../../integrations/dime/interpret';
 
 export const GET = agentRoute(async (request, { agentId }) => {
   const id = new URL(request.url).searchParams.get('allocation') || '';
   const [row] = await query(
-    `SELECT d.device_id, d.imei1, d.imei2 FROM devices_allocations a JOIN devices_list d ON d.device_id = a.device_id
+    `SELECT d.device_id, d.imei1, d.imei2 FROM ${ALL_ISSUES} a JOIN devices_list d ON d.device_id = a.device_id
      WHERE a.location_id = ? AND a.allocated_by = ?`,
     [id, agentId]
   );

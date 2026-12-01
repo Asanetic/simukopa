@@ -39,6 +39,7 @@ export const dimev3SidebarConfig = [
     item("Import Agents", "agents/import"),
   ]),
   group("Loans", "fa-money", [view("Loan List", "loans"), view("Loan Plans", "loansplans")]),
+  viewLink("Applications", "fa-inbox", "applications"),
   viewLink("Issued Devices", "fa-exchange", "devicesallocations"),
   viewLink("Payments", "fa-credit-card", "loansrepayments"),
   group("Notifications", "fa-bell", [view("Reminders", "remindershistory"), view("Templates", "reminderstemplates")]),

@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { MosyCard, closeMosyCard } from './MosyCard';
 import { toCanvas } from './imageTools';
+import PhotoCrop from './PhotoCrop';
 
 const MODAL_ID = 'modal4';
 
@@ -36,15 +37,16 @@ export async function readImageText(image, onProgress) {
 //   labels: optional input captions; the found values are shown (and editable) in these
 //   onApply(values, text, file) called when the user accepts the result; file = the photo
 export default function OcrScanner({ extract, labels = [], onApply, applyLabel = 'Use these values', initialFile }) {
-  const [card, setCard] = useState(null);         // { canvas, url }
+  const [card, setCard] = useState(null);         // { canvas, id } id changes per new photo
   const [progress, setProgress] = useState(null); // null = idle, 0-100 = reading
   const [result, setResult] = useState(null);     // { text, file, values }
   const [error, setError] = useState('');
   const latestRun = useRef(0);
 
   // Shows the photo and reads it.
-  const scan = async (canvas, run) => {
-    setCard({ canvas, url: canvas.toDataURL('image/jpeg', 0.9) });
+  // Runs again after every rotate or crop.
+  const scan = async (canvas, run, id) => {
+    setCard({ canvas, id });
     setResult(null); setError(''); setProgress(0);
     try {
       // small crops are enlarged, which the reader handles much better
@@ -67,7 +69,7 @@ export default function OcrScanner({ extract, labels = [], onApply, applyLabel =
     setCard(null); setResult(null); setError('');
     try {
       const bitmap = await createImageBitmap(file); // applies the camera's rotation
-      if (run === latestRun.current) await scan(toCanvas(bitmap, Math.min(bitmap.width, 3000)), run);
+      if (run === latestRun.current) await scan(toCanvas(bitmap, Math.min(bitmap.width, 3000)), run, run);
     } catch (err) {
       if (run === latestRun.current) setError(err?.message || 'Could not open the photo.');
     }
@@ -83,6 +85,12 @@ export default function OcrScanner({ extract, labels = [], onApply, applyLabel =
   return (
     <div className="p-3">
       <input type="file" accept="image/*" className="form-control mb-3" onChange={(e) => read(e.target.files?.[0])} />
+      {extract === extractImeis && (
+        <div className="alert alert-info small py-2 mb-2">
+          Focus on the part written <b>IMEI 1</b> only. Keep it <b>upright</b> and <b>sharp</b>: sideways, upside-down or blurry photos will not be detected. Use Left / Right and Crop to fix it.
+        </div>
+      )}
+      {card && <PhotoCrop key={card.id} canvas={card.canvas} onChange={(next) => scan(next, ++latestRun.current, card.id)} />}
       {progress !== null && <div className="mb-2"><i className="fa fa-spinner fa-spin mr-1" /> Reading photo… {progress}%</div>}
       {error && <div className="alert alert-danger">{error}</div>}
       {nothingFound && (
@@ -107,7 +115,6 @@ export default function OcrScanner({ extract, labels = [], onApply, applyLabel =
           {applyLabel}
         </button>
       )}
-      {card && <img src={card.url} alt="Uploaded" className="mb-3" style={{ display: 'block', maxWidth: 'min(100%, 460px)', maxHeight: 320 }} />}
       {result?.text && (
         <details className="mb-3" open={!!nothingFound}>
           <summary>Extracted text</summary>

@@ -174,7 +174,6 @@ export async function GET(request) {
       authData,
       batchMutations: Object.keys(schema.batchMutations || {}).length ? schema.batchMutations : null,
       defaultOrderColumn: primkeyCol,
-      defaultFirst: { column: 'review_status', value: 'Pending' },
     });
 
     return Response.json({ status: 'success', message: `${schema.entity} data retrieved`, ...result });

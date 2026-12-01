@@ -7,7 +7,7 @@ import { quote } from '../../../agent/quote';
 const inFlight = new Set(); // devices with an application running (double-submit guard)
 const NEXT = { DAILY: ['INTERVAL 1 DAY', 'DAYS'], WEEKLY: ['INTERVAL 1 WEEK', 'WEEKS'], MONTHLY: ['INTERVAL 1 MONTH', 'MONTHS'] };
 
-// Dime loan application, then loan + payment + allocation in one transaction, then enrolment
+// Dime loan application, then loan + payment + application in one transaction, then enrolment
 export const POST = agentRoute(async (request, { agentId, siteId }) => {
   const form = await request.formData();
   const { clientId, imei, mpesaCode, amountPaid, productId, productName, amount } = Object.fromEntries(form);
@@ -82,7 +82,7 @@ export const POST = agentRoute(async (request, { agentId, siteId }) => {
       );
     }
     await run(
-      `INSERT INTO devices_allocations (location_id, device_id, loan_id, allocation_date, status, hive_site_id, hive_site_name, client_id, allocated_by, box_photo, customer_photo, next_expiration_date, review_status)
+      `INSERT INTO device_applications (location_id, device_id, loan_id, allocation_date, status, hive_site_id, hive_site_name, client_id, allocated_by, box_photo, customer_photo, next_expiration_date, review_status)
        VALUES (?, ?, ?, NOW(), 'ISSUED', ?, ?, ?, ?, ?, ?, ?, 'Pending')`,
       [newId(), device.device_id, loanId, ...site, client.client_id, agentId, paths.boxPhoto, paths.customerPhoto, expiry.date]
     );

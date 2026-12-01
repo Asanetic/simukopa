@@ -13,7 +13,7 @@ export const POST = agentRoute(async (request, { agentId }) => {
   const text = (key) => String(form.get(key) ?? '').trim();
 
   const [row] = await query(
-    'SELECT primkey, client_id, review_status FROM devices_allocations WHERE location_id = ? AND allocated_by = ?',
+    'SELECT primkey, client_id, review_status FROM device_applications WHERE location_id = ? AND allocated_by = ?',
     [text('allocation'), agentId]
   );
   if (!row) throw new AgentError('Application not found.', 404);
@@ -30,7 +30,7 @@ export const POST = agentRoute(async (request, { agentId }) => {
   await transaction(async (run) => {
     await run(`UPDATE clients SET name = ?, email = ?, town = ?${set('c')} WHERE client_id = ?`,
       [text('name'), text('email'), text('town'), ...values('c'), row.client_id]);
-    await run(`UPDATE devices_allocations SET review_status = 'Pending'${set('a')} WHERE primkey = ?`,
+    await run(`UPDATE device_applications SET review_status = 'Pending'${set('a')} WHERE primkey = ?`,
       [...values('a'), row.primkey]);
   }).catch(async (err) => { await removePhotos(paths); throw err; });
 
