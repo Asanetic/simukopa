@@ -146,7 +146,7 @@ export default function Allocate() {
             <Rows items={[['Device', product.name], ['Cash price', ksh(product.price)], ['Deposit (20%)', ksh(fees.deposit)], ['Loan amount', ksh(loan.amount)]]} />
           </div>
           <div className={s.card}>
-            <Rows items={[['Deposit', ksh(fees.deposit)], ['Processing fee (not part of the loan)', ksh(fees.fee)], ['To pay now', ksh(fees.due)]]} />
+            <Rows items={[['To pay now (deposit)', ksh(fees.due)], ['Processing fee (added to total repaid)', ksh(fees.fee)]]} />
           </div>
           <label className={s.field}>M-Pesa code
             <input className={s.input} maxLength={10} placeholder="10 characters" value={code}
@@ -180,7 +180,7 @@ export default function Allocate() {
             <Rows items={[['Device', product.name], ['IMEI', product.imei], ['Loan product', loan.product.name], ['Loan amount', ksh(loan.amount)], ...termRows(terms)]} />
           </div>
           <div className={s.card}>
-            <Rows items={[['Deposit (20%)', ksh(fees.deposit)], ['Processing fee (not part of the loan)', ksh(fees.fee)], ['M-Pesa code', code], ['Amount paid', ksh(paid)],
+            <Rows items={[['Deposit (20%)', ksh(fees.deposit)], ['Processing fee (added to total repaid)', ksh(fees.fee)], ['M-Pesa code', code], ['Amount paid', ksh(paid)],
               ['Next of kin', checks.nextOfKin], ['M-Pesa statement', checks.mpesaStatement], ['Notes', notes || '-']]} />
           </div>
         </>

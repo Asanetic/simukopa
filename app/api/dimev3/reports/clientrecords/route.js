@@ -35,8 +35,8 @@ export async function GET(request) {
     const data = rows.map((r) => {
       const fee = Number(r.fee) || 0;
       const hasLoan = r.balance != null;
-      // the fee is paid at application, so it counts on both sides and the balance stays the loan balance
-      const total = hasLoan ? Number(r.loanPaid) + Number(r.balance) + fee : null;
+      // the processing fee is already inside the loan balance
+      const total = hasLoan ? Number(r.loanPaid) + Number(r.balance) : null;
       let status = hasLoan && Number(r.balance) <= 0 ? 'Cleared' : 'Active';
       if (String(r.status).toLowerCase() === 'returned') status = 'Returned';
       if (r.review === 'Pending') status = 'Pending approval';
@@ -45,7 +45,7 @@ export async function GET(request) {
         saleDate: r.saleDate, name: r.name, idNumber: r.idNumber, phone: r.phone, model: r.model, imei1: r.imei1, imei2: r.imei2,
         price: number(r.price), rate: number(r.rate), term: number(r.term), deposit: number(r.deposit), financed: number(r.principal),
         fee, total, ...schedule(total, r.term),
-        paid: hasLoan ? Number(r.loanPaid) + fee : null, balance: number(r.balance),
+        paid: hasLoan ? Number(r.loanPaid) : null, balance: number(r.balance),
         status, kin: r.kin, kinPhone: r.kinPhone, notes: r.notes,
       };
     });

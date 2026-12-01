@@ -25,15 +25,15 @@ export const POST = agentRoute(async (request, { agentId, siteId }) => {
 
   // the deposit and loan amount come from the device's price, not from the browser
   const { deposit, fee, due, loan: amount } = upfront(product.price);
-  if (paid < due) throw new AgentError(`Collect at least KSh ${due}: deposit ${deposit} and processing fee ${fee}.`);
-  const extra = paid - due; // only money above the deposit and fee reduces the loan
+  if (paid < due) throw new AgentError(`Collect at least the deposit of KSh ${deposit}.`);
+  const extra = paid - due; // only money above the deposit reduces the balance
 
   // figures are worked out from Dime's own product settings, never taken from the browser
   const dimeProduct = await loanProduct(productId, productName);
   const terms = quote(dimeProduct.settings, amount);
   if (!terms) throw new AgentError('That Dime product has no usable loan terms.');
   if (Number(amount) < terms.minimum) throw new AgentError(`The minimum loan for this product is KSh ${terms.minimum}.`);
-  if (extra > terms.total) throw new AgentError('The amount paid is more than the loan total.');
+  if (extra > terms.total + fee) throw new AgentError('The amount paid is more than the loan total.');
 
   const [spent] = await query('SELECT primkey FROM loans_repayments WHERE ref_number = ? LIMIT 1', [code]);
   if (spent) throw new AgentError('That M-Pesa code has already been used.', 409);
@@ -61,7 +61,8 @@ export const POST = agentRoute(async (request, { agentId, siteId }) => {
   const dueOn = /^\d{4}-\d{2}-\d{2}/.exec(String(reply.next_repayment_due_date || ''))?.[0] || null;
   const [nextDue, durationType] = NEXT[terms.frequency];
   const interest = Math.round(((total - terms.principal) / terms.principal) * 10000) / 100;
-  const balance = total - extra;
+  const repayable = total + fee; // Dime's loan figures exclude our fee
+  const balance = repayable - extra;
   const site = [device.hive_site_id, device.hive_site_name];
   const expiry = expiryFor(reply.next_repayment_due_date);
 
@@ -75,14 +76,14 @@ export const POST = agentRoute(async (request, { agentId, siteId }) => {
          payment_frequency, duration_type, installment_amount, total_paid, balance, last_payment_date, last_paid_amount, hive_site_id, hive_site_name)
        VALUES (?, ?, ?, NOW(), ?, ?, ?, COALESCE(?, DATE_ADD(NOW(), ${nextDue})), ?, ?, ?, ?, ?, IF(? > 0, NOW(), NULL), ?, ?, ?)`,
       [loanId, client.client_id, device.device_id, terms.principal, interest, deposit, dueOn, terms.frequency, durationType,
-        installment, extra, balance, extra, extra, ...site]
+        Math.ceil((repayable / terms.count) * 100) / 100, extra, balance, extra, extra, ...site]
     );
       await run(
         `INSERT INTO loans_repayments (payment_id, payment_date, paid_amount, loan_id, client_id, device_id, payment_mode,
            previous_balance, new_balance, remark, hive_site_id, hive_site_name, ref_number)
          VALUES (?, NOW(), ?, ?, ?, ?, 'M-PESA', ?, ?, ?, ?, ?, ?)`,
-        [newId('PAY-'), paid, loanId, client.client_id, device.device_id, total, balance,
-          `Paid at application: deposit ${deposit}, processing fee ${fee}, to loan ${extra}`, ...site, code]
+        [newId('PAY-'), paid, loanId, client.client_id, device.device_id, repayable, balance,
+          `Paid at application: deposit ${deposit}, to loan ${extra}`, ...site, code]
       );
     await run(
       `INSERT INTO device_applications (location_id, device_id, loan_id, allocation_date, status, hive_site_id, hive_site_name, client_id, allocated_by, box_photo, customer_photo, next_expiration_date, review_status, next_of_kin_provided, mpesa_statement_provided, rate_per_month, term_months, processing_fee, payday_note)
