@@ -22,6 +22,10 @@ export const ApplicationsSchema = {
     { key: 'hive_site_name', type: 'text', searchable: true },
     { key: 'next_of_kin_provided', type: 'text' },
     { key: 'mpesa_statement_provided', type: 'text' },
+    { key: 'rate_per_month', type: 'number' },
+    { key: 'term_months', type: 'number' },
+    { key: 'processing_fee', type: 'number' },
+    { key: 'payday_note', type: 'text' },
     { key: 'row_count', type: 'number', computed: true, editable: false },
   ],
 

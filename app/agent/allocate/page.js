@@ -9,7 +9,7 @@ import PhotoPicker from '../PhotoPicker';
 import PhotoInput from '../PhotoInput';
 import YesNo, { CHECKS } from '../YesNo';
 import LoanStep from '../LoanStep';
-import { quote, planLabel, upfront } from '../quote';
+import { quote, upfront, schedule, PROCESSING_FEE } from '../quote';
 import { useAgent, ksh } from '../store';
 import { agentFetch } from '../session';
 import { Btn, usePopError } from '../feedback';
@@ -18,7 +18,11 @@ import s from '../agent.module.css';
 
 const STEPS = ['Device', 'Loan', 'Payment', 'Photos', 'Confirm'];
 const TITLES = ['Allocate device', 'Loan application', 'Payment', 'Take photos', 'Confirm and issue'];
-const termRows = (t) => [['Total to repay', ksh(t.total)], [planLabel(t), ksh(t.installment)]];
+const termRows = (t) => {
+  const total = t.total + PROCESSING_FEE;
+  const { daily, weekly } = schedule(total, t.months);
+  return [['Rate per month', `${t.ratePerMonth}%`], ['Term', `${t.months} months`], ['Total payable (with fee)', ksh(total)], ['Daily', ksh(daily)], ['Weekly', ksh(weekly)]];
+};
 
 export default function Allocate() {
   const router = useRouter();
@@ -34,6 +38,7 @@ export default function Allocate() {
   const [paid, setPaid] = useState('');
   const [photos, setPhotos] = useState({});
   const [checks, setChecks] = useState({});
+  const [notes, setNotes] = useState('');
   const [done, setDone] = useState(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -60,7 +65,7 @@ export default function Allocate() {
     const body = new FormData();
     Object.entries({
       clientId: customer.id, imei, productId: loan.product.id, productName: loan.product.name, amount: loan.amount,
-      mpesaCode: code, amountPaid: paid, ...checks, ...photos,
+      mpesaCode: code, amountPaid: paid, ...checks, notes, ...photos,
     }).forEach(([key, value]) => body.append(key, value));
     const res = await agentFetch('allocate', { method: 'POST', body });
     setDone({ ...res, customer: customer.name });
@@ -150,6 +155,9 @@ export default function Allocate() {
           <label className={s.field}>Amount paid (KSh)
             <input className={s.input} type="number" min={fees.due} placeholder={`At least ${fees.due}`} value={paid} onChange={(e) => setPaid(e.target.value)} />
           </label>
+          <label className={s.field}>Payday / notes (optional)
+            <input className={s.input} maxLength={255} placeholder="e.g. payday Thursdays" value={notes} onChange={(e) => setNotes(e.target.value)} />
+          </label>
         </>
       )}
 
@@ -173,7 +181,7 @@ export default function Allocate() {
           </div>
           <div className={s.card}>
             <Rows items={[['Deposit (20%)', ksh(fees.deposit)], ['Processing fee (not part of the loan)', ksh(fees.fee)], ['M-Pesa code', code], ['Amount paid', ksh(paid)],
-              ['Next of kin', checks.nextOfKin], ['M-Pesa statement', checks.mpesaStatement]]} />
+              ['Next of kin', checks.nextOfKin], ['M-Pesa statement', checks.mpesaStatement], ['Notes', notes || '-']]} />
           </div>
         </>
       )}
@@ -197,7 +205,7 @@ export default function Allocate() {
             <h2>{product.name}</h2>
             <p>IMEI {product.imei}</p>
             <div className={s.highlight}><Rows items={[['Cash price', ksh(product.price)]]} /></div>
-            <button className={s.primary} onClick={() => { setFound(false); setPhotos({}); setChecks({}); setLoan({ product: null, amount: upfront(product.price).loan }); setStep(1); }}>Select this device</button>
+            <button className={s.primary} onClick={() => { setFound(false); setPhotos({}); setChecks({}); setNotes(''); setLoan({ product: null, amount: upfront(product.price).loan }); setStep(1); }}>Select this device</button>
             <button className={s.text} onClick={() => { setFound(false); setImei(''); }}>Not this one</button>
           </div>
         </div>

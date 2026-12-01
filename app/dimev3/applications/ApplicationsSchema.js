@@ -40,7 +40,7 @@ export const ApplicationsSchema = {
   sections: [
     { key: 'application', label: 'Application', columns: 3, fields: ['client_id', 'phone', 'id_number', 'device_id', 'imei', 'loan_id', 'allocated_by', 'allocation_date'] },
     { key: 'checks', label: 'Checks', columns: 2, fields: ['next_of_kin_provided', 'mpesa_statement_provided'] },
-    { key: 'loan', label: 'Loan', columns: 4, fields: ['deposit', 'loan_principal', 'loan_interest', 'loan_paid', 'loan_balance'] },
+    { key: 'loan', label: 'Loan', columns: 4, fields: ['rate_per_month', 'term_months', 'processing_fee', 'payday_note', 'deposit', 'loan_principal', 'loan_interest', 'loan_paid', 'loan_balance'] },
     { key: 'photos', label: 'Photos', columns: 3, fields: ['passport', 'id_front', 'id_back', 'box_photo', 'customer_photo'] },
     { key: 'review', label: 'Application Review', columns: 3, fields: ['review_status', 'review_remark', 'reviewed_by', 'reviewed_at'] },
   ],
@@ -73,6 +73,10 @@ export const ApplicationsSchema = {
     { key: 'reviewed_at', label: 'Reviewed At', type: 'datetime' },
     { key: 'next_of_kin_provided', label: 'Next of Kin Provided', type: 'text', editable: false, badges: { Yes: 'green', No: 'red' } },
     { key: 'mpesa_statement_provided', label: 'M-Pesa Statement Provided', type: 'text', editable: false, badges: { Yes: 'green', No: 'red' } },
+    { key: 'rate_per_month', label: 'Rate / Month (%)', type: 'number' },
+    { key: 'term_months', label: 'Term (Months)', type: 'number' },
+    { key: 'processing_fee', label: 'Processing Fee', type: 'money' },
+    { key: 'payday_note', label: 'Payday / Notes', type: 'text' },
     { key: 'row_count', label: '#', type: 'number', computed: true },
   ].map((f) => ({ ...f, editable: false })),
 

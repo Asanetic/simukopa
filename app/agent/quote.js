@@ -12,6 +12,13 @@ export function upfront(price) {
   return { deposit, fee: PROCESSING_FEE, due: deposit + PROCESSING_FEE, loan: money((Number(price) || 0) - deposit) };
 }
 
+// daily / weekly amounts for a total repaid over a number of months
+export function schedule(total, months) {
+  const n = Number(months) || 0;
+  if (total == null || !n) return { daily: null, weekly: null };
+  return { daily: Math.round(total / ((n * 365) / 12)), weekly: Math.round(total / ((n * 52) / 12)) };
+}
+
 export function quote(settings, amount) {
   const s = settings || {};
   const principal = Number(amount) || 0;
@@ -26,7 +33,10 @@ export function quote(settings, amount) {
   const every = duration / count;
   const frequency = every <= 1.5 ? 'DAILY' : every <= 10 ? 'WEEKLY' : 'MONTHLY';
 
-  return { principal, total, count, frequency, installment: money(total / count), minimum: Number(s.minimum_amount) || 0 };
+  const months = Math.round((duration / 30) * 10) / 10;
+  const ratePerMonth = Math.round((interest / principal / months) * 10000) / 100;
+
+  return { principal, total, months, ratePerMonth, count, frequency, installment: money(total / count), minimum: Number(s.minimum_amount) || 0 };
 }
 
 const PERIOD = { MONTHLY: ['Monthly', 'months'], WEEKLY: ['Weekly', 'weeks'], DAILY: ['Daily', 'days'] };

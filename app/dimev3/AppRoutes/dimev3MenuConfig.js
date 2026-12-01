@@ -56,6 +56,11 @@ export const dimev3SidebarConfig = [
     items: [
 
       {
+        label: "Client Records",
+        href: (routes) => `${routes.dimev3}/reports/clientrecords`,
+        roles: []
+      },
+      {
         type: "submenu",
         label: "Loans",
         roles: [],

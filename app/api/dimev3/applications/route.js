@@ -6,7 +6,7 @@ import { validateRoleAccess } from '../validateRoleAccess';
 import { transaction, AgentError } from '../../agent/agentDb';
 import { writeSystemLog } from '../systemLog';
 
-const COLUMNS = 'location_id, device_id, loan_id, allocation_date, status, hive_site_id, hive_site_name, client_id, allocated_by, box_photo, customer_photo, next_expiration_date, review_status, review_remark, reviewed_by, reviewed_at, next_of_kin_provided, mpesa_statement_provided';
+const COLUMNS = 'location_id, device_id, loan_id, allocation_date, status, hive_site_id, hive_site_name, client_id, allocated_by, box_photo, customer_photo, next_expiration_date, review_status, review_remark, reviewed_by, reviewed_at, next_of_kin_provided, mpesa_statement_provided, rate_per_month, term_months, processing_fee, payday_note';
 const refuse = (message, status = 400) => Response.json({ status: 'error', message }, { status });
 
 // same roles as Issued Devices
