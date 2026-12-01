@@ -139,7 +139,7 @@ export const DevicesallocationsSchema = {
   sections: [
     { key: 'basic_information', label: 'Basic Information', columns: 3, fields: ['device_id', 'loan_id', 'allocation_date', 'next_expiration_date', 'status', 'client_id', 'allocated_by'] },
     { key: 'photos', label: 'Photos', columns: 2, fields: ['box_photo', 'customer_photo'] },
-    { key: 'review', label: 'Application Review', columns: 3, fields: ['review_status', 'review_remark', 'reviewed_by', 'reviewed_at'] },
+    { key: 'review', label: 'Application Review', columns: 3, fields: ['next_of_kin_provided', 'mpesa_statement_provided', 'review_status', 'review_remark', 'reviewed_by', 'reviewed_at'] },
   ],
 
   fields: [
@@ -158,6 +158,8 @@ export const DevicesallocationsSchema = {
     ...resolveField('client_id', { as: 'name', colSpan: 4 }),
     { key: 'box_photo', label: 'Box & IMEI', type: 'image', colSpan: 6 },
     { key: 'customer_photo', label: 'Customer with phone & ID', type: 'image', colSpan: 6 },
+    { key: 'next_of_kin_provided', label: 'Next of Kin Provided', type: 'text', editable: false, badges: { Yes: 'green', No: 'red' } },
+    { key: 'mpesa_statement_provided', label: 'M-Pesa Statement Provided', type: 'text', editable: false, badges: { Yes: 'green', No: 'red' } },
     { key: 'review_status', label: 'Review', type: 'text', editable: false, badges: { Pending: 'amber', Approved: 'green', Rejected: 'red' } },
     { key: 'review_remark', label: 'Review Remark', type: 'textarea', editable: false },
     { key: 'reviewed_by', label: 'Reviewed By', type: 'text', editable: false },

@@ -40,6 +40,9 @@ export const ClientsSchema = {
     { key: 'hive_site_name', type: 'text', title: true, searchable: true },
     { key: 'id_front', type: 'image' },
     { key: 'id_back', type: 'image' },
+    { key: 'next_of_kin_name', type: 'text', searchable: true },
+    { key: 'next_of_kin_phone', type: 'text', searchable: true },
+    { key: 'next_of_kin_relationship', type: 'text' },
     { key: 'row_count', type: 'number', computed: true, editable: false },
   ],
 

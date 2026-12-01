@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import PhotoInput from './PhotoInput';
+import YesNo, { CHECKS } from './YesNo';
 import { Btn, popError, popInfo } from './feedback';
 import { useAgent } from './store';
 import { agentFetch } from './session';
@@ -13,7 +14,8 @@ const PHOTOS = [
 
 export default function FixForm({ application, onClose }) {
   const { refresh } = useAgent();
-  const [f, setF] = useState({ name: application.customer || '', email: application.email || '', town: application.town || '' });
+  const [f, setF] = useState({ name: application.customer || '', email: application.email || '', town: application.town || '',
+    nextOfKin: application.nextOfKin || '', mpesaStatement: application.mpesaStatement || '' });
   const [photos, setPhotos] = useState({});
   const [busy, setBusy] = useState(false);
 
@@ -44,11 +46,12 @@ export default function FixForm({ application, onClose }) {
       {field('name', 'Customer name', { required: true })}
       {field('email', 'Email', { type: 'email' })}
       {field('town', 'Town')}
+      {CHECKS.map(([key, label]) => <YesNo key={key} label={label} value={f[key]} onChange={(value) => setF({ ...f, [key]: value })} />)}
       <p className={s.stepText}>Retake only the photos that need fixing.</p>
       {PHOTOS.map(([key, label]) => (
         <PhotoInput key={key} label={label} value={photos[key]} onChange={(file) => setPhotos((p) => ({ ...p, [key]: file }))} />
       ))}
-      <Btn type="submit" busy={busy} why={!f.name.trim() && 'Enter the customer name.'}>{busy ? 'Sending…' : 'Resubmit'}</Btn>
+      <Btn type="submit" busy={busy} why={!f.name.trim() ? 'Enter the customer name.' : CHECKS.some(([key]) => !f[key]) && 'Answer the next of kin and M-Pesa statement questions.'}>{busy ? 'Sending…' : 'Resubmit'}</Btn>
       <button type="button" className={s.text} onClick={onClose}>Cancel</button>
     </form>
   );

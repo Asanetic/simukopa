@@ -20,6 +20,8 @@ export const ApplicationsSchema = {
     { key: 'reviewed_at', type: 'datetime' },
     { key: 'hive_site_id', type: 'text', searchable: true },
     { key: 'hive_site_name', type: 'text', searchable: true },
+    { key: 'next_of_kin_provided', type: 'text' },
+    { key: 'mpesa_statement_provided', type: 'text' },
     { key: 'row_count', type: 'number', computed: true, editable: false },
   ],
 

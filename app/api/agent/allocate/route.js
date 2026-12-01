@@ -10,7 +10,7 @@ const NEXT = { DAILY: ['INTERVAL 1 DAY', 'DAYS'], WEEKLY: ['INTERVAL 1 WEEK', 'W
 // Dime loan application, then loan + payment + application in one transaction, then enrolment
 export const POST = agentRoute(async (request, { agentId, siteId }) => {
   const form = await request.formData();
-  const { clientId, imei, mpesaCode, amountPaid, productId, productName, amount } = Object.fromEntries(form);
+  const { clientId, imei, mpesaCode, amountPaid, productId, productName, amount, nextOfKin, mpesaStatement } = Object.fromEntries(form);
 
   // payment is optional: no code means nothing is recorded as paid
   const code = String(mpesaCode || '').toUpperCase();
@@ -18,6 +18,8 @@ export const POST = agentRoute(async (request, { agentId, siteId }) => {
   if (code && !/^[A-Z0-9]{10}$/.test(code)) throw new AgentError('Enter the 10-character M-Pesa code.');
   if (code && !(paid > 0)) throw new AgentError('Enter the amount paid.');
   if (!productId || !(Number(amount) > 0)) throw new AgentError('Pick a loan product and enter an amount.');
+
+  if (![nextOfKin, mpesaStatement].every((answer) => ['Yes', 'No'].includes(answer))) throw new AgentError('Answer the next of kin and M-Pesa statement questions.');
 
   const client = await customerForLoan(String(clientId || ''), siteId);
   const { device, product } = await findDevice(imei, siteId);
@@ -82,9 +84,9 @@ export const POST = agentRoute(async (request, { agentId, siteId }) => {
       );
     }
     await run(
-      `INSERT INTO device_applications (location_id, device_id, loan_id, allocation_date, status, hive_site_id, hive_site_name, client_id, allocated_by, box_photo, customer_photo, next_expiration_date, review_status)
-       VALUES (?, ?, ?, NOW(), 'ISSUED', ?, ?, ?, ?, ?, ?, ?, 'Pending')`,
-      [newId(), device.device_id, loanId, ...site, client.client_id, agentId, paths.boxPhoto, paths.customerPhoto, expiry.date]
+      `INSERT INTO device_applications (location_id, device_id, loan_id, allocation_date, status, hive_site_id, hive_site_name, client_id, allocated_by, box_photo, customer_photo, next_expiration_date, review_status, next_of_kin_provided, mpesa_statement_provided)
+       VALUES (?, ?, ?, NOW(), 'ISSUED', ?, ?, ?, ?, ?, ?, ?, 'Pending', ?, ?)`,
+      [newId(), device.device_id, loanId, ...site, client.client_id, agentId, paths.boxPhoto, paths.customerPhoto, expiry.date, nextOfKin, mpesaStatement]
     );
   }).catch(async (err) => {
     await removePhotos(paths);

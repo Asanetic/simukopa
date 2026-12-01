@@ -20,6 +20,9 @@ export const POST = agentRoute(async (request, { agentId }) => {
   if (row.review_status !== 'Rejected') throw new AgentError('Only rejected applications can be corrected.', 409);
   if (!text('name')) throw new AgentError('Enter the customer name.');
 
+  const answers = [text('nextOfKin'), text('mpesaStatement')];
+  if (!answers.every((answer) => ['Yes', 'No'].includes(answer))) throw new AgentError('Answer the next of kin and M-Pesa statement questions.');
+
   // only the photos that were retaken
   const sent = Object.fromEntries(Object.keys(PHOTOS).filter((key) => form.get(key)?.size).map((key) => [key, 'new photo']));
   const paths = await savePhotos(await readPhotos(form, sent));
@@ -30,8 +33,8 @@ export const POST = agentRoute(async (request, { agentId }) => {
   await transaction(async (run) => {
     await run(`UPDATE clients SET name = ?, email = ?, town = ?${set('c')} WHERE client_id = ?`,
       [text('name'), text('email'), text('town'), ...values('c'), row.client_id]);
-    await run(`UPDATE device_applications SET review_status = 'Pending'${set('a')} WHERE primkey = ?`,
-      [...values('a'), row.primkey]);
+    await run(`UPDATE device_applications SET review_status = 'Pending', next_of_kin_provided = ?, mpesa_statement_provided = ?${set('a')} WHERE primkey = ?`,
+      [...answers, ...values('a'), row.primkey]);
   }).catch(async (err) => { await removePhotos(paths); throw err; });
 
   return { message: 'Sent for review.' };

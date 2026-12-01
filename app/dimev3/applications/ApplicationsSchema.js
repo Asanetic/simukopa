@@ -34,11 +34,12 @@ export const ApplicationsSchema = {
     filter('filter_applications_deviceslist', 'Filter by Device', 'filter', 'view_deviceslist'),
   ],
 
-  showInList: ['row_count', 'name', 'phone', 'model_name', 'allocation_date', 'review_status', 'review_remark', 'agent_name', 'loan_principal', 'loan_paid'],
+  showInList: ['row_count', 'name', 'phone', 'model_name', 'allocation_date', 'review_status', 'next_of_kin_provided', 'mpesa_statement_provided', 'review_remark', 'agent_name', 'loan_principal', 'loan_paid'],
   exportColumns: ['location_id', 'client_id', 'device_id', 'loan_id', 'allocation_date', 'allocated_by', 'review_status', 'review_remark'],
 
   sections: [
     { key: 'application', label: 'Application', columns: 3, fields: ['client_id', 'phone', 'id_number', 'device_id', 'imei', 'loan_id', 'allocated_by', 'allocation_date'] },
+    { key: 'checks', label: 'Checks', columns: 2, fields: ['next_of_kin_provided', 'mpesa_statement_provided'] },
     { key: 'loan', label: 'Loan', columns: 4, fields: ['loan_principal', 'loan_interest', 'loan_paid', 'loan_balance'] },
     { key: 'photos', label: 'Photos', columns: 3, fields: ['passport', 'id_front', 'id_back', 'box_photo', 'customer_photo'] },
     { key: 'review', label: 'Application Review', columns: 3, fields: ['review_status', 'review_remark', 'reviewed_by', 'reviewed_at'] },
@@ -69,6 +70,8 @@ export const ApplicationsSchema = {
     { key: 'review_remark', label: 'Review Remark', type: 'textarea' },
     { key: 'reviewed_by', label: 'Reviewed By', type: 'text' },
     { key: 'reviewed_at', label: 'Reviewed At', type: 'datetime' },
+    { key: 'next_of_kin_provided', label: 'Next of Kin Provided', type: 'text', editable: false, badges: { Yes: 'green', No: 'red' } },
+    { key: 'mpesa_statement_provided', label: 'M-Pesa Statement Provided', type: 'text', editable: false, badges: { Yes: 'green', No: 'red' } },
     { key: 'row_count', label: '#', type: 'number', computed: true },
   ].map((f) => ({ ...f, editable: false })),
 

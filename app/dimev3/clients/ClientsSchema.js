@@ -137,14 +137,15 @@ export const ClientsSchema = {
 
   fieldGroups: [],
   // Field keys shown as columns in list view, in display order.
-  showInList: ['row_count', 'photo', 'name', 'phone', 'agent_name', 'email', 'national_id_number', 'national_id_type', 'date_registered', 'loan_principal', 'loan_interest', 'loan_paid', 'loan_balance'],
+  showInList: ['row_count', 'photo', 'name', 'phone', 'agent_name', 'email', 'national_id_number', 'national_id_type', 'next_of_kin_name', 'next_of_kin_phone', 'next_of_kin_relationship', 'date_registered', 'loan_principal', 'loan_interest', 'loan_paid', 'loan_balance'],
 
   //export columns these columns are used to generate upload csv template file
-  exportColumns: ['client_id', 'name', 'phone', 'email', 'national_id_number', 'national_id_type', 'date_registered', 'registered_by'],
+  exportColumns: ['client_id', 'name', 'phone', 'email', 'national_id_number', 'national_id_type', 'date_registered', 'registered_by', 'next_of_kin_name', 'next_of_kin_phone', 'next_of_kin_relationship'],
 
   sections: [
     { key: 'uploads', label: 'Photos & Files', columns: 3, fields: ['photo', 'id_front', 'id_back'] },
     { key: 'basic_information', label: 'Basic Information', columns: 3, fields: ['name', 'gender', 'date_of_birth', 'phone', 'email', 'national_id_number', 'national_id_type', 'date_registered', 'registered_by'] },
+    { key: 'next_of_kin', label: 'Next of Kin', columns: 3, fields: ['next_of_kin_name', 'next_of_kin_phone', 'next_of_kin_relationship'] },
     { key: 'other_details', label: 'Other Details', columns: 3, fields: ['country', 'town', 'status', 'dime_synced'] },
   ],
 
@@ -170,6 +171,9 @@ export const ClientsSchema = {
     //   ↑ colour it: add  badges: { active: 'green', inactive: 'red', pending: 'amber' }  inside the braces above
     { key: 'id_front', label: 'ID Front', type: 'image', colSpan: 6 },
     { key: 'id_back', label: 'ID Back', type: 'image', colSpan: 6 },
+    { key: 'next_of_kin_name', label: 'Next of Kin', type: 'text' },
+    { key: 'next_of_kin_phone', label: 'Next of Kin Number', type: 'text' },
+    { key: 'next_of_kin_relationship', label: 'Relationship', type: 'text' },
     { key: 'row_count', label: '#', type: 'number', computed: true, editable: false },
     //  live search field sample 
     // { key: 'permissions', label: 'Permissions',

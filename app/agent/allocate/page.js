@@ -7,6 +7,7 @@ import OcrScanner, { extractImeis } from '../../components/OcrScanner';
 import CustomerSearch from '../CustomerSearch';
 import PhotoPicker from '../PhotoPicker';
 import PhotoInput from '../PhotoInput';
+import YesNo, { CHECKS } from '../YesNo';
 import LoanStep from '../LoanStep';
 import { quote, planLabel } from '../quote';
 import { useAgent, ksh } from '../store';
@@ -33,6 +34,7 @@ export default function Allocate() {
   const [paid, setPaid] = useState('');
   const [noCode, setNoCode] = useState(false);
   const [photos, setPhotos] = useState({});
+  const [checks, setChecks] = useState({});
   const [done, setDone] = useState(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -58,7 +60,7 @@ export default function Allocate() {
     const body = new FormData();
     Object.entries({
       clientId: customer.id, imei, productId: loan.product.id, productName: loan.product.name, amount: loan.amount,
-      mpesaCode: noCode ? '' : code, amountPaid: noCode ? '' : paid, ...photos,
+      mpesaCode: noCode ? '' : code, amountPaid: noCode ? '' : paid, ...checks, ...photos,
     }).forEach(([key, value]) => body.append(key, value));
     const res = await agentFetch('allocate', { method: 'POST', body });
     setDone({ ...res, customer: customer.name });
@@ -104,7 +106,7 @@ export default function Allocate() {
     null,
     next(2, !loan.product ? 'Pick a loan product first.' : !terms ? 'Enter the loan amount.' : !loanReady && `The minimum loan is ${ksh(terms.minimum)}.`),
     next(3, !paymentReady && 'Enter the 10-character M-Pesa code and the amount paid, or tick "M-Pesa payment code not available".'),
-    next(4, !photos.boxPhoto ? 'Take the photo of the phone box with the IMEI.' : !photos.customerPhoto && 'Take the photo of the customer holding the phone and ID card.'),
+    next(4, CHECKS.some(([key]) => !checks[key]) ? 'Answer the next of kin and M-Pesa statement questions.' : !photos.boxPhoto ? 'Take the photo of the phone box with the IMEI.' : !photos.customerPhoto && 'Take the photo of the customer holding the phone and ID card.'),
     <button key="issue" className={s.primary} disabled={busy} onClick={issue}>{busy ? 'Applying…' : 'Apply for loan and enroll'}</button>,
   ][step];
 
@@ -158,6 +160,9 @@ export default function Allocate() {
 
       {step === 3 && (
         <>
+          {CHECKS.map(([key, label]) => (
+            <YesNo key={key} label={label} value={checks[key]} onChange={(value) => setChecks((c) => ({ ...c, [key]: value }))} />
+          ))}
           <PhotoInput label="Phone box with IMEI" value={photos.boxPhoto} onChange={(file) => setPhotos((p) => ({ ...p, boxPhoto: file }))} />
           <PhotoInput label="Customer holding the phone and ID card" value={photos.customerPhoto} onChange={(file) => setPhotos((p) => ({ ...p, customerPhoto: file }))} />
         </>
@@ -170,7 +175,8 @@ export default function Allocate() {
           </div>
           <div className={s.card}>
             <Rows items={[['Device', product.name], ['IMEI', product.imei], ['Loan product', loan.product.name], ['Loan amount', ksh(loan.amount)], ...termRows(terms),
-              ['M-Pesa code', noCode ? 'Not available' : code], ['Amount paid', ksh(noCode ? 0 : paid)]]} />
+              ['M-Pesa code', noCode ? 'Not available' : code], ['Amount paid', ksh(noCode ? 0 : paid)],
+              ['Next of kin', checks.nextOfKin], ['M-Pesa statement', checks.mpesaStatement]]} />
           </div>
         </>
       )}
@@ -194,7 +200,7 @@ export default function Allocate() {
             <h2>{product.name}</h2>
             <p>IMEI {product.imei}</p>
             <div className={s.highlight}><Rows items={[['Cash price', ksh(product.price)]]} /></div>
-            <button className={s.primary} onClick={() => { setFound(false); setPhotos({}); setLoan({ product: null, amount: product.price }); setStep(1); }}>Select this device</button>
+            <button className={s.primary} onClick={() => { setFound(false); setPhotos({}); setChecks({}); setLoan({ product: null, amount: product.price }); setStep(1); }}>Select this device</button>
             <button className={s.text} onClick={() => { setFound(false); setImei(''); }}>Not this one</button>
           </div>
         </div>

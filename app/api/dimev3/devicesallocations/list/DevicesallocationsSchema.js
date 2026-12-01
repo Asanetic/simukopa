@@ -36,6 +36,8 @@ export const DevicesallocationsSchema = {
     { key: 'review_remark', type: 'textarea', searchable: true },
     { key: 'reviewed_by', type: 'text' },
     { key: 'reviewed_at', type: 'datetime' },
+    { key: 'next_of_kin_provided', type: 'text' },
+    { key: 'mpesa_statement_provided', type: 'text' },
     { key: 'row_count', type: 'number', computed: true, editable: false },
   ],
 

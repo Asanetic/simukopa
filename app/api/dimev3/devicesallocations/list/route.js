@@ -258,7 +258,7 @@ export async function PUT(request) {
     const mutatedDataArray = mutateInputArray(schema.entity, inputsArr, body, newId, authData);
 
     // only the Approve / Reject actions change the review
-    ['review_status', 'review_remark', 'reviewed_by', 'reviewed_at'].forEach((key) => delete mutatedDataArray[key]);
+    ['review_status', 'review_remark', 'reviewed_by', 'reviewed_at', 'next_of_kin_provided', 'mpesa_statement_provided'].forEach((key) => delete mutatedDataArray[key]);
 
     const previous = await mosyQddata(schema.entity, primkeyCol, dataNodeValue);
     const result = await mosySqlUpdate(schema.entity, mutatedDataArray, body, `${primkeyCol}='${dataNodeValue}'`);

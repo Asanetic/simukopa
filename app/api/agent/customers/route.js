@@ -12,7 +12,7 @@ export const GET = agentRoute(async (request, { agentId }) => {
   const allocations = await query(
     `SELECT a.location_id AS id, a.loan_id AS ref, a.status, DATE_FORMAT(a.allocation_date, '%e %b %Y') AS date,
        c.name AS customer, d.model_name AS device, d.imei1 AS imei, l.deposit,
-       a.review_status AS review, a.review_remark AS remark, c.email, c.town, c.photo AS passport, a.box_photo AS boxPhoto, a.customer_photo AS customerPhoto
+       a.review_status AS review, a.review_remark AS remark, a.next_of_kin_provided AS nextOfKin, a.mpesa_statement_provided AS mpesaStatement, c.email, c.town, c.photo AS passport, a.box_photo AS boxPhoto, a.customer_photo AS customerPhoto
      FROM ${ALL_ISSUES} a
      LEFT JOIN clients c ON c.client_id = a.client_id
      LEFT JOIN devices_list d ON d.device_id = a.device_id

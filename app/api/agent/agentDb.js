@@ -32,7 +32,7 @@ export async function transaction(work) {
 }
 
 // issued devices plus applications not yet approved (approved ones are already in devices_allocations)
-const ISSUE_COLUMNS = 'location_id, device_id, loan_id, client_id, allocation_date, status, allocated_by, box_photo, customer_photo, review_status, review_remark';
+const ISSUE_COLUMNS = 'location_id, device_id, loan_id, client_id, allocation_date, status, allocated_by, box_photo, customer_photo, review_status, review_remark, next_of_kin_provided, mpesa_statement_provided';
 export const ALL_ISSUES = `(SELECT ${ISSUE_COLUMNS} FROM devices_allocations
   UNION ALL SELECT ${ISSUE_COLUMNS} FROM device_applications WHERE COALESCE(review_status, '') <> 'Approved')`;
 
