@@ -4,6 +4,14 @@ const DAYS = { day: 1, week: 7, month: 30, year: 365 };
 const days = (period) => DAYS[String(period || '').toLowerCase().replace(/(ly|s)$/, '').replace(/^dai$/, 'day')] || 0;
 const money = (n) => Math.ceil(Math.round(n * 10000) / 100) / 100;
 
+// paid by M-Pesa at application: 20% of the cash price plus a processing fee; the loan covers the rest
+export const DEPOSIT_RATE = 0.2;
+export const PROCESSING_FEE = 1000;
+export function upfront(price) {
+  const deposit = Math.ceil((Number(price) || 0) * DEPOSIT_RATE);
+  return { deposit, fee: PROCESSING_FEE, due: deposit + PROCESSING_FEE, loan: money((Number(price) || 0) - deposit) };
+}
+
 export function quote(settings, amount) {
   const s = settings || {};
   const principal = Number(amount) || 0;

@@ -34,13 +34,13 @@ export const ApplicationsSchema = {
     filter('filter_applications_deviceslist', 'Filter by Device', 'filter', 'view_deviceslist'),
   ],
 
-  showInList: ['row_count', 'name', 'phone', 'model_name', 'allocation_date', 'review_status', 'next_of_kin_provided', 'mpesa_statement_provided', 'review_remark', 'agent_name', 'loan_principal', 'loan_paid'],
+  showInList: ['row_count', 'name', 'phone', 'model_name', 'allocation_date', 'review_status', 'next_of_kin_provided', 'mpesa_statement_provided', 'review_remark', 'agent_name', 'deposit', 'loan_principal', 'loan_paid'],
   exportColumns: ['location_id', 'client_id', 'device_id', 'loan_id', 'allocation_date', 'allocated_by', 'review_status', 'review_remark'],
 
   sections: [
     { key: 'application', label: 'Application', columns: 3, fields: ['client_id', 'phone', 'id_number', 'device_id', 'imei', 'loan_id', 'allocated_by', 'allocation_date'] },
     { key: 'checks', label: 'Checks', columns: 2, fields: ['next_of_kin_provided', 'mpesa_statement_provided'] },
-    { key: 'loan', label: 'Loan', columns: 4, fields: ['loan_principal', 'loan_interest', 'loan_paid', 'loan_balance'] },
+    { key: 'loan', label: 'Loan', columns: 4, fields: ['deposit', 'loan_principal', 'loan_interest', 'loan_paid', 'loan_balance'] },
     { key: 'photos', label: 'Photos', columns: 3, fields: ['passport', 'id_front', 'id_back', 'box_photo', 'customer_photo'] },
     { key: 'review', label: 'Application Review', columns: 3, fields: ['review_status', 'review_remark', 'reviewed_by', 'reviewed_at'] },
   ],
@@ -57,6 +57,7 @@ export const ApplicationsSchema = {
     ...resolveField('loan_id', { colSpan: 4 }),
     ...resolveField('allocated_by', { as: 'agent_name', label: 'Agent', colSpan: 4 }, { label: 'Agent' }),
     { key: 'allocation_date', label: 'Date Applied', type: 'datetime' },
+    read('deposit', 'Deposit', 'money'),
     read('loan_principal', 'Principal', 'money'),
     read('loan_interest', 'Interest', 'money'),
     read('loan_paid', 'Amount Paid', 'money'),

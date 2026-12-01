@@ -9,7 +9,7 @@ import PhotoPicker from '../PhotoPicker';
 import PhotoInput from '../PhotoInput';
 import YesNo, { CHECKS } from '../YesNo';
 import LoanStep from '../LoanStep';
-import { quote, planLabel } from '../quote';
+import { quote, planLabel, upfront } from '../quote';
 import { useAgent, ksh } from '../store';
 import { agentFetch } from '../session';
 import { Btn, usePopError } from '../feedback';
@@ -32,7 +32,6 @@ export default function Allocate() {
   const [loan, setLoan] = useState({ product: null, amount: '' });
   const [code, setCode] = useState('');
   const [paid, setPaid] = useState('');
-  const [noCode, setNoCode] = useState(false);
   const [photos, setPhotos] = useState({});
   const [checks, setChecks] = useState({});
   const [done, setDone] = useState(null);
@@ -42,7 +41,8 @@ export default function Allocate() {
   usePopError(error);
   const terms = loan.product ? quote(loan.product.settings, loan.amount) : null;
   const loanReady = terms && Number(loan.amount) >= terms.minimum;
-  const paymentReady = noCode || (code.length === 10 && Number(paid) > 0);
+  const fees = upfront(product?.price);
+  const paymentReady = code.length === 10 && Number(paid) >= fees.due;
 
   const run = async (work) => {
     setBusy(true);
@@ -60,7 +60,7 @@ export default function Allocate() {
     const body = new FormData();
     Object.entries({
       clientId: customer.id, imei, productId: loan.product.id, productName: loan.product.name, amount: loan.amount,
-      mpesaCode: noCode ? '' : code, amountPaid: noCode ? '' : paid, ...checks, ...photos,
+      mpesaCode: code, amountPaid: paid, ...checks, ...photos,
     }).forEach(([key, value]) => body.append(key, value));
     const res = await agentFetch('allocate', { method: 'POST', body });
     setDone({ ...res, customer: customer.name });
@@ -84,7 +84,7 @@ export default function Allocate() {
         </div>
         <div className={s.card}>
           <Rows items={[['Reference', done.ref], ['Customer', done.customer], ['Device', p.name], ['IMEI', p.imei], ...termRows(done.terms),
-            ['Amount paid', ksh(done.paid)], ['Next expiry', done.expiresOn], ['Status', <Badge key="s" status="Issued" />]]} />
+            ['Deposit', ksh(done.deposit)], ['Processing fee', ksh(done.fee)], ['Amount paid', ksh(done.paid)], ['Next expiry', done.expiresOn], ['Status', <Badge key="s" status="Issued" />]]} />
         </div>
       </Screen>
     );
@@ -105,7 +105,7 @@ export default function Allocate() {
   const button = [
     null,
     next(2, !loan.product ? 'Pick a loan product first.' : !terms ? 'Enter the loan amount.' : !loanReady && `The minimum loan is ${ksh(terms.minimum)}.`),
-    next(3, !paymentReady && 'Enter the 10-character M-Pesa code and the amount paid, or tick "M-Pesa payment code not available".'),
+    next(3, !paymentReady && `Enter the 10-character M-Pesa code and at least ${ksh(fees.due)} paid.`),
     next(4, CHECKS.some(([key]) => !checks[key]) ? 'Answer the next of kin and M-Pesa statement questions.' : !photos.boxPhoto ? 'Take the photo of the phone box with the IMEI.' : !photos.customerPhoto && 'Take the photo of the customer holding the phone and ID card.'),
     <button key="issue" className={s.primary} disabled={busy} onClick={issue}>{busy ? 'Applying…' : 'Apply for loan and enroll'}</button>,
   ][step];
@@ -138,22 +138,14 @@ export default function Allocate() {
       {step === 2 && (
         <>
           <div className={s.card}>
-            <Rows items={[['Device', product.name], ['Cash price', ksh(product.price)], ['Loan amount', ksh(loan.amount)], ['Upfront fees', ksh(terms.fees)]]} />
+            <Rows items={[['Device', product.name], ['Cash price', ksh(product.price)], ['Deposit (20%)', ksh(fees.deposit)], ['Processing fee', ksh(fees.fee)], ['To pay now', ksh(fees.due)], ['Loan amount', ksh(loan.amount)], ['Upfront fees', ksh(terms.fees)]]} />
           </div>
-          {!noCode && (
-            <>
-              <label className={s.field}>M-Pesa code
-                <input className={s.input} maxLength={10} placeholder="10 characters" value={code}
-                  onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))} />
-              </label>
-              <label className={s.field}>Amount paid (KSh)
-                <input className={s.input} type="number" min="1" value={paid} onChange={(e) => setPaid(e.target.value)} />
-              </label>
-            </>
-          )}
-          <label className={s.consent}>
-            <input type="checkbox" checked={noCode} onChange={(e) => setNoCode(e.target.checked)} />
-            <span>M-Pesa payment code not available</span>
+          <label className={s.field}>M-Pesa code
+            <input className={s.input} maxLength={10} placeholder="10 characters" value={code}
+              onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))} />
+          </label>
+          <label className={s.field}>Amount paid (KSh)
+            <input className={s.input} type="number" min={fees.due} placeholder={`At least ${fees.due}`} value={paid} onChange={(e) => setPaid(e.target.value)} />
           </label>
         </>
       )}
@@ -175,7 +167,7 @@ export default function Allocate() {
           </div>
           <div className={s.card}>
             <Rows items={[['Device', product.name], ['IMEI', product.imei], ['Loan product', loan.product.name], ['Loan amount', ksh(loan.amount)], ...termRows(terms),
-              ['M-Pesa code', noCode ? 'Not available' : code], ['Amount paid', ksh(noCode ? 0 : paid)],
+              ['Deposit (20%)', ksh(fees.deposit)], ['Processing fee', ksh(fees.fee)], ['M-Pesa code', code], ['Amount paid', ksh(paid)],
               ['Next of kin', checks.nextOfKin], ['M-Pesa statement', checks.mpesaStatement]]} />
           </div>
         </>
@@ -200,7 +192,7 @@ export default function Allocate() {
             <h2>{product.name}</h2>
             <p>IMEI {product.imei}</p>
             <div className={s.highlight}><Rows items={[['Cash price', ksh(product.price)]]} /></div>
-            <button className={s.primary} onClick={() => { setFound(false); setPhotos({}); setChecks({}); setLoan({ product: null, amount: product.price }); setStep(1); }}>Select this device</button>
+            <button className={s.primary} onClick={() => { setFound(false); setPhotos({}); setChecks({}); setLoan({ product: null, amount: upfront(product.price).loan }); setStep(1); }}>Select this device</button>
             <button className={s.text} onClick={() => { setFound(false); setImei(''); }}>Not this one</button>
           </div>
         </div>

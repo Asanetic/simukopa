@@ -31,6 +31,7 @@ export const ApplicationsSchema = {
     ...resolveJoin('allocated_by', { as: 'agent_name' }),
     loan_totals: { type: 'loan_totals', link: 'loan_id:loan_id' },
     client_details: { type: 'join', table: 'clients', link: 'client_id:client_id', select: { phone: 'phone', id_number: 'national_id_number', passport: 'photo', id_front: 'id_front', id_back: 'id_back' } },
+    loan_deposit: { type: 'join', table: 'loans', link: 'loan_id:loan_id', select: { deposit: 'deposit' } },
     device_imei: { type: 'join', table: 'devices_list', link: 'device_id:device_id', select: { imei: 'imei1' } },
   },
 

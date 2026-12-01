@@ -50,8 +50,8 @@ export default function LoanStep({ loan, onChange }) {
       ))}
       {products && !products.length && <p className={s.empty}>No product matches that name.</p>}
       {loan.product && <p className={s.stepText}>Selected: {loan.product.name}</p>}
-      <label className={s.field}>Loan amount (KSh)
-        <input className={s.input} type="number" min="1" value={loan.amount} onChange={(e) => onChange({ ...loan, amount: e.target.value })} />
+      <label className={s.field}>Loan amount (KSh), after 20% deposit
+        <input className={s.input} readOnly value={loan.amount} />
       </label>
     </>
   );
