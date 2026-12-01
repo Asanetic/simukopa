@@ -18,7 +18,7 @@ import s from '../agent.module.css';
 
 const STEPS = ['Device', 'Loan', 'Payment', 'Photos', 'Confirm'];
 const TITLES = ['Allocate device', 'Loan application', 'Payment', 'Take photos', 'Confirm and issue'];
-const termRows = (t) => [['Total to repay', ksh(t.total)], [planLabel(t), ksh(t.installment)], ['Upfront fees', ksh(t.fees)]];
+const termRows = (t) => [['Total to repay', ksh(t.total)], [planLabel(t), ksh(t.installment)]];
 
 export default function Allocate() {
   const router = useRouter();
@@ -138,7 +138,10 @@ export default function Allocate() {
       {step === 2 && (
         <>
           <div className={s.card}>
-            <Rows items={[['Device', product.name], ['Cash price', ksh(product.price)], ['Deposit (20%)', ksh(fees.deposit)], ['Processing fee', ksh(fees.fee)], ['To pay now', ksh(fees.due)], ['Loan amount', ksh(loan.amount)], ['Upfront fees', ksh(terms.fees)]]} />
+            <Rows items={[['Device', product.name], ['Cash price', ksh(product.price)], ['Deposit (20%)', ksh(fees.deposit)], ['Loan amount', ksh(loan.amount)]]} />
+          </div>
+          <div className={s.card}>
+            <Rows items={[['Deposit', ksh(fees.deposit)], ['Processing fee (not part of the loan)', ksh(fees.fee)], ['To pay now', ksh(fees.due)]]} />
           </div>
           <label className={s.field}>M-Pesa code
             <input className={s.input} maxLength={10} placeholder="10 characters" value={code}
@@ -166,8 +169,10 @@ export default function Allocate() {
             <Rows items={[['Customer', customer.name], ['ID number', customer.idNumber], ['Phone', customer.phone]]} />
           </div>
           <div className={s.card}>
-            <Rows items={[['Device', product.name], ['IMEI', product.imei], ['Loan product', loan.product.name], ['Loan amount', ksh(loan.amount)], ...termRows(terms),
-              ['Deposit (20%)', ksh(fees.deposit)], ['Processing fee', ksh(fees.fee)], ['M-Pesa code', code], ['Amount paid', ksh(paid)],
+            <Rows items={[['Device', product.name], ['IMEI', product.imei], ['Loan product', loan.product.name], ['Loan amount', ksh(loan.amount)], ...termRows(terms)]} />
+          </div>
+          <div className={s.card}>
+            <Rows items={[['Deposit (20%)', ksh(fees.deposit)], ['Processing fee (not part of the loan)', ksh(fees.fee)], ['M-Pesa code', code], ['Amount paid', ksh(paid)],
               ['Next of kin', checks.nextOfKin], ['M-Pesa statement', checks.mpesaStatement]]} />
           </div>
         </>

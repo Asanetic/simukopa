@@ -25,9 +25,8 @@ export function quote(settings, amount) {
   const total = money(principal + interest);
   const every = duration / count;
   const frequency = every <= 1.5 ? 'DAILY' : every <= 10 ? 'WEEKLY' : 'MONTHLY';
-  const fees = money((Number(s.upfront_flat_fee) || 0) + principal * ((Number(s.upfront_percent_fee) || 0) / 100));
 
-  return { principal, total, fees, count, frequency, installment: money(total / count), minimum: Number(s.minimum_amount) || 0 };
+  return { principal, total, count, frequency, installment: money(total / count), minimum: Number(s.minimum_amount) || 0 };
 }
 
 const PERIOD = { MONTHLY: ['Monthly', 'months'], WEEKLY: ['Weekly', 'weeks'], DAILY: ['Daily', 'days'] };
