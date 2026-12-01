@@ -9,7 +9,8 @@ import { Btn, usePopError, popInfo } from '../feedback';
 import s from '../agent.module.css';
 
 const COUNTIES = ['Nairobi', 'Mombasa', 'Kisumu', 'Nakuru', 'Uasin Gishu', 'Kiambu', 'Machakos', 'Nyeri', 'Meru', 'Kakamega'];
-const EMPTY = { name: '', idNumber: '', dob: '', gender: '', phone: '', email: '', county: '', town: '', consent: false };
+const EMPTY = { name: '', idNumber: '', dob: '', gender: '', phone: '', email: '', county: '', town: '', kinName: '', kinPhone: '', kinRelationship: '', consent: false };
+const RELATIONSHIPS = ['Spouse', 'Parent', 'Sibling', 'Child', 'Relative', 'Friend', 'Other'];
 
 export default function NewCustomer() {
   const router = useRouter();
@@ -116,6 +117,14 @@ export default function NewCustomer() {
           </select>
         </label>
         {field('town', 'Town')}
+        {field('kinName', 'Next of kin name')}
+        {field('kinPhone', 'Next of kin number', { type: 'tel', placeholder: '07XX XXX XXX' })}
+        <label className={s.field}>Relationship
+          <select className={s.input} value={f.kinRelationship} onChange={set('kinRelationship')} required>
+            <option value="">Choose relationship</option>
+            {RELATIONSHIPS.map((r) => <option key={r}>{r}</option>)}
+          </select>
+        </label>
         <PhotoInput label="Customer passport photo" value={photos.passport} onChange={(file) => setPhotos((p) => ({ ...p, passport: file }))} />
         <PhotoInput label="ID card: front" value={photos.idFront} onChange={(file) => setPhotos((p) => ({ ...p, idFront: file }))} />
         <PhotoInput label="ID card: back" value={photos.idBack} onChange={(file) => setPhotos((p) => ({ ...p, idBack: file }))} />

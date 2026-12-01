@@ -45,6 +45,10 @@ export const POST = agentRoute(async (request, { agentId, siteId, siteName }) =>
   if (!/^\+?\d{9,15}$/.test(phone)) throw new AgentError('Enter a valid phone number.');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(dob)) throw new AgentError('Enter the date of birth.');
   if (!['Male', 'Female'].includes(text('gender'))) throw new AgentError('Choose a gender.');
+  const kinPhone = text('kinPhone').replace(/[\s-]/g, '');
+  if (!text('kinName')) throw new AgentError('Enter the next of kin name.');
+  if (!/^\+?\d{9,15}$/.test(kinPhone)) throw new AgentError('Enter a valid next of kin number.');
+  if (!text('kinRelationship')) throw new AgentError('Choose the next of kin relationship.');
   if (body.consent !== 'true') throw new AgentError('The customer must agree first.');
 
   const [existing] = await query(
@@ -58,10 +62,12 @@ export const POST = agentRoute(async (request, { agentId, siteId, siteName }) =>
   const paths = await savePhotos(photos);
   await query(
     `INSERT INTO clients (client_id, name, gender, date_of_birth, phone, email, national_id_number, national_id_type,
-       date_registered, registered_by, country, town, status, hive_site_id, hive_site_name, id_front, id_back, photo)
-     VALUES (?, ?, ?, ?, ?, ?, ?, 'National ID', NOW(), ?, 'Kenya', ?, 'active', ?, ?, ?, ?, ?)`,
+       date_registered, registered_by, country, town, status, hive_site_id, hive_site_name, id_front, id_back, photo,
+       next_of_kin_name, next_of_kin_phone, next_of_kin_relationship)
+     VALUES (?, ?, ?, ?, ?, ?, ?, 'National ID', NOW(), ?, 'Kenya', ?, 'active', ?, ?, ?, ?, ?, ?, ?, ?)`,
     [id, name, text('gender'), dob, phone, text('email'), idNumber, agentId,
-      [text('town'), text('county')].filter(Boolean).join(', '), siteId, siteName, paths.idFront, paths.idBack, paths.passport]
+      [text('town'), text('county')].filter(Boolean).join(', '), siteId, siteName, paths.idFront, paths.idBack, paths.passport,
+      text('kinName'), kinPhone, text('kinRelationship')]
   ).catch(async (err) => { await removePhotos(paths); throw err; });
   return { id };
 });
