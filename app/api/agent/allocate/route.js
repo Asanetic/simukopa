@@ -17,8 +17,7 @@ export const POST = agentRoute(async (request, { agentId, siteId }) => {
   if (!/^[A-Z0-9]{10}$/.test(code)) throw new AgentError('Enter the 10-character M-Pesa code.');
   if (!productId) throw new AgentError('Pick a loan product.');
 
-  if (![nextOfKin, mpesaStatement,
-        terms.ratePerMonth, terms.months, fee, String(notes || '').trim().slice(0, 255)].every((answer) => ['Yes', 'No'].includes(answer))) throw new AgentError('Answer the next of kin and M-Pesa statement questions.');
+  if (![nextOfKin, mpesaStatement].every((answer) => ['Yes', 'No'].includes(answer))) throw new AgentError('Answer the next of kin and M-Pesa statement questions.');
 
   const client = await customerForLoan(String(clientId || ''), siteId);
   const { device, product } = await findDevice(imei, siteId);
@@ -88,7 +87,8 @@ export const POST = agentRoute(async (request, { agentId, siteId }) => {
     await run(
       `INSERT INTO device_applications (location_id, device_id, loan_id, allocation_date, status, hive_site_id, hive_site_name, client_id, allocated_by, box_photo, customer_photo, next_expiration_date, review_status, next_of_kin_provided, mpesa_statement_provided, rate_per_month, term_months, processing_fee, payday_note)
        VALUES (?, ?, ?, NOW(), 'ISSUED', ?, ?, ?, ?, ?, ?, ?, 'Pending', ?, ?, ?, ?, ?, ?)`,
-      [newId(), device.device_id, loanId, ...site, client.client_id, agentId, paths.boxPhoto, paths.customerPhoto, expiry.date, nextOfKin, mpesaStatement]
+      [newId(), device.device_id, loanId, ...site, client.client_id, agentId, paths.boxPhoto, paths.customerPhoto, expiry.date, nextOfKin, mpesaStatement,
+        terms.ratePerMonth ?? null, terms.months ?? null, fee, String(notes || '').trim().slice(0, 255) || null]
     );
   }).catch(async (err) => {
     await removePhotos(paths);
