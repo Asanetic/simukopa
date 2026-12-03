@@ -79,6 +79,27 @@ const failure = (message, extra = {}) => ({
   ok: false, http: 0, message, data: null, raw: '', url: '', payload: '', trace: '', code: '', ...extra,
 });
 
+// A failed result -> one plain sentence for the person on screen. Codes, stages and
+// server instructions stay in the logs; only Dime's reference is kept, for support.
+const FRIENDLY = {
+  AUTH: 'Our connection to Dime was refused. Please contact support.',
+  CUST_008: 'Dime could not confirm the new customer registration. Please contact support before trying again.',
+};
+
+export function dimeUserMessage(result) {
+  const reply = parseJson(result?.raw) || {};
+  const code = String(result?.code || '');
+  let text = FRIENDLY[code] || (code.startsWith('AUTH_') ? FRIENDLY.AUTH : '');
+  if (!text) {
+    if (result?.http === 0 && !code) text = 'Dime could not be reached. Please try again shortly.';
+    else if (result?.http >= 500 || !parseJson(result?.raw)) text = 'Dime is having a problem right now. Please try again later.';
+    else text = String(reply.message || reply.error || reply.detail || 'Dime rejected the request.').replace(/\.?$/, '.');
+    const fields = Object.entries(reply.errors || {}).map(([k, v]) => `${k.replace(/_/g, ' ')}: ${[v].flat().join(' ')}`);
+    if (fields.length) text += ` (${fields.join('; ')})`;
+  }
+  return reply.reference ? `${text} Ref: ${reply.reference}` : text;
+}
+
 // Did the loan go through? A successful but pending-approval reply counts (the customer already has the phone).
 // Failed, rejected or unclear replies do not, so the phone is not enrolled.
 export function loanOutcome(result) {

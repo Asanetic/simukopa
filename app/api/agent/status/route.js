@@ -1,3 +1,4 @@
+import { dimeUserMessage } from '../../../integrations/dime/client';
 // PayTrigger state of a device this agent issued.
 import { query, agentRoute, AgentError, ALL_ISSUES } from '../agentDb';
 import { dime } from '../dime';
@@ -14,7 +15,7 @@ export const GET = agentRoute(async (request, { agentId }) => {
 
   const imei = String(row.imei1 || row.imei2 || '').replace(/[^0-9]/g, '');
   const result = await dime().deviceState({ imei });
-  if (!result.ok) throw new AgentError(`PayTrigger: ${result.message}`, 502);
+  if (!result.ok) throw new AgentError(`Could not get the device status. ${dimeUserMessage(result)}`, 502);
 
   const verdict = interpretDeviceState(result.data);
   if (!result.sample && verdict.state !== 'UNKNOWN') {

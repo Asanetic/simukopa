@@ -1,5 +1,5 @@
 // Agent-portal use of the shared Dime client (same rules as /api/dimev3/dime).
-import { createDimeClient, fileLogger, customerList, dimeConfigFromEnv, loanOutcome } from '../../integrations/dime/client';
+import { createDimeClient, fileLogger, customerList, dimeUserMessage, dimeConfigFromEnv, loanOutcome } from '../../integrations/dime/client';
 import { dimeLogRow, writeSystemLog } from '../dimev3/systemLog';
 import { mosySqlInsert } from '../apiUtils/dataControl/dataUtils';
 import { query, newId, caller, AgentError } from './agentDb';
@@ -28,7 +28,7 @@ async function findOnDime(customer, phone, idNumber) {
   const words = (v) => String(v || '').toLowerCase().split(/\s+/).filter((w) => w.length > 1);
 
   const byPhone = await dime().customers({ phone });
-  if (!byPhone.ok) throw new AgentError(`Dime customer search failed: ${byPhone.message}`, 502);
+  if (!byPhone.ok) throw new AgentError(`Could not search for the customer. ${dimeUserMessage(byPhone)}`, 502);
   const match = customerList(byPhone).find((c) => c.id_number && lastNine(c.phone_number) === lastNine(phone));
   if (match) {
     // a loan is never put on someone else: a different ID must at least share a name
@@ -40,7 +40,7 @@ async function findOnDime(customer, phone, idNumber) {
   }
 
   const byId = await dime().customers({ idNumber });
-  if (!byId.ok) throw new AgentError(`Dime customer search failed: ${byId.message}`, 502);
+  if (!byId.ok) throw new AgentError(`Could not search for the customer. ${dimeUserMessage(byId)}`, 502);
   return customerList(byId).some((c) => String(c.id_number) === idNumber) ? idNumber : '';
 }
 
@@ -71,7 +71,7 @@ async function ensureCustomer(customer) {
   const result = await dime().registerCustomer(body);
   // "already exists" means Dime has them: carry on and apply
   if (!result.ok && !/already|exist|duplicate/i.test(`${result.message} ${result.raw}`)) {
-    throw new AgentError(`Not applied: Dime has no customer with this phone or ID number, and registering them failed: ${result.message}`, 502);
+    throw new AgentError(`The customer could not be registered on Dime, so the loan was not applied. ${dimeUserMessage(result)}`, 502);
   }
   return idNumber;
 }
@@ -80,7 +80,12 @@ export async function applyLoan(customer, productId, amount) {
   const idNumber = await ensureCustomer(customer);
   const loan = await dime().applyLoan({ idNumber, productId, amount });
   const outcome = loanOutcome(loan);
-  if (!outcome.approved) throw new AgentError(`${outcome.reason} ${loan.message || ''} The device was not issued.`, 502);
+  if (!outcome.approved) {
+    // http 0 / 5xx: the application may have gone through, so warn against a blind retry
+    const unknown = !loan.ok && loan.url && (loan.http >= 500 || (loan.http === 0 && !loan.code));
+    const detail = loan.ok ? '' : dimeUserMessage(loan);
+    throw new AgentError(`${outcome.reason} ${detail} The device was not issued.${unknown ? ' Check with Dime before applying again.' : ''}`, 502);
+  }
   return { ...outcome, sample: !!loan.sample, data: loan.data || {} };
 }
 
