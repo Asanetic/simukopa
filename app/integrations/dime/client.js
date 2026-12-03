@@ -84,20 +84,41 @@ const failure = (message, extra = {}) => ({
 const FRIENDLY = {
   AUTH: 'Our connection to Dime was refused. Please contact support.',
   CUST_008: 'Dime could not confirm the new customer registration. Please contact support before trying again.',
+  LOAN_006: "The amount is above this customer's loan limit. Reduce the amount or ask Dime for a limit review.",
 };
 
 export function dimeUserMessage(result) {
-  const reply = parseJson(result?.raw) || {};
+  const raw = result?.raw || '';
+  const reply = parseJson(raw);
   const code = String(result?.code || '');
+  const noAnswer = result?.http >= 500 || (result?.http === 0 && String(result?.message).startsWith('Could not reach'));
   let text = FRIENDLY[code] || (code.startsWith('AUTH_') ? FRIENDLY.AUTH : '');
   if (!text) {
-    if (result?.http === 0 && !code) text = 'Dime could not be reached. Please try again shortly.';
-    else if (result?.http >= 500 || !parseJson(result?.raw)) text = 'Dime is having a problem right now. Please try again later.';
-    else text = String(reply.message || reply.error || reply.detail || 'Dime rejected the request.').replace(/\.?$/, '.');
-    const fields = Object.entries(reply.errors || {}).map(([k, v]) => `${k.replace(/_/g, ' ')}: ${[v].flat().join(' ')}`);
-    if (fields.length) text += ` (${fields.join('; ')})`;
+    if (noAnswer) text = result.http ? 'Dime is having a problem right now. Please try again later.' : 'Dime could not be reached. Please try again shortly.';
+    else if (!raw) text = String(result?.message || 'The request failed.'); // our own checks: already plain
+    else if (!reply) text = 'Dime sent an unexpected reply. Please try again later.';
+    else {
+      text = String(reply.message || reply.error || reply.detail || 'Dime rejected the request.').replace(/\.?$/, '.');
+      const fields = Object.entries(reply.errors || {})
+        .map(([k, v]) => [k.replace(/_/g, ' '), [v].flat().join(' ')])
+        .filter(([, v]) => !text.includes(v.replace(/\.$/, ''))) // Dime often repeats the message here
+        .map(([k, v]) => `${k}: ${v}`);
+      if (fields.length) text += ` (${fields.join('; ')})`;
+    }
   }
-  return reply.reference ? `${text} Ref: ${reply.reference}` : text;
+  // a loan application with no clear answer may still have gone through
+  if (noAnswer && String(result.url).includes(APPLY_PATH)) text += ' Check with Dime before applying again.';
+  return reply?.reference ? `${text} Ref: ${reply.reference}` : text;
+}
+
+export const ADULT_PROBLEM = 'The customer must be at least 18 years old to be registered on Dime.';
+
+// dob: YYYY-MM-DD. Compared as dates in East Africa Time; false when missing or invalid.
+export function isAdult(dob) {
+  const day = String(dob || '').slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || Number.isNaN(Date.parse(day))) return false;
+  const today = new Date(Date.now() + 3 * 3600 * 1000).toISOString().slice(0, 10);
+  return day <= `${Number(today.slice(0, 4)) - 18}${today.slice(4)}`;
 }
 
 // Did the loan go through? A successful but pending-approval reply counts (the customer already has the phone).

@@ -1,5 +1,5 @@
 // Agent-portal use of the shared Dime client (same rules as /api/dimev3/dime).
-import { createDimeClient, fileLogger, customerList, dimeUserMessage, dimeConfigFromEnv, loanOutcome } from '../../integrations/dime/client';
+import { createDimeClient, fileLogger, customerList, dimeUserMessage, isAdult, ADULT_PROBLEM, dimeConfigFromEnv, loanOutcome } from '../../integrations/dime/client';
 import { dimeLogRow, writeSystemLog } from '../dimev3/systemLog';
 import { mosySqlInsert } from '../apiUtils/dataControl/dataUtils';
 import { query, newId, caller, AgentError } from './agentDb';
@@ -68,6 +68,7 @@ async function ensureCustomer(customer) {
   if (!body.date_of_birth || !['Male', 'Female'].includes(body.gender)) {
     throw new AgentError('The customer needs a date of birth and gender before applying.');
   }
+  if (!isAdult(body.date_of_birth)) throw new AgentError(ADULT_PROBLEM);
   const result = await dime().registerCustomer(body);
   // "already exists" means Dime has them: carry on and apply
   if (!result.ok && !/already|exist|duplicate/i.test(`${result.message} ${result.raw}`)) {
@@ -81,10 +82,8 @@ export async function applyLoan(customer, productId, amount) {
   const loan = await dime().applyLoan({ idNumber, productId, amount });
   const outcome = loanOutcome(loan);
   if (!outcome.approved) {
-    // http 0 / 5xx: the application may have gone through, so warn against a blind retry
-    const unknown = !loan.ok && loan.url && (loan.http >= 500 || (loan.http === 0 && !loan.code));
     const detail = loan.ok ? '' : dimeUserMessage(loan);
-    throw new AgentError(`${outcome.reason} ${detail} The device was not issued.${unknown ? ' Check with Dime before applying again.' : ''}`, 502);
+    throw new AgentError(`${outcome.reason} ${detail} The device was not issued.`, 502);
   }
   return { ...outcome, sample: !!loan.sample, data: loan.data || {} };
 }

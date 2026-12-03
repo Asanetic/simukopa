@@ -7,7 +7,7 @@ import { validateRoleAccess } from '../validateRoleAccess';
 import { syncDeviceStatus } from '../devicesallocations/syncDeviceStatus';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { dimeLogRow, writeSystemLog } from '../systemLog';
-import { createDimeClient, fileLogger, customerList, customerQuery, dimeConfigFromEnv, loanOutcome } from '../../../integrations/dime/client';
+import { createDimeClient, fileLogger, customerList, customerQuery, dimeConfigFromEnv, loanOutcome, dimeUserMessage, isAdult, ADULT_PROBLEM } from '../../../integrations/dime/client';
 import { interpretDeviceState } from '../../../integrations/dime/interpret';
 
 export const runtime = 'nodejs';
@@ -37,7 +37,12 @@ const allocating = new Set(); // devices with an application in flight (double-c
 const q = (v) => `'${mmres(String(v))}'`;
 const one = async (table, where) => (await mosyFlexQuickSel(table, '*', `WHERE ${where} LIMIT 1`))[0] || null;
 const sqlNow = () => new Date(Date.now() + 3 * 3600 * 1000).toISOString().slice(0, 19).replace('T', ' '); // EAT
-const reply = (body, status = 200) => Response.json({ status: 'success', ...body }, { status });
+// failed Dime results reach the screen as a plain sentence (the logs keep the full reply)
+const readable = (r) => (r && r.ok === false ? { ...r, message: dimeUserMessage(r) } : r);
+const reply = (body, status = 200) => Response.json({
+  status: 'success', ...body,
+  ...Object.fromEntries(['result', 'loan', 'enroll'].filter((k) => body[k]).map((k) => [k, readable(body[k])])),
+}, { status });
 const refuse = (message) => Response.json({ status: 'error', message });
 
 function authorize(request, action) {
@@ -122,6 +127,7 @@ function checkRegistration(input = {}) {
   else if ([body.first_name, body.middle_name, body.last_name].some((n) => n.length > 30)) problem = 'Each name can be at most 30 characters.';
   else if (!/^\d{9,15}$/.test(body.phone_number)) problem = 'Enter a valid phone number.';
   else if (!/^\d{4}-\d{2}-\d{2}$/.test(body.date_of_birth) || !(Date.parse(body.date_of_birth) < Date.now())) problem = 'Enter a valid date of birth.';
+  else if (!isAdult(body.date_of_birth)) problem = ADULT_PROBLEM;
   else if (!['Male', 'Female'].includes(body.gender)) problem = 'Gender must be Male or Female.';
   if (!body.middle_name) delete body.middle_name;
   if (!body.email) delete body.email;

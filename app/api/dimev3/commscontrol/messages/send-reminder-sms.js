@@ -1,6 +1,6 @@
 import { magicRandomStr, mosySqlInsert } from '../../../apiUtils/dataControl/dataUtils';
 import { sendUtilMessage } from './send-util-message';
-import { createDimeClient, dimeConfigFromEnv, fileLogger } from '../../../../integrations/dime/client';
+import { createDimeClient, dimeConfigFromEnv, dimeUserMessage, fileLogger } from '../../../../integrations/dime/client';
 import { dimeLogRow, writeSystemLog } from '../../systemLog';
 
 // Sends through Dime, and records the call in the log file and system_logs.
@@ -14,7 +14,7 @@ const dimeSender = (user) => async (phone, message) => {
   };
   const result = await createDimeClient(config, { logger }).sendSms({ phone, message });
   if (result.ok && result.sample) return { status: 'error', message: 'Sample mode: the SMS was not sent.' };
-  return { status: result.ok ? 'success' : 'error', message: result.message };
+  return { status: result.ok ? 'success' : 'error', message: result.ok ? result.message : dimeUserMessage(result) };
 };
 
 // sendUtilMessage, plus a row in Notifications > Reminders for every SMS that went out.
