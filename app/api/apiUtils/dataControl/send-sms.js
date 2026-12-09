@@ -1,66 +1,35 @@
 /**
- * ════════════════════════════════════════════════════════════════
- * FILE: send-sms.js
- * PURPOSE: SMS sending utility using Asanetic SMS API
- * AUTO-GENERATED: 2026-01-24
- * ════════════════════════════════════════════════════════════════
+ * SMS sending utility. Every SMS in the app goes through Dime (POST /api/v1/sms/send/).
+ * Dime stays in sample mode (nothing delivered) until DIME_SAMPLE=false, see integrations/dime/README.md.
  */
-
-const SMS_API_URL = "https://asanetic.com/sms/sendsms";
+import { createDimeClient, dimeConfigFromEnv, dimeUserMessage, fileLogger } from '../../../integrations/dime/client';
+import { dimeLogRow, writeSystemLog } from '../../dimev3/systemLog';
 
 /**
- * Send SMS using Asanetic SMS API
- * @param {string} phone - Recipient phone number
+ * @param {string} phone - Recipient phone number (07.., +254.. or 254..)
  * @param {string} message - SMS message content
- * @returns {Promise<Object>} - Response object { status, message, data }
+ * @param {object} [user] - Signed-in user, recorded on the system log row
+ * @returns {Promise<{status: 'success'|'error', message: string, data: object|null}>}
  */
-export async function mosySendSMS(phone, message) {
-    try {
-        // Build request body
-        const requestBody = new URLSearchParams({
-            pushsms: '',
-            recp: phone,
-            body: message
-        }).toString();
+export async function mosySendSMS(phone, message, user = {}) {
+  try {
+    const to = String(phone || '').replace(/[\s+-]/g, '').replace(/^0/, '254'); // Dime wants international digits
+    if (!/^\d{9,15}$/.test(to)) return { status: 'error', message: 'Enter a valid phone number.', data: null };
 
-        console.log(`[SMS] Sending to ${phone}`);
+    const config = dimeConfigFromEnv();
+    const toFile = fileLogger(config.logFile);
+    const logger = async (entry) => {
+      const row = dimeLogRow(entry);
+      if (row) await writeSystemLog({ ...row, category: 'sms' }, user);
+      await toFile(entry);
+    };
 
-        // Send SMS request
-        const res = await fetch(SMS_API_URL, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/x-www-form-urlencoded"
-            },
-            body: requestBody
-        });
-
-        // Handle response
-        if (!res.ok) {
-            console.error(`[SMS ERROR] HTTP ${res.status}`);
-            return {
-                status: 'error',
-                message: `SMS API error: ${res.status}`,
-                data: null
-            };
-        }
-
-        console.log(`[SMS SUCCESS] Message sent to ${phone}`);
-
-        return {
-            status: 'success',
-            message: 'SMS sent successfully',
-            data: {
-                recipient: phone,
-                timestamp: new Date().toISOString()
-            }
-        };
-
-    } catch (err) {
-        console.error(`[SMS ERROR] ${err.message}`);
-        return {
-            status: 'error',
-            message: 'Failed to send SMS',
-            data: null
-        };
-    }
+    const result = await createDimeClient(config, { logger }).sendSms({ phone: to, message });
+    if (result.ok && result.sample) return { status: 'error', message: 'Sample mode: the SMS was not sent.', data: null };
+    if (!result.ok) return { status: 'error', message: dimeUserMessage(result), data: null };
+    return { status: 'success', message: result.message || 'SMS sent successfully', data: { recipient: to, timestamp: new Date().toISOString() } };
+  } catch (err) {
+    console.error(`[SMS ERROR] ${err.message}`);
+    return { status: 'error', message: 'Failed to send SMS', data: null };
+  }
 }

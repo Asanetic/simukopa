@@ -1,7 +1,6 @@
 import { NextResponse } from 'next/server';
 import { magicRandomStr, mosySqlInsert } from '../../../apiUtils/dataControl/dataUtils';
 import { mosySendSMS } from '../../../apiUtils/dataControl/send-sms';
-import { writeSystemLog } from '../../systemLog';
 import { mosySendEmail } from '../../../apiUtils/dataControl/send-gmail';
 
 function nowSqlDateTime() {
@@ -111,14 +110,8 @@ export async function sendUtilMessage({ auth = {}, payload = {}, sms }) {
     for (const channel of channels) {
       const row = buildMessageRow({ payload, auth, channel, requestId });
 
-      const sendResult = await sendByChannel(channel, row, sms);
+      const sendResult = await sendByChannel(channel, row, sms || ((p, m) => mosySendSMS(p, m, auth))); // Dime logs the call itself
       const sentNow = sendResult?.status === 'success';
-      if (channel === 'sms' && !sms) { // a custom sender does its own logging
-        await writeSystemLog({
-          category: 'sms', action: 'Send SMS', status: sentNow ? 'success' : 'failed', url: 'asanetic SMS gateway',
-          payload: JSON.stringify({ phone: row.recipient_phone, message: row.message_content }), response: sendResult?.message,
-        }, auth);
-      }
       const nowDateTime = nowSqlDateTime();
 
       row.message_status = sentNow ? 'sent' : 'failed';
