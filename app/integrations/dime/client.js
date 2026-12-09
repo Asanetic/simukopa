@@ -110,7 +110,7 @@ export function dimeUserMessage(result) {
   }
   // a loan application with no clear answer may still have gone through
   if (noAnswer && String(result.url).includes(APPLY_PATH)) text += ' Check with Dime before applying again.';
-  return reply?.reference ? `${text} Ref: ${reply.reference}` : text;
+  return text; // the reference stays in the logs
 }
 
 export const ADULT_PROBLEM = 'The customer must be at least 18 years old to be registered on Dime.';
