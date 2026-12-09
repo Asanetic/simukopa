@@ -92,7 +92,9 @@ export function dimeUserMessage(result) {
   const reply = parseJson(raw);
   const code = String(result?.code || '');
   const noAnswer = result?.http >= 500 || (result?.http === 0 && String(result?.message).startsWith('Could not reach'));
-  let text = FRIENDLY[code] || (code.startsWith('AUTH_') ? FRIENDLY.AUTH : '');
+  // Dime's own customer-facing sentence wins over everything else in the reply
+  const userText = typeof reply?.user_error_message === 'string' ? reply.user_error_message.trim() : '';
+  let text = userText ? userText.replace(/\.?$/, '.') : FRIENDLY[code] || (code.startsWith('AUTH_') ? FRIENDLY.AUTH : '');
   if (!text) {
     if (noAnswer) text = result.http ? 'Dime is having a problem right now. Please try again later.' : 'Dime could not be reached. Please try again shortly.';
     else if (!raw) text = String(result?.message || 'The request failed.'); // our own checks: already plain
