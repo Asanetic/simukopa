@@ -119,7 +119,7 @@ function checkRegistration(input = {}) {
   const body = {
     id_number: text('id_number'), first_name: text('first_name'), middle_name: text('middle_name'), last_name: text('last_name'),
     phone_number: text('phone_number').replace(/[\s+-]/g, '').replace(/^0/, '254'), email: text('email'),
-    date_of_birth: text('date_of_birth'), gender: text('gender'),
+    date_of_birth: text('date_of_birth'), gender: text('gender'), borrower_type: text('borrower_type'),
   };
   let problem = '';
   if (!body.id_number || body.id_number.length > 10) problem = 'ID number is required (at most 10 characters).';
@@ -129,6 +129,7 @@ function checkRegistration(input = {}) {
   else if (!/^\d{4}-\d{2}-\d{2}$/.test(body.date_of_birth) || !(Date.parse(body.date_of_birth) < Date.now())) problem = 'Enter a valid date of birth.';
   else if (!isAdult(body.date_of_birth)) problem = ADULT_PROBLEM;
   else if (!['Male', 'Female'].includes(body.gender)) problem = 'Gender must be Male or Female.';
+  else if (!['Secured', 'Unsecured'].includes(body.borrower_type)) problem = 'Borrower type must be Secured or Unsecured.';
   if (!body.middle_name) delete body.middle_name;
   if (!body.email) delete body.email;
   return { body, problem };
@@ -140,7 +141,7 @@ async function markSynced(clientId, body, dimeId, siteId) {
   if (!local) return;
   await mosySqlUpdate('clients', {
     dime_synced: 'true', dime_customer_id: String(dimeId || ''), date_of_birth: body.date_of_birth,
-    gender: local.gender || body.gender, national_id_number: local.national_id_number || body.id_number,
+    gender: local.gender || body.gender, borrower_type: body.borrower_type, national_id_number: local.national_id_number || body.id_number,
   }, {}, `primkey=${q(local.primkey)}`);
 }
 

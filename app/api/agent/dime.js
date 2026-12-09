@@ -44,8 +44,8 @@ async function findOnDime(customer, phone, idNumber) {
   return customerList(byId).some((c) => String(c.id_number) === idNumber) ? idNumber : '';
 }
 
-// registers the customer on Dime when neither search finds them
-async function ensureCustomer(customer) {
+// registers the customer on Dime when neither search finds them; throws unless Dime has them afterwards
+export async function ensureCustomer(customer) {
   const idNumber = String(customer.national_id_number || '').trim();
   if (!idNumber || idNumber.length > 10) throw new AgentError('The customer needs an ID number of at most 10 characters.');
 
@@ -62,17 +62,18 @@ async function ensureCustomer(customer) {
     phone_number: phone,
     date_of_birth: customer.dob,
     gender: customer.gender,
+    borrower_type: customer.borrower_type || 'Secured',
     ...(names.length > 2 && { middle_name: names.slice(1, -1).join(' ').slice(0, 30) }),
     ...(customer.email && { email: customer.email }),
   };
   if (!body.date_of_birth || !['Male', 'Female'].includes(body.gender)) {
-    throw new AgentError('The customer needs a date of birth and gender before applying.');
+    throw new AgentError('Dime needs the customer's date of birth and gender.');
   }
   if (!isAdult(body.date_of_birth)) throw new AgentError(ADULT_PROBLEM);
   const result = await dime().registerCustomer(body);
   // "already exists" means Dime has them: carry on and apply
   if (!result.ok && !/already|exist|duplicate/i.test(`${result.message} ${result.raw}`)) {
-    throw new AgentError(`The customer could not be registered on Dime, so the loan was not applied. ${dimeUserMessage(result)}`, 502);
+    throw new AgentError(`The customer could not be registered on Dime. ${dimeUserMessage(result)}`, 502);
   }
   return idNumber;
 }
@@ -116,7 +117,7 @@ export async function enrollDevice(device, imei, expiration) {
 
 export async function customerForLoan(clientId, siteId) {
   const [customer] = await query(
-    `SELECT client_id, name, phone, email, gender, national_id_number, DATE_FORMAT(date_of_birth, '%Y-%m-%d') AS dob
+    `SELECT client_id, name, phone, email, gender, borrower_type, national_id_number, DATE_FORMAT(date_of_birth, '%Y-%m-%d') AS dob
      FROM clients WHERE client_id = ? AND (? IS NULL OR hive_site_id = ?)`,
     [clientId, siteId, siteId]
   );

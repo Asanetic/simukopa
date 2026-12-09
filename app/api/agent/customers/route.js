@@ -1,4 +1,5 @@
 import { query, agentRoute, newId, AgentError, ALL_ISSUES } from '../agentDb';
+import { ensureCustomer } from '../dime';
 import { readPhotos, savePhotos, removePhotos } from '../photos';
 
 // the signed-in agent's customers and the devices they issued
@@ -45,6 +46,7 @@ export const POST = agentRoute(async (request, { agentId, siteId, siteName }) =>
   if (!/^\+?\d{9,15}$/.test(phone)) throw new AgentError('Enter a valid phone number.');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(dob)) throw new AgentError('Enter the date of birth.');
   if (!['Male', 'Female'].includes(text('gender'))) throw new AgentError('Choose a gender.');
+  if (!['Secured', 'Unsecured'].includes(text('borrowerType'))) throw new AgentError('Choose the borrower type.');
   const kinPhone = text('kinPhone').replace(/[\s-]/g, '');
   if (!text('kinName')) throw new AgentError('Enter the next of kin name.');
   if (!/^\+?\d{9,15}$/.test(kinPhone)) throw new AgentError('Enter a valid next of kin number.');
@@ -58,14 +60,16 @@ export const POST = agentRoute(async (request, { agentId, siteId, siteName }) =>
   if (existing) return { id: existing.id, existing }; // use the record we already have
 
   const photos = await readPhotos(form, { idFront: 'ID front photo', idBack: 'ID back photo', passport: 'passport photo' });
+  // Dime first: no local customer unless Dime has them
+  await ensureCustomer({ national_id_number: idNumber, name, phone, dob, gender: text('gender'), borrower_type: text('borrowerType'), email: text('email') });
   const id = newId('CLT-');
   const paths = await savePhotos(photos);
   await query(
-    `INSERT INTO clients (client_id, name, gender, date_of_birth, phone, email, national_id_number, national_id_type,
+    `INSERT INTO clients (client_id, name, gender, borrower_type, date_of_birth, phone, email, national_id_number, national_id_type,
        date_registered, registered_by, country, town, status, hive_site_id, hive_site_name, id_front, id_back, photo,
-       next_of_kin_name, next_of_kin_phone, next_of_kin_relationship)
-     VALUES (?, ?, ?, ?, ?, ?, ?, 'National ID', NOW(), ?, 'Kenya', ?, 'active', ?, ?, ?, ?, ?, ?, ?, ?)`,
-    [id, name, text('gender'), dob, phone, text('email'), idNumber, agentId,
+       next_of_kin_name, next_of_kin_phone, next_of_kin_relationship, dime_synced)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'National ID', NOW(), ?, 'Kenya', ?, 'active', ?, ?, ?, ?, ?, ?, ?, ?, 'true')`,
+    [id, name, text('gender'), text('borrowerType'), dob, phone, text('email'), idNumber, agentId,
       [text('town'), text('county')].filter(Boolean).join(', '), siteId, siteName, paths.idFront, paths.idBack, paths.passport,
       text('kinName'), kinPhone, text('kinRelationship')]
   ).catch(async (err) => { await removePhotos(paths); throw err; });

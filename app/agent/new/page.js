@@ -9,7 +9,8 @@ import { Btn, usePopError, popInfo } from '../feedback';
 import s from '../agent.module.css';
 
 const COUNTIES = ['Nairobi', 'Mombasa', 'Kisumu', 'Nakuru', 'Uasin Gishu', 'Kiambu', 'Machakos', 'Nyeri', 'Meru', 'Kakamega'];
-const EMPTY = { name: '', idNumber: '', dob: '', gender: '', phone: '', email: '', county: '', town: '', kinName: '', kinPhone: '', kinRelationship: '', consent: false };
+const EMPTY = { name: '', idNumber: '', dob: '', gender: '', borrowerType: '', phone: '', email: '', county: '', town: '', kinName: '', kinPhone: '', kinRelationship: '', consent: false };
+const BORROWER_TYPES = ['Secured', 'Unsecured'];
 const RELATIONSHIPS = ['Spouse', 'Parent', 'Sibling', 'Child', 'Relative', 'Friend', 'Other'];
 
 export default function NewCustomer() {
@@ -58,6 +59,7 @@ export default function NewCustomer() {
   };
 
   const missing = !f.gender ? 'Choose the gender.'
+    : !f.borrowerType ? 'Choose the borrower type.'
     : !photos.passport ? 'Add the customer passport photo.'
     : !photos.idFront ? 'Add the front photo of the ID card.'
     : !photos.idBack ? 'Add the back photo of the ID card.'
@@ -105,6 +107,13 @@ export default function NewCustomer() {
           <div className={s.split}>
             {['Male', 'Female'].map((g) => (
               <button type="button" key={g} className={f.gender === g ? s.toggleOn : s.toggle} onClick={() => setF({ ...f, gender: g })}>{g}</button>
+            ))}
+          </div>
+        </div>
+        <div className={s.field}>Borrower type
+          <div className={s.split}>
+            {BORROWER_TYPES.map((t) => (
+              <button type="button" key={t} className={f.borrowerType === t ? s.toggleOn : s.toggle} onClick={() => setF({ ...f, borrowerType: t })}>{t}</button>
             ))}
           </div>
         </div>

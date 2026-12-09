@@ -14,7 +14,7 @@ const FIELDS = [
   ['email', 'Email (optional)', 'email', 100],
   ['date_of_birth', 'Date of birth', 'date'],
 ];
-const REQUIRED = ['first_name', 'last_name', 'id_number', 'phone_number', 'date_of_birth', 'gender'];
+const REQUIRED = ['first_name', 'last_name', 'id_number', 'phone_number', 'date_of_birth', 'gender', 'borrower_type'];
 
 // Starting values from a local client row (one "name" column -> first / middle / last).
 export function registrationFromClient(client = {}) {
@@ -29,6 +29,7 @@ export function registrationFromClient(client = {}) {
     email: client.email || '',
     date_of_birth: String(client.date_of_birth || '').slice(0, 10),
     gender: gender || '',
+    borrower_type: ['Secured', 'Unsecured'].includes(client.borrower_type) ? client.borrower_type : '',
   };
 }
 
@@ -84,6 +85,14 @@ export default function DimeRegisterForm({ initial, clientId = '', sample, onDon
             <option value="">Select</option>
             <option value="Male">Male</option>
             <option value="Female">Female</option>
+          </select>
+        </div>
+        <div>
+          <label>Borrower type</label>
+          <select className="dui-input" aria-label="Borrower type" value={values.borrower_type || ''} onChange={(e) => set('borrower_type', e.target.value)}>
+            <option value="">Select</option>
+            <option value="Secured">Secured</option>
+            <option value="Unsecured">Unsecured</option>
           </select>
         </div>
       </div>
