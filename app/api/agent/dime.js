@@ -67,7 +67,7 @@ export async function ensureCustomer(customer) {
     ...(customer.email && { email: customer.email }),
   };
   if (!body.date_of_birth || !['Male', 'Female'].includes(body.gender)) {
-    throw new AgentError('Dime needs the customer's date of birth and gender.');
+    throw new AgentError("Dime needs the customer's date of birth and gender.");
   }
   if (!isAdult(body.date_of_birth)) throw new AgentError(ADULT_PROBLEM);
   const result = await dime().registerCustomer(body);
