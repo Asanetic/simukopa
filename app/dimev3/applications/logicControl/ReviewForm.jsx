@@ -26,7 +26,8 @@ export default function ReviewForm({ row, decision, onDone }) {
 
   return (
     <form onSubmit={save} className="p-3">
-      <p>{reject ? 'Tell the agent what to correct.' : note ? 'Add a remark for' : 'Approve and add to Issued Devices?'} <b>{row.name}</b></p>
+      <p>{reject ? 'Reject application for' : note ? 'Add a remark for' : 'Approve and add to Issued Devices:'} <b>{row.name}</b></p>
+      {!note && <div className="alert alert-info">The agent will be sent an SMS with this decision{reject ? ' and your reason' : ' and your note, if any'}.</div>}
       {row.review_remark && <div className="alert alert-secondary">Last remark: {row.review_remark}</div>}
       <textarea className="form-control mb-3" rows={3} required={reject || note} placeholder={reject ? 'Why is it rejected?' : note ? 'Remark' : 'Remark (optional)'}
         value={remark} onChange={(e) => setRemark(e.target.value)} />

@@ -61,7 +61,7 @@ export default function Allocate() {
     setProduct(res.product);
     setFound(true);
   });
-  const issue = async () => (await confirmLive(`Apply for a ${loan.product.name} loan of ${ksh(loan.amount)} for ${customer.name}?`)) && run(async () => {
+  const issue = async () => (await confirmLive(`Send for review: a ${loan.product.name} loan of ${ksh(loan.amount)} for ${customer.name}? It will be reviewed by the back office before approval.`)) && run(async () => {
     const body = new FormData();
     Object.entries({
       clientId: customer.id, imei, productId: loan.product.id, productName: loan.product.name, amount: loan.amount,
@@ -112,7 +112,7 @@ export default function Allocate() {
     next(2, !loan.product ? 'Pick a loan product first.' : !terms ? 'Enter the loan amount.' : !loanReady && `The minimum loan is ${ksh(terms.minimum)}.`),
     next(3, !paymentReady && `Enter the 10-character M-Pesa code and at least ${ksh(fees.due)} paid.`),
     next(4, CHECKS.some(([key]) => !checks[key]) ? 'Answer the next of kin and M-Pesa statement questions.' : !photos.boxPhoto ? 'Take the photo of the phone box with the IMEI.' : !photos.customerPhoto && 'Take the photo of the customer holding the phone and ID card.'),
-    <button key="issue" className={s.primary} disabled={busy} onClick={issue}>{busy ? 'Applying…' : 'Apply for loan and enroll'}</button>,
+    <button key="issue" className={s.primary} disabled={busy} onClick={issue}>{busy ? 'Sending for review…' : 'Send for review'}</button>,
   ][step];
 
   return (
