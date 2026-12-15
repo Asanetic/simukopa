@@ -170,6 +170,29 @@ async function register({ clientId, customer }, siteId) {
   return reply({ synced: true, customer: picked(), result, note });
 }
 
+// Freeze / unfreeze / set loan limit for a local client. The ID number is read from the database, never from the browser.
+async function customerControl({ action, clientId, reason, loanLimit }, siteId) {
+  const local = clientId ? await one('clients', `client_id=${q(clientId)}${inSite(siteId)}`) : null;
+  const idNumber = String(local?.national_id_number || '').trim();
+  if (!local) return refuse('Customer not found.');
+  if (!idNumber || idNumber.length > 10) return refuse('The customer needs an ID number of at most 10 characters.');
+
+  const dimeClient = dime();
+  let result;
+  if (action === 'freeze') {
+    const freezeReason = String(reason || '').trim().slice(0, 255);
+    if (!freezeReason) return refuse('Enter a reason for freezing the customer.');
+    result = await dimeClient.freezeCustomer({ idNumber, reason: freezeReason });
+  } else if (action === 'unfreeze') {
+    result = await dimeClient.unfreezeCustomer({ idNumber });
+  } else {
+    const limitText = String(loanLimit ?? '').trim();
+    if (!/^\d{1,9}(\.\d{1,2})?$/.test(limitText)) return refuse('Enter the new loan limit in KES: zero or more, at most two decimals.');
+    result = await dimeClient.setLoanLimit({ idNumber, loanLimit: limitText });
+  }
+  return reply({ result, note: result.ok ? (result.sample ? 'Sample only: nothing was sent to Dime.' : 'Done on Dime.') : 'Dime did not accept the change.' });
+}
+
 // A customer picked from the Dime search: confirmed against Dime, then matched to a local client if there is one.
 async function dimeCustomer(idNumber, siteId) {
   const found = await findOnDime(idNumber);
@@ -267,6 +290,7 @@ export async function POST(request) {
   try {
     const body = await request.json();
     if (body.action === 'register') return await register(body, auth.user?.hive_site_id);
+    if (['freeze', 'unfreeze', 'loanLimit'].includes(body.action)) return await customerControl(body, auth.user?.hive_site_id);
     const context = await loadContext(body.deviceId, auth.user?.hive_site_id);
     if (!context) return refuse('Device not found.');
 
@@ -284,6 +308,20 @@ export async function POST(request) {
       const result = await dime().enroll([{ imei, expiration }]);
       await recordLog(device, 'ENROLL', result);
       return reply({ result, expiration });
+    }
+
+    if (body.action === 'setExpiry') {
+      const expiryDate = String(body.expiryDate || '').slice(0, 10);
+      const expiration = Math.floor(Date.parse(`${expiryDate}T23:59:59+03:00`) / 1000);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(expiryDate) || !(expiration > Date.now() / 1000)) return refuse('Pick an expiry date in the future.');
+      if (!context.allocation) return refuse('This device has no current allocation.');
+      const result = await dime().enroll([{ imei, expiration }]);
+      await recordLog(device, 'ENROLL', result);
+      // the record only follows the phone when PayTrigger accepted the date
+      if (result.ok && !result.sample) {
+        await mosySqlUpdate('devices_allocations', { next_expiration_date: expiryDate }, {}, `primkey=${q(context.allocation.primkey)}`);
+      }
+      return reply({ result, expiration, expiryDate });
     }
 
     if (body.action === 'toggle') {

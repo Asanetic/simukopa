@@ -99,6 +99,7 @@ export const DevicesallocationsSchema = {
     // Dime (app/dimev3/dime)
     { key: 'check_device_status', label: 'Check device status', icon: 'signal', variant: 'outline-primary', type: 'action', editOnly: true, grid: false, form: true, rowAction: true, role: 'manage_deviceslist' },
     { key: 'lock_device', label: 'Lock device', icon: 'lock', variant: 'outline-danger', type: 'action', editOnly: true, grid: false, form: true, rowAction: true, role: 'manage_deviceslist' },
+    { key: 'set_expiry', label: 'Set expiry', icon: 'calendar', variant: 'outline-primary', type: 'action', editOnly: true, grid: false, form: true, rowAction: true, role: 'manage_deviceslist' },
     { key: 'unlock_device', label: 'Unlock device', icon: 'unlock', variant: 'outline-success', type: 'action', editOnly: true, grid: false, form: true, rowAction: true, role: 'manage_deviceslist' },
 
     // Related-record buttons (view_<from>_<to>) are written between these two

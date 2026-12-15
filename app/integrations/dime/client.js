@@ -243,6 +243,17 @@ export function createDimeClient(config, { fetchImpl = fetch, logger = fileLogge
     return { ...result, sample: config.sample };
   }
 
+  async function customerControl(apiPath, body) {
+    if (!config.sample) return request('POST', apiPath, { body, sampleParam: false });
+    const url = `${baseUrl}${apiPath}`;
+    const result = {
+      ok: true, http: 200, code: 'SAMPLE', trace: '', url, payload: JSON.stringify(body), sample: true, simulated: true,
+      message: 'SAMPLE: this call has no sample mode, so nothing was sent.', data: body, raw: JSON.stringify({ simulated: true, data: body }),
+    };
+    await log('SIMULATED POST', url, {}, result.payload, result);
+    return result;
+  }
+
   return {
     sample: config.sample,
     allowLoanApply: config.allowLoanApply,
@@ -269,6 +280,12 @@ export function createDimeClient(config, { fetchImpl = fetch, logger = fileLogge
       await log('SIMULATED POST', result.url, {}, result.payload, result);
       return result;
     },
+
+    // Freeze, unfreeze and loan limit: the YAML gives no sample parameter, so in sample mode nothing is sent.
+    freezeCustomer: ({ idNumber, reason }) => customerControl('/api/v1/partner/customers/freeze/', { id_number: String(idNumber), reason: String(reason) }),
+    unfreezeCustomer: ({ idNumber }) => customerControl('/api/v1/partner/customers/unfreeze/', { id_number: String(idNumber) }),
+    // loanLimit is the absolute new limit in KES (not an increment)
+    setLoanLimit: ({ idNumber, loanLimit }) => customerControl('/api/v1/partner/customers/loan-limit/', { id_number: String(idNumber), loan_limit: Number(loanLimit).toFixed(2) }),
 
     // The YAML gives apply NO sample parameter, so in sample mode it is never sent.
     async applyLoan({ idNumber, productId, amount }) {

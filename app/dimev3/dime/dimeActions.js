@@ -6,6 +6,8 @@ import DimeLockModal from './DimeLockModal';
 import DeviceStatus from './DeviceStatus';
 import DimeBulkSync from './DimeBulkSync';
 import ClientAllocate from './ClientAllocate';
+import DimeCustomerControl from './DimeCustomerControl';
+import DimeExpiryModal from './DimeExpiryModal';
 import DimeRegisterForm, { registrationFromClient } from './DimeRegisterForm';
 import { dimeGet, dimePost } from './dimeApi';
 import { MosyNotify } from '../../MosyUtils/ActionModals';
@@ -78,7 +80,27 @@ function allocateToClient({ rows, refresh }) {
   openDimeCard('Issue device', React.createElement(ClientAllocate, { key: `${client.client_id}-${Date.now()}`, client, onDone: refresh }));
 }
 
+// Freeze / unfreeze / loan limit for the client on the profile
+async function customerControl(mode, { rows, refresh }) {
+  const client = rows?.[0];
+  if (!client?.client_id || !client.national_id_number) {
+    MosyNotify({ message: 'The client needs to be saved with an ID number first.', icon: 'info-circle', iconColor: 'text-primary' });
+    return;
+  }
+  const res = await dimeGet({ view: 'mode' });
+  if (res?.status !== 'success') {
+    MosyNotify({ message: res?.message || 'Could not reach the server.', icon: 'times-circle', iconColor: 'text-danger' });
+    return;
+  }
+  const title = { freeze: 'Freeze customer', unfreeze: 'Unfreeze customer', loanLimit: 'Adjust loan limit' }[mode];
+  openDimeCard(title, React.createElement(DimeCustomerControl, { key: `${mode}-${client.client_id}-${Date.now()}`, mode, client, sample: res.mode.sample, onDone: refresh }));
+}
+
 export const dimeActions = {
+  set_expiry: (ctx) => { open('Set expiry', DimeExpiryModal, ctx, { currentDate: ctx.rows?.[0]?.next_expiration_date }); },
+  freeze_customer: (ctx) => customerControl('freeze', ctx),
+  unfreeze_customer: (ctx) => customerControl('unfreeze', ctx),
+  adjust_loan_limit: (ctx) => customerControl('loanLimit', ctx),
   allocate_to_client: (ctx) => { allocateToClient(ctx); },
   activate_device: activateDevice,
   check_device_status: (ctx) => { open('Device status', DeviceStatus, ctx, {}, true); },

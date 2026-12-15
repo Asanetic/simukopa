@@ -96,7 +96,7 @@ export const ClientsSchema = {
 
     { key: 'scan_national_id', label: 'Scan National ID', icon: 'id-card', variant: 'outline-primary', form: true, grid: false, rowAction: false },
 
-    { key: 'allocate_to_client', label: 'Issue device', icon: 'mobile', variant: 'primary', type: 'action', editOnly: true, grid: false, form: true, rowAction: true, role: 'manage_deviceslist' },
+    { key: 'allocate_to_client', label: 'Issue device', icon: 'mobile', variant: 'primary', type: 'action', editOnly: true, grid: false, form: true, rowAction: false, role: 'manage_deviceslist' },
 
     // SMS / call popups (app/dimev3/comms)
     { key: 'send_sms', label: 'Send SMS', icon: 'comment', variant: 'primary', type: 'action', grid: true, form: true, rowAction: true, role: 'view_clients' },
@@ -104,6 +104,11 @@ export const ClientsSchema = {
 
     // Dime (app/dimev3/dime): ticked rows on the list / sheet; on the profile hidden once synced
     { key: 'sync_client_dime', label: 'Sync to Dime', icon: 'refresh', variant: 'primary', type: 'action', editOnly: true, grid: true, form: true, rowAction: false, role: 'manage_clients', showIf: (record) => !!record && String(record.dime_synced) !== 'true' },
+
+    // Dime customer controls (profile only; the ID number is read server side)
+    { key: 'freeze_customer', label: 'Freeze', icon: 'pause-circle', variant: 'outline-danger', type: 'action', editOnly: true, grid: false, form: true, rowAction: false, role: 'manage_clients' },
+    { key: 'unfreeze_customer', label: 'Unfreeze', icon: 'play-circle', variant: 'outline-success', type: 'action', editOnly: true, grid: false, form: true, rowAction: false, role: 'manage_clients' },
+    { key: 'adjust_loan_limit', label: 'Loan limit', icon: 'sliders', variant: 'outline-primary', type: 'action', editOnly: true, grid: false, form: true, rowAction: false, role: 'manage_clients' },
 
     // Related-record buttons (view_<from>_<to>) are written between these two
     // lines by build-relations.js. Anything inside is regenerated on every run;

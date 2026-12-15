@@ -66,6 +66,9 @@ const ClientsActions = {
 
   sync_client_dime: dimeActions.sync_client_dime,
   allocate_to_client: dimeActions.allocate_to_client,
+  freeze_customer: dimeActions.freeze_customer,
+  unfreeze_customer: dimeActions.unfreeze_customer,
+  adjust_loan_limit: dimeActions.adjust_loan_limit,
 
   ...commsActions, // send_sms / call_contact
 
