@@ -42,6 +42,7 @@ export const dimev3SidebarConfig = [
   viewLink("Applications", "fa-inbox", "applications"),
   viewLink("Issued Devices", "fa-exchange", "devicesallocations"),
   viewLink("Payments", "fa-credit-card", "loansrepayments"),
+  viewLink("M-Pesa Transactions", "fa-mobile", "transactions"),
   group("Notifications", "fa-bell", [view("Reminders", "remindershistory"), view("Templates", "reminderstemplates")]),
 
   // ============================================================
@@ -141,6 +142,7 @@ export const dimev3SidebarConfig = [
     item("Business Profile", "branding"),
     view("Lock Logs", "paytriggerlogs"),
     view("Lock Settings", "paytriggersettings"),
+    view("Payment Settings", "paymentsettings"),
     view("System Logs", "systemlogs"),
     view("System Settings", "systemsettings"),
   ]),
