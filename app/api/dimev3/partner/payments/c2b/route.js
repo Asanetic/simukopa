@@ -1,4 +1,4 @@
-// POST /api/dimev3/partner/payments/c2b?key=<MPESA_IPN_KEY>
+// POST /api/dimev3/partner/payments/c2b   (add ?key=... only when MPESA_IPN_KEY is set)
 // The M-Pesa "confirmation URL": Safaricom calls it after a customer pays, and the payment is saved in `transactions`.
 // STK push results are accepted on the same link: add &shortcode=<paybill or till>&account=<reference> to it.
 import fs from 'fs';

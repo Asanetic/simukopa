@@ -5,11 +5,11 @@ import { magicRandomStr, mmres, mosyFlexQuickSel, mosyRightNow, mosySqlInsert } 
 
 const paymentProcessor = 'Daraja';
 
-// Safaricom sends no password, so the secret travels in the link itself: ...?key=<MPESA_IPN_KEY>.
+// Safaricom sends no password. While MPESA_IPN_KEY is not set, anyone who knows the link can post a payment.
+// Once it is set, the link must end with ?key=<MPESA_IPN_KEY>.
 export function hasValidLinkKey(request) {
   const secretKey = process.env.MPESA_IPN_KEY;
-  if (!secretKey) console.error('[MPESA IPN] MPESA_IPN_KEY is not set, so every payment is refused. Add it to the server env.');
-  return !!secretKey && new URL(request.url).searchParams.get('key') === secretKey;
+  return !secretKey || new URL(request.url).searchParams.get('key') === secretKey;
 }
 
 // Safaricom normally posts JSON; form posts are accepted too.
