@@ -16,15 +16,19 @@ export async function findClientForMessage({ clientId, idNumber, hiveSiteId }) {
   return mosyFlexQuickSel('clients', 'client_id, name, phone', `WHERE ${where} LIMIT 1`, 'r').catch(() => null);
 }
 
-// Sends one message; the fallback number is only used when it is a real number, not M-Pesa's scrambled one.
+// Sends one message and says what happened ("sent", or why not), so it can be written on the payment.
+// The fallback number is only used when it is a real number, not M-Pesa's scrambled one.
 export async function textClient(client, text, fallbackNumber = '') {
   try {
     const phone = String(client?.phone || '').trim() || (looksLikeRealNumber(fallbackNumber) ? fallbackNumber : '');
-    if (!phone) return false;
-    return (await mosySendSMS(phone, text)).status === 'success';
+    if (!phone) return 'not sent: no phone number saved for the client';
+    const result = await mosySendSMS(phone, text);
+    if (result.status === 'success') return 'sent';
+    console.error('[LOAN PAYMENT] message not sent:', result.message);
+    return `not sent: ${result.message}`;
   } catch (error) {
     console.error('[LOAN PAYMENT] message not sent:', error.message);
-    return false;
+    return 'not sent: error';
   }
 }
 

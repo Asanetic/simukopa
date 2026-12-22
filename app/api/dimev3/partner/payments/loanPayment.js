@@ -4,7 +4,8 @@
 // the payment, move the phone's expiry forward, and unlock the phone if it is locked.
 // Anything we cannot match is flagged on the payment so a person can deal with it. Money is never lost.
 import { magicRandomStr, mmres, mosyFlexQuickSel, mosyRightNow, mosySqlInsert, mosySqlUpdate } from '../../../apiUtils/dataControl/dataUtils';
-import { createDimeClient, customerList, dimeConfigFromEnv, loanList } from '../../../../integrations/dime/client';
+import { createDimeClient, customerList, dimeConfigFromEnv, fileLogger, loanList } from '../../../../integrations/dime/client';
+import { dimeLogRow, writeSystemLog } from '../../systemLog';
 import { interpretDeviceState } from '../../../../integrations/dime/interpret';
 import { balanceText, findClientForMessage, paymentReceivedText, textClient, unlockedText } from './clientMessages';
 
@@ -13,8 +14,21 @@ const eastAfricaOffsetSeconds = 3 * 3600;
 const mpesaPaymentMode = 'M-PESA';
 
 // Payments always act on the real phone (never sample mode), whatever DIME_SAMPLE says.
+// Every Dime call is logged (file + system log), so a payment that does not go through can be traced.
 let dimeClient; // one instance keeps the login token
-export const dime = () => (dimeClient ||= createDimeClient({ ...dimeConfigFromEnv(), sample: false }));
+export const dime = () => {
+  if (!dimeClient) {
+    const config = { ...dimeConfigFromEnv(), sample: false };
+    const toFile = fileLogger(config.logFile);
+    const logger = async (entry) => {
+      const row = dimeLogRow(entry);
+      if (row) await writeSystemLog(row);
+      await toFile(entry);
+    };
+    dimeClient = createDimeClient(config, { logger });
+  }
+  return dimeClient;
+};
 
 const quote = (value) => `'${mmres(String(value))}'`;
 const roundMoney = (value) => Math.round(value * 100) / 100;
@@ -45,7 +59,7 @@ async function markPayment(receiptNumber, { flag = '', remark, clientId = '' }) 
 }
 
 // Finds the one open loan here that Dime also holds for this ID number. Returns { loan } or { problem }.
-async function findOpenLoan(idNumber, hiveSiteId) {
+async function findOpenLoanOnDime(idNumber, hiveSiteId) {
   const customers = await dime().customers({ idNumber });
   if (!customers.ok) return { problem: 'Dime could not be reached. Record this payment by hand.' };
   const customer = customerList(customers).find((found) => String(found.id_number) === idNumber);
@@ -65,6 +79,29 @@ async function findOpenLoan(idNumber, hiveSiteId) {
   if (!openLoans.length) return { problem: 'This customer has no unpaid loan in Simu Kopa.' };
   if (openLoans.length > 1) return { problem: 'This customer has more than one unpaid loan. Choose the loan by hand.' };
   return { loan: openLoans[0] };
+}
+
+// Backup when Dime cannot answer or does not list the loan: the client saved here with this ID number.
+async function findOpenLoanByClient(idNumber, hiveSiteId) {
+  const siteRule = hiveSiteId ? ` AND hive_site_id=${quote(hiveSiteId)}` : '';
+  const clients = await mosyFlexQuickSel('clients', 'client_id', `WHERE national_id_number=${quote(idNumber)}${siteRule} LIMIT 5`);
+  if (!clients.length) return { problem: 'No client with this ID number is saved in Simu Kopa.' };
+  const openLoans = await mosyFlexQuickSel(
+    'loans',
+    'loan_id, client_id, device_id, balance, total_paid, installment_amount, payment_frequency, duration_type, hive_site_id, hive_site_name',
+    `WHERE client_id IN (${clients.map((found) => quote(found.client_id)).join(',')}) AND balance > 0 ORDER BY primkey DESC LIMIT 5`
+  );
+  if (!openLoans.length) return { problem: 'This customer has no unpaid loan in Simu Kopa.' };
+  if (openLoans.length > 1) return { problem: 'This customer has more than one unpaid loan. Choose the loan by hand.' };
+  return { loan: openLoans[0] };
+}
+
+// Dime first; if that finds no loan, the client's own saved loans.
+async function findOpenLoan(idNumber, hiveSiteId) {
+  const onDime = await findOpenLoanOnDime(idNumber, hiveSiteId);
+  if (onDime.loan) return onDime;
+  const byClient = await findOpenLoanByClient(idNumber, hiveSiteId);
+  return byClient.loan ? { loan: byClient.loan, viaClient: true } : onDime;
 }
 
 // Adds the payment to the loan. A payment above the balance simply clears the loan.
@@ -187,11 +224,11 @@ export async function settleLoanPayment({ receiptNumber, idNumber, amount, paidA
     });
 
     const loanOwner = await findClientForMessage({ clientId: loan.client_id });
-    await textClient(loanOwner, balanceText(loanOwner, amount, newBalance), payerNumber);
+    const balanceTextResult = await textClient(loanOwner, balanceText(loanOwner, amount, newBalance), payerNumber);
 
     const phoneNote = await updatePhoneForPayment(loan, amount, newBalance);
 
-    const summary = `Loan ${loan.loan_id}: balance now ${newBalance}${extraPaid ? `, extra ${extraPaid}` : ''}; ${phoneNote}`;
+    const summary = `Loan ${loan.loan_id}${found.viaClient ? ' (found by client ID, Dime gave no loan)' : ''}: balance now ${newBalance}${extraPaid ? `, extra ${extraPaid}` : ''}; balance text: ${balanceTextResult}; ${phoneNote}`;
     await markPayment(receiptNumber, { remark: summary, clientId: loan.client_id });
     return summary;
   } catch (error) {
