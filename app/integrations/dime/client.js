@@ -151,6 +151,17 @@ export function customerQuery(term) {
   return longest.length >= 3 ? { name: longest } : null;
 }
 
+// Loans of one customer (reply of loansOfCustomer) -> a plain list; the reply shape varies, so accept the usual lists.
+export function loanList(result) {
+  const data = result?.data;
+  const list = Array.isArray(data) ? data : data?.results ?? data?.items ?? data?.loans ?? (data?.loan_id ? [data] : []);
+  return (Array.isArray(list) ? list : []).map((loan) => ({
+    loan_id: String(loan.loan_id ?? loan.id ?? ''),
+    status: loan.status,
+    outstanding_balance: Number(loan.total_outstanding_balance) || 0,
+  })).filter((loan) => loan.loan_id);
+}
+
 // Both customer endpoints -> one shape. The partner reply "data" has no schema, so accept the usual lists.
 export function customerList(result) {
   const data = result?.data;
@@ -268,6 +279,9 @@ export function createDimeClient(config, { fetchImpl = fetch, logger = fileLogge
         ? request('GET', '/api/v1/customers/', { query: { identity_number: idNumber, phone_number: phone, limit, sample: 'false' }, sampleParam: false })
         : request('GET', '/api/v1/partner/customers/lookup/', { query: { name, limit }, sampleParam: false })
     ),
+
+    // Read-only, always real data: every loan Dime holds for one customer (customer_id comes from `customers`).
+    loansOfCustomer: ({ customerId, limit = 100 }) => request('GET', '/api/v1/loans/', { query: { customer_id: customerId, limit }, sampleParam: false }),
 
     // No sample parameter either: a sample registration is simulated, never sent.
     async registerCustomer(body) {

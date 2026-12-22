@@ -1,7 +1,7 @@
 // POST /api/dimev3/partner/payments/ipn
 // Receives a payment notification from Dime Loans, records it in
 // loans_repayments, reduces loans.balance, SMSes the client and, when the
-// balance reaches zero, UNLOCKs the device on PayTrigger.
+// payment covers at least one installment, moves the phone's expiry and UNLOCKs it on PayTrigger.
 //
 // Optional sender check: set DIME_IPN_SECRET in env; Dime must then send it
 // in the "x-ipn-secret" header. Unset = no check (dev only).
@@ -14,7 +14,7 @@ import {
   mosySqlUpdate,
 } from '../../../../apiUtils/dataControl/dataUtils';
 import { mosySendSMS } from '../../../../apiUtils/dataControl/send-sms';
-import { createDimeClient, dimeConfigFromEnv } from '../../../../../integrations/dime/client';
+import { updatePhoneForPayment } from '../loanPayment';
 
 const esc = (v = '') => String(v).split('\\').join('\\\\').split("'").join("''");
 const clean = (v) => String(v ?? '').trim();
@@ -23,28 +23,6 @@ function toSqlDateTime(input) {
   const d = input ? new Date(input) : new Date();
   const dt = isNaN(d.getTime()) ? new Date() : d;
   return dt.toISOString().slice(0, 19).replace('T', ' ');
-}
-
-let dimeClient; // one instance keeps the token cache
-const dime = () => (dimeClient ||= createDimeClient(dimeConfigFromEnv()));
-
-// UNLOCK the loan's device on PayTrigger and record it in Lock Logs. True only when Dime accepted a live call.
-async function unlockDevice(loan) {
-  const device = await mosyFlexQuickSel(
-    'devices_list', 'device_id, imei1, imei2, hive_site_id, hive_site_name',
-    `WHERE device_id='${esc(loan.device_id)}' LIMIT 1`, 'r'
-  );
-  const imei = String(device?.imei1 || device?.imei2 || '').replace(/\D/g, '');
-  if (!/^\d{15,18}$/.test(imei)) return false;
-
-  const result = await dime().toggleLock({ imei, flag: 'UNLOCK', reason: 'Loan fully paid', by: 'ipn-webhook' });
-  if (result.sample) return false;
-  await mosySqlInsert('paytrigger_logs', {
-    log_id: magicRandomStr(7), date: toSqlDateTime(), device_id: device.device_id, log_type: 'UNLOCK',
-    payload: result.payload || '', response: result.raw || result.message, status: result.ok ? 'success' : 'failed',
-    hive_site_id: device.hive_site_id, hive_site_name: device.hive_site_name,
-  }, {});
-  return !!result.ok;
 }
 
 const fail = (status, code, message) =>
@@ -95,7 +73,7 @@ export async function POST(request) {
     if (loanIdIn) {
       loan = await mosyFlexQuickSel(
         'loans',
-        'loan_id, client_id, device_id, balance, total_paid, hive_site_id, hive_site_name',
+        'loan_id, client_id, device_id, balance, total_paid, installment_amount, payment_frequency, duration_type, hive_site_id, hive_site_name',
         `WHERE loan_id='${esc(loanIdIn)}' LIMIT 1`,
         'r'
       );
@@ -111,7 +89,7 @@ export async function POST(request) {
         if (client) {
           loan = await mosyFlexQuickSel(
             'loans',
-            'loan_id, client_id, device_id, balance, total_paid, hive_site_id, hive_site_name',
+            'loan_id, client_id, device_id, balance, total_paid, installment_amount, payment_frequency, duration_type, hive_site_id, hive_site_name',
             `WHERE client_id='${esc(client.client_id)}' ORDER BY primkey DESC LIMIT 1`,
             'r'
           );
@@ -174,10 +152,11 @@ export async function POST(request) {
         console.error('IPN: SMS not sent:', err.message);
       }
 
-      // Full amount paid -> PayTrigger unlock
-      if (cleared && loan.device_id) {
+      // One installment (or more) paid -> move the expiry and unlock the phone
+      if (loan.device_id) {
         try {
-          followUp.unlocked = await unlockDevice(loan);
+          const phoneNote = await updatePhoneForPayment(loan, amount, newBalance);
+          followUp.unlocked = phoneNote.includes('unlock sent');
         } catch (err) {
           console.error('IPN: unlock failed:', err.message);
         }

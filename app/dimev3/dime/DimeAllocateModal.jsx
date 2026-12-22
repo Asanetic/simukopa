@@ -43,7 +43,7 @@ function CustomerPicker({ onPick, onCreate }) {
                 <Avatar name={c.full_name} />
                 <span className="dui-grow">
                   <b>{c.full_name}</b>
-                  <small>ID {c.id_number || '-'} · {c.phone_number || '-'}</small>
+                  <small>ID {c.id_number || '-'}</small>
                 </span>
                 {c.status && <Chip tone={/^active$/i.test(c.status) ? 'green' : 'grey'}>{c.status}</Chip>}
               </button>

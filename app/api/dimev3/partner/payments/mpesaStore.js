@@ -2,6 +2,7 @@
 // Checks that a request really uses our secret link, and saves each received payment in the `transactions` table.
 // The paybill / till number is looked up in `payment_settings` to know which business the money belongs to.
 import { magicRandomStr, mmres, mosyFlexQuickSel, mosyRightNow, mosySqlInsert } from '../../../apiUtils/dataControl/dataUtils';
+import { settleLoanPayment } from './loanPayment';
 
 const paymentProcessor = 'Daraja';
 
@@ -87,5 +88,11 @@ export async function saveMpesaPayment(payment, rawBody) {
     if (/Duplicate entry/i.test(e.message)) return 'duplicate';
     throw e;
   }
-  return owner ? 'saved' : 'saved, but the short code is not in payment settings';
+
+  // The account number is the customer's ID number: apply the money to their loan (never throws).
+  const loanNote = await settleLoanPayment({
+    receiptNumber, idNumber: payment.BillRefNumber, amount: Number(payment.TransAmount) || 0,
+    paidAt, hiveSiteId: owner?.hive_site_id || '',
+  });
+  return `${owner ? 'saved' : 'saved, but the short code is not in payment settings'}; ${loanNote}`;
 }
