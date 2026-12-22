@@ -105,6 +105,7 @@ export const ClientsSchema = {
     // Dime (app/dimev3/dime): ticked rows on the list / sheet; on the profile hidden once synced
     { key: 'sync_client_dime', label: 'Sync to Dime', icon: 'refresh', variant: 'primary', type: 'action', editOnly: true, grid: true, form: true, rowAction: false, role: 'manage_clients', showIf: (record) => !!record && String(record.dime_synced) !== 'true' },
 
+    { key: 'add_repayment', label: 'Add repayment', icon: 'money', variant: 'primary', type: 'action', editOnly: true, grid: false, form: true, rowAction: true, role: 'manage_loansrepayments' },
     { key: 'sync_client_loans', label: 'Sync client loans', icon: 'download', variant: 'outline-primary', type: 'action', editOnly: true, grid: false, form: true, rowAction: false, role: 'manage_clients' },
 
     // Dime customer controls (profile only; the ID number is read server side)

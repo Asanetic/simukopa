@@ -104,6 +104,7 @@ export const DeviceslistSchema = {
     { key: 'save', label: 'Save', icon: 'save', variant: 'primary', grid: false, form: true, rowAction: false },
     { key: 'delete', label: 'Delete', icon: 'trash', variant: 'outline-danger', confirm: 'Are you sure you want to delete this device?', editOnly: true, grid: false, form: true, rowAction: true, role: 'manage_deviceslist' },
     // only while a lock / unlock is waiting for the phone
+    { key: 'add_repayment', label: 'Add repayment', icon: 'money', variant: 'primary', type: 'action', editOnly: true, grid: false, form: true, rowAction: true, role: 'manage_loansrepayments' },
     { key: 'refresh_lock_status', label: 'Refresh lock status', icon: 'refresh', variant: 'outline-primary', type: 'action', editOnly: true, grid: false, form: true, rowAction: true, role: 'manage_deviceslist', showIf: (record) => /_pending$/.test(record?.lock_status || '') },
     { key: 'view', label: 'View more', icon: 'edit', rowAction: true },
     { key: 'new', label: 'New Device', icon: 'plus', variant: 'outline-primary', navigateTo: '/dimev3/deviceslist/profile', grid: true, form: false, rowAction: false },
@@ -149,7 +150,7 @@ export const DeviceslistSchema = {
 
   fieldGroups: [],
   // Field keys shown as columns in list view, in display order.
-  showInList: ['row_count', 'model_name', 'brand_name', 'status', 'lock_status', 'imei1', 'imei2', 'buying_price', 'selling_price', 'loan_principal', 'loan_interest', 'loan_paid', 'loan_balance'],
+  showInList: ['row_count', 'model_name', 'brand_name', 'status', 'lock_status', 'loan_expiry', 'imei1', 'imei2', 'buying_price', 'selling_price', 'loan_principal', 'loan_interest', 'loan_paid', 'loan_balance'],
 
   //export columns these columns are used to generate upload csv template file
   exportColumns: ['device_id', 'model_name', 'brand_name', 'imei1', 'imei2', 'buying_price', 'selling_price', 'installment_price'],
@@ -181,6 +182,8 @@ export const DeviceslistSchema = {
     //   ↑ colour it: add  badges: { active: 'green', inactive: 'red', pending: 'amber' }  inside the braces above
     { key: 'purchase_date', label: 'Purchase Date', type: 'datetime' },
     { key: 'remark', label: 'Remark', type: 'textarea', colSpan: 12 },
+    // phone expiry date from the allocation (API loan_totals); red once the date has passed
+    { key: 'loan_expiry', label: 'Expiry Date', type: 'date', computed: true, editable: false, badges: [{ op: 'fn', fn: (value) => !!value && String(value).slice(0, 10) < new Date().toISOString().slice(0, 10), tone: 'red' }] },
     { key: 'row_count', label: '#', type: 'number', computed: true, editable: false },
     //  live search field sample 
     // { key: 'permissions', label: 'Permissions',

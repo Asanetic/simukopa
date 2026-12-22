@@ -68,17 +68,18 @@ async function findOpenLoan(idNumber, hiveSiteId) {
 }
 
 // Adds the payment to the loan. A payment above the balance simply clears the loan.
-async function recordRepayment(loan, { amount, receiptNumber, paidAt, idNumber }) {
+// Shared with the manual "Add repayment" screen (manualRepayment.js).
+export async function recordRepayment(loan, { amount, referenceNumber, paidAt, paymentMode, remark }) {
   const previousBalance = Number(loan.balance) || 0;
   const newBalance = roundMoney(Math.max(previousBalance - amount, 0));
   const extraPaid = roundMoney(Math.max(amount - previousBalance, 0));
 
   await mosySqlInsert('loans_repayments', {
     payment_id: magicRandomStr(7), payment_date: paidAt, paid_amount: String(amount), loan_id: loan.loan_id,
-    client_id: loan.client_id, device_id: loan.device_id, payment_mode: mpesaPaymentMode,
+    client_id: loan.client_id, device_id: loan.device_id, payment_mode: paymentMode,
     previous_balance: String(previousBalance), new_balance: String(newBalance),
-    remark: `M-Pesa receipt ${receiptNumber}, paid with ID ${idNumber}${extraPaid ? `. KES ${extraPaid} above the balance, loan cleared` : ''}`,
-    hive_site_id: loan.hive_site_id || '', hive_site_name: loan.hive_site_name || '', ref_number: receiptNumber,
+    remark: `${remark}${extraPaid ? `. KES ${extraPaid} above the balance, loan cleared` : ''}`,
+    hive_site_id: loan.hive_site_id || '', hive_site_name: loan.hive_site_name || '', ref_number: referenceNumber,
   }, {});
 
   await mosySqlUpdate('loans', {
@@ -180,7 +181,10 @@ export async function settleLoanPayment({ receiptNumber, idNumber, amount, paidA
     }
 
     const { loan } = found;
-    const { newBalance, extraPaid } = await recordRepayment(loan, { amount, receiptNumber, paidAt, idNumber: accountId });
+    const { newBalance, extraPaid } = await recordRepayment(loan, {
+      amount, referenceNumber: receiptNumber, paidAt, paymentMode: mpesaPaymentMode,
+      remark: `M-Pesa receipt ${receiptNumber}, paid with ID ${accountId}`,
+    });
 
     const loanOwner = await findClientForMessage({ clientId: loan.client_id });
     await textClient(loanOwner, balanceText(loanOwner, amount, newBalance), payerNumber);

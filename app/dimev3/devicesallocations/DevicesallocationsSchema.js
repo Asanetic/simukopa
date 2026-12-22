@@ -90,6 +90,7 @@ export const DevicesallocationsSchema = {
     { key: 'save', label: 'Save', icon: 'save', variant: 'primary', grid: false, form: true, rowAction: false },
     { key: 'delete', label: 'Delete', icon: 'trash', variant: 'outline-danger', confirm: 'Are you sure you want to delete this issue record?', editOnly: true, role: 'manage_devicesallocations', grid: false, form: false, rowAction: false },
     // only while a lock / unlock is waiting for the phone
+    { key: 'add_repayment', label: 'Add repayment', icon: 'money', variant: 'primary', type: 'action', editOnly: true, grid: false, form: true, rowAction: true, role: 'manage_loansrepayments' },
     { key: 'refresh_lock_status', label: 'Refresh lock status', icon: 'refresh', variant: 'outline-primary', type: 'action', editOnly: true, grid: false, form: true, rowAction: true, role: 'manage_deviceslist', showIf: (record) => /_pending$/.test(record?.lock_status || '') },
     { key: 'view', label: 'View more', icon: 'edit', rowAction: true },
     { key: 'new', label: 'New Issue', icon: 'plus', variant: 'outline-primary', navigateTo: '/dimev3/devicesallocations/profile', grid: false, form: false, rowAction: false },

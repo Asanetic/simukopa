@@ -1284,6 +1284,7 @@ export async function mosySecureJoin({
 
 
 // loans.interest is a percentage of the principal, so the interest column here is the money amount.
+// loan_expiry is the phone's expiry date (from the allocation) of the loan(s) still owing.
 async function mosySecureLoanTotals({ config, rows, enrichedMap, authData, conn, recordIdColumn }) {
   const [loanColumn, rowColumn] = config.link.split(":");
   const wanted = [...new Set(rows.map((r) => r?.[rowColumn]).filter(Boolean))];
@@ -1298,7 +1299,8 @@ async function mosySecureLoanTotals({ config, rows, enrichedMap, authData, conn,
     }
     const sql = `SELECT \`${loanColumn}\` AS ref_id,
              SUM(principal) AS loan_principal, SUM(ROUND(principal * interest / 100, 2)) AS loan_interest,
-             SUM(total_paid) AS loan_paid, SUM(balance) AS loan_balance
+             SUM(total_paid) AS loan_paid, SUM(balance) AS loan_balance,
+             MIN(CASE WHEN balance > 0 THEN (SELECT MAX(a.next_expiration_date) FROM \`${activeDB}\`.\`devices_allocations\` a WHERE a.loan_id = \`loans\`.loan_id) END) AS loan_expiry
       FROM \`${activeDB}\`.\`loans\`
       WHERE \`${loanColumn}\` IN (${wanted.map(() => "?").join(",")}) ${tenant}
       GROUP BY \`${loanColumn}\``;
@@ -1313,6 +1315,8 @@ async function mosySecureLoanTotals({ config, rows, enrichedMap, authData, conn,
     for (const key of ["loan_principal", "loan_interest", "loan_paid", "loan_balance"]) {
       enrichedMap[id][key] = totals?.[key] ?? 0;
     }
+    // the soonest phone expiry among loans that still owe money; empty when there is none
+    enrichedMap[id].loan_expiry = totals?.loan_expiry ?? '';
   }
 }
 

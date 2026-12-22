@@ -8,6 +8,7 @@ import DimeBulkSync from './DimeBulkSync';
 import ClientAllocate from './ClientAllocate';
 import DimeCustomerControl from './DimeCustomerControl';
 import DimeExpiryModal from './DimeExpiryModal';
+import RepaymentModal from './RepaymentModal';
 import DimeRegisterForm, { registrationFromClient } from './DimeRegisterForm';
 import { dimeGet, dimePost } from './dimeApi';
 import { MosyNotify } from '../../MosyUtils/ActionModals';
@@ -111,7 +112,21 @@ async function syncClientLoans({ rows, refresh }) {
   if (ok) refresh?.();
 }
 
+// Add a repayment by hand. The row tells us where we were opened from: an allocation has a loan,
+// a device has a device id, a client has a client id.
+function addRepayment({ rows, refresh }) {
+  const row = rows?.[0];
+  const source = row?.loan_id ? { loanId: row.loan_id } : row?.device_id ? { deviceId: row.device_id } : row?.client_id ? { clientId: row.client_id } : null;
+  if (!source) {
+    MosyNotify({ message: 'Save the record first.', icon: 'info-circle', iconColor: 'text-primary' });
+    return;
+  }
+  const title = row.name || row.model_name || row.loan_id || row.device_id;
+  openDimeCard('Add repayment', React.createElement(RepaymentModal, { key: `repay-${Date.now()}`, source, title, onDone: refresh }));
+}
+
 export const dimeActions = {
+  add_repayment: addRepayment,
   sync_client_loans: syncClientLoans,
   set_expiry: (ctx) => { open('Set expiry', DimeExpiryModal, ctx, { currentDate: ctx.rows?.[0]?.next_expiration_date }); },
   freeze_customer: (ctx) => customerControl('freeze', ctx),

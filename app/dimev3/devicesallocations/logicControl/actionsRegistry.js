@@ -45,6 +45,7 @@ const DevicesallocationsActions = {
   // refresh, create, update, remove, filter, setFilterValue,
   // setAdvancedQuery, setDateRange, applyFilter, clearFilterValue }.
 
+  add_repayment: dimeActions.add_repayment,
   ...(({ lock_device, unlock_device, refresh_lock_status, check_device_status, set_expiry }) => ({ check_device_status, lock_device, unlock_device, refresh_lock_status, set_expiry }))(dimeActions),
 
   // <auto-relations:actions>

@@ -45,6 +45,7 @@ export const LoansSchema = {
   batchMutations: {
     ...resolveJoin('client_id', { as: 'name' }),
     ...resolveJoin('device_id', { as: 'model_name' }),
+    loan_totals: { type: 'loan_totals', link: 'loan_id:loan_id' }, // gives loan_expiry, the phone's expiry date
   },
 
   roles: { view: 'view_loans', manage: 'manage_loans' },
