@@ -6,6 +6,7 @@
 import { magicRandomStr, mmres, mosyFlexQuickSel, mosyRightNow, mosySqlInsert, mosySqlUpdate } from '../../../apiUtils/dataControl/dataUtils';
 import { createDimeClient, customerList, dimeConfigFromEnv, loanList } from '../../../../integrations/dime/client';
 import { interpretDeviceState } from '../../../../integrations/dime/interpret';
+import { balanceText, findClientForMessage, paymentReceivedText, textClient, unlockedText } from './clientMessages';
 
 const needsReviewFlag = 'NEEDS REVIEW';
 const eastAfricaOffsetSeconds = 3 * 3600;
@@ -13,7 +14,7 @@ const mpesaPaymentMode = 'M-PESA';
 
 // Payments always act on the real phone (never sample mode), whatever DIME_SAMPLE says.
 let dimeClient; // one instance keeps the login token
-const dime = () => (dimeClient ||= createDimeClient({ ...dimeConfigFromEnv(), sample: false }));
+export const dime = () => (dimeClient ||= createDimeClient({ ...dimeConfigFromEnv(), sample: false }));
 
 const quote = (value) => `'${mmres(String(value))}'`;
 const roundMoney = (value) => Math.round(value * 100) / 100;
@@ -87,7 +88,7 @@ async function recordRepayment(loan, { amount, receiptNumber, paidAt, idNumber }
   return { newBalance, extraPaid };
 }
 
-async function logPayTrigger(device, logType, result) {
+export async function logPayTrigger(device, logType, result) {
   await mosySqlInsert('paytrigger_logs', {
     log_id: magicRandomStr(7), date: mosyRightNow(), device_id: device.device_id, log_type: logType,
     payload: result.payload || '', response: result.raw || result.message, status: result.ok ? 'success' : 'failed',
@@ -126,7 +127,10 @@ async function unlockIfLocked(device, imei) {
   }
   const result = await dime().toggleLock({ imei, flag: 'UNLOCK', reason: 'Installment paid', by: 'mpesa-payment' });
   await logPayTrigger(device, 'UNLOCK', result);
-  return result.ok ? 'unlock sent' : 'unlock FAILED';
+  if (!result.ok) return 'unlock FAILED';
+  // "pending" until the phone confirms; the overdue check treats it as unlocked, so it is locked again if the date passes
+  await mosySqlUpdate('devices_list', { lock_status: 'unlock_pending' }, {}, `device_id=${quote(device.device_id)}`);
+  return 'unlock sent';
 }
 
 // Expiry first, then unlock, so the phone does not lock again straight away on an old date.
@@ -140,6 +144,10 @@ async function releaseDevice(loan, installmentsPaid) {
 
   const newExpiry = await pushExpiry(loan, device, imei, installmentsPaid);
   const unlockNote = await unlockIfLocked(device, imei);
+  if (unlockNote === 'unlock sent') {
+    const client = await findClientForMessage({ clientId: loan.client_id });
+    await textClient(client, unlockedText(client, newExpiry));
+  }
   return `${newExpiry ? `expiry ${newExpiry}` : 'expiry NOT changed'}, ${unlockNote}`;
 }
 
@@ -154,9 +162,12 @@ export async function updatePhoneForPayment(loan, amount, newBalance) {
 }
 
 // Entry point, called right after a payment is saved. Never throws: whatever happens ends up in the payment's remark.
-export async function settleLoanPayment({ receiptNumber, idNumber, amount, paidAt, hiveSiteId }) {
+export async function settleLoanPayment({ receiptNumber, idNumber, amount, paidAt, hiveSiteId, payerNumber = '' }) {
   try {
     const accountId = String(idNumber || '').trim();
+    const idOwner = await findClientForMessage({ idNumber: accountId, hiveSiteId });
+    await textClient(idOwner, paymentReceivedText(idOwner, amount, receiptNumber), payerNumber);
+
     if (!/^[A-Za-z0-9-]{4,20}$/.test(accountId)) {
       await markPayment(receiptNumber, { flag: needsReviewFlag, remark: 'The account number is not a valid ID number.' });
       return 'flagged: bad account number';
@@ -170,6 +181,9 @@ export async function settleLoanPayment({ receiptNumber, idNumber, amount, paidA
 
     const { loan } = found;
     const { newBalance, extraPaid } = await recordRepayment(loan, { amount, receiptNumber, paidAt, idNumber: accountId });
+
+    const loanOwner = await findClientForMessage({ clientId: loan.client_id });
+    await textClient(loanOwner, balanceText(loanOwner, amount, newBalance), payerNumber);
 
     const phoneNote = await updatePhoneForPayment(loan, amount, newBalance);
 
