@@ -92,7 +92,7 @@ export async function saveMpesaPayment(payment, rawBody) {
   // The account number is the customer's ID number: apply the money to their loan (never throws).
   const loanNote = await settleLoanPayment({
     receiptNumber, idNumber: payment.BillRefNumber, amount: Number(payment.TransAmount) || 0,
-    paidAt, hiveSiteId: owner?.hive_site_id || '', payerNumber: asText(payment.MSISDN),
+    paidAt, hiveSiteId: owner?.hive_site_id || '', hiveSiteName: owner?.hive_site_name || '', payerNumber: asText(payment.MSISDN),
   });
   return `${owner ? 'saved' : 'saved, but the short code is not in payment settings'}; ${loanNote}`;
 }

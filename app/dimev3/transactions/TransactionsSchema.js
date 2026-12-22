@@ -15,8 +15,8 @@ export const TransactionsSchema = {
   fieldGroups: [],
   actions: [],
   profileActions: [],
-  showInList: ['trx_date', 'trx_id', 'amount', 'BusinessShortCode', 'BillRefNumber', 'FirstName', 'LastName', 'MSISDN'],
-  exportColumns: ['trx_date', 'trx_id', 'amount', 'BusinessShortCode', 'BillRefNumber', 'FirstName', 'LastName', 'MSISDN'],
+  showInList: ['trx_date', 'trx_id', 'amount', 'BusinessShortCode', 'BillRefNumber', 'FirstName', 'LastName'],
+  exportColumns: ['trx_date', 'trx_id', 'amount', 'BusinessShortCode', 'BillRefNumber', 'FirstName', 'LastName'],
   sections: [],
   fields: [
     { key: 'primkey', label: 'Primkey', type: 'number', system: true, editable: false },

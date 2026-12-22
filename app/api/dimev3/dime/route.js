@@ -7,7 +7,8 @@ import { validateRoleAccess } from '../validateRoleAccess';
 import { syncDeviceStatus } from '../devicesallocations/syncDeviceStatus';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { dimeLogRow, writeSystemLog } from '../systemLog';
-import { createDimeClient, fileLogger, customerList, loanList, customerQuery, dimeConfigFromEnv, loanOutcome, dimeUserMessage, isAdult, ADULT_PROBLEM } from '../../../integrations/dime/client';
+import { createDimeClient, fileLogger, customerList, customerQuery, dimeConfigFromEnv, loanOutcome, dimeUserMessage, isAdult, ADULT_PROBLEM } from '../../../integrations/dime/client';
+import { pullLoansForClient } from '../dimeLoanSync';
 import { interpretDeviceState } from '../../../integrations/dime/interpret';
 
 export const runtime = 'nodejs';
@@ -193,48 +194,6 @@ async function customerControl({ action, clientId, reason, loanLimit }, siteId) 
   return reply({ result, note: result.ok ? (result.sample ? 'Sample only: nothing was sent to Dime.' : 'Done on Dime.') : 'Dime did not accept the change.' });
 }
 
-const asDay = (value) => (value instanceof Date ? value.toISOString() : String(value ?? '')).slice(0, 10);
-
-// What Dime's figures would change on our loan: { field: [ourValue, dimeValue] }. Empty when they already agree.
-function figureChanges(existing, figures) {
-  const changes = {};
-  Object.entries(figures).forEach(([field, dimeValue]) => {
-    const ourValue = existing[field];
-    const same = field === 'next_payment_date' ? asDay(ourValue) === dimeValue : Number(ourValue) === Number(dimeValue);
-    if (!same) changes[field] = [ourValue instanceof Date ? asDay(ourValue) : ourValue, dimeValue];
-  });
-  return changes;
-}
-
-// Copies one Dime loan into our Loans table. When we already have it, Dime's money figures win, and every
-// figure that changed is written to the system log (old value and new) so it can be audited later.
-// Fields only we know (device, deposit, installment, frequency) are never overwritten.
-async function saveDimeLoan(dimeLoan, local, user) {
-  const interestPercent = dimeLoan.total_payable > dimeLoan.principal && dimeLoan.principal > 0
-    ? Math.round(((dimeLoan.total_payable - dimeLoan.principal) / dimeLoan.principal) * 10000) / 100 : 0;
-  const nextDue = /^\d{4}-\d{2}-\d{2}$/.test(dimeLoan.next_due_day) ? { next_payment_date: dimeLoan.next_due_day } : {};
-  const figures = {
-    principal: dimeLoan.principal, interest: interestPercent, total_paid: dimeLoan.total_paid, balance: dimeLoan.outstanding_balance, ...nextDue,
-  };
-  const existing = await one('loans', `loan_id=${q(dimeLoan.loan_id)}${inSite(local.hive_site_id)}`);
-  if (existing) {
-    const changes = figureChanges(existing, figures);
-    if (!Object.keys(changes).length) return 'unchanged';
-    await mosySqlUpdate('loans', figures, {}, `primkey=${q(existing.primkey)}`);
-    await writeSystemLog({
-      category: 'loans', action: 'Loan overridden by Dime', status: 'success',
-      payload: JSON.stringify({ loan_id: dimeLoan.loan_id, client_id: local.client_id, changes }),
-    }, user);
-    return 'updated';
-  }
-  await mosySqlInsert('loans', {
-    loan_id: dimeLoan.loan_id, client_id: local.client_id, device_id: '', deposit: 0, installment_amount: 0,
-    date_issued: /^\d{4}-\d{2}-\d{2}$/.test(dimeLoan.issued_day) ? dimeLoan.issued_day : sqlNow(),
-    hive_site_id: local.hive_site_id, hive_site_name: local.hive_site_name, ...figures,
-  }, {});
-  return 'added';
-}
-
 // Pulls every loan Dime holds for a local client (found by ID number) into Loans: new ones are added, known ones updated.
 async function syncLoans({ clientId }, user) {
   const siteId = user?.hive_site_id;
@@ -245,15 +204,10 @@ async function syncLoans({ clientId }, user) {
 
   const customer = await findOnDime(idNumber);
   if (!customer?.customer_id) return refuse('Dime has no customer with this ID number.');
-  const dimeReply = await dime().loansOfCustomer({ customerId: customer.customer_id });
-  if (!dimeReply.ok) return reply({ result: dimeReply, note: 'Dime did not give the loans.' });
+  const pulled = await pullLoansForClient({ dimeClient: dime(), localClient: local, dimeCustomerId: customer.customer_id, user });
+  if (pulled.problem) return reply({ result: pulled.reply, note: pulled.problem });
 
-  const counts = { added: 0, updated: 0, unchanged: 0, skipped: 0 };
-  for (const dimeLoan of loanList(dimeReply)) {
-    // a refused or cancelled application is not a loan the customer owes
-    if (/reject|declin|cancel|fail/i.test(String(dimeLoan.status))) { counts.skipped += 1; continue; }
-    counts[await saveDimeLoan(dimeLoan, local, user)] += 1;
-  }
+  const { counts } = pulled;
   const note = `Loans from Dime: ${counts.added} added, ${counts.updated} updated by Dime (logged), ${counts.unchanged} already the same, ${counts.skipped} skipped (refused or cancelled).`;
   return reply({ ...counts, note });
 }
