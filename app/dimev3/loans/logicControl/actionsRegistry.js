@@ -16,6 +16,7 @@
  */
 
 import { MosyNotify } from '../../../MosyUtils/ActionModals';
+import { dimeActions } from '../../dime/dimeActions';
 // <auto-relations:imports>
 import React from 'react';
 import { MosyCard } from "../../../components/MosyCard";
@@ -36,6 +37,8 @@ import { RemindershistorySchema } from "../../remindershistory/RemindershistoryS
 
 
 const LoansActions = {
+  sync_loan: dimeActions.sync_loan,
+
   // Bound by gridOptions.checkFunction in schema.js. Fires with every row
   // the user ticked in the grid's checkbox column. Swap the display-name
   // fallback chain for whatever field this module's rows actually have.

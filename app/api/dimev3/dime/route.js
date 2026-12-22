@@ -8,7 +8,7 @@ import { syncDeviceStatus } from '../devicesallocations/syncDeviceStatus';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { dimeLogRow, writeSystemLog } from '../systemLog';
 import { createDimeClient, fileLogger, customerList, customerQuery, dimeConfigFromEnv, loanOutcome, dimeUserMessage, isAdult, ADULT_PROBLEM } from '../../../integrations/dime/client';
-import { pullLoansForClient } from '../dimeLoanSync';
+import { pullLoansForClient, pullOneLoan } from '../dimeLoanSync';
 import { interpretDeviceState } from '../../../integrations/dime/interpret';
 
 export const runtime = 'nodejs';
@@ -212,6 +212,15 @@ async function syncLoans({ clientId }, user) {
   return reply({ ...counts, note });
 }
 
+// Refreshes one saved loan from Dime. The loan id is the same on both sides.
+async function syncLoan({ loanId }, user) {
+  const loan = loanId ? await one('loans', `loan_id=${q(loanId)}${inSite(user?.hive_site_id)}`) : null;
+  if (!loan) return refuse('Loan not found.');
+  const pulled = await pullOneLoan({ dimeClient: dime(), loan, user });
+  if (pulled.problem) return reply({ result: pulled.reply, note: pulled.problem });
+  return reply({ note: pulled.result === 'updated' ? 'Updated from Dime. The changes are in the system log.' : 'Already the same as Dime.' });
+}
+
 // A customer picked from the Dime search: confirmed against Dime, then matched to a local client if there is one.
 async function dimeCustomer(idNumber, siteId) {
   const found = await findOnDime(idNumber);
@@ -309,6 +318,7 @@ export async function POST(request) {
   try {
     const body = await request.json();
     if (body.action === 'register') return await register(body, auth.user?.hive_site_id);
+    if (body.action === 'syncLoan') return await syncLoan(body, auth.user);
     if (body.action === 'syncLoans') return await syncLoans(body, auth.user);
     if (['freeze', 'unfreeze', 'loanLimit'].includes(body.action)) return await customerControl(body, auth.user?.hive_site_id);
     const context = await loadContext(body.deviceId, auth.user?.hive_site_id);

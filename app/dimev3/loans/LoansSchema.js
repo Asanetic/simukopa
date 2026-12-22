@@ -92,6 +92,7 @@ export const LoansSchema = {
     { key: 'view', label: 'View more', icon: 'edit', rowAction: true },
     { key: 'new', label: 'New Loan', icon: 'plus', variant: 'outline-primary', navigateTo: '/dimev3/loans/profile', grid: false, form: false, rowAction: false },
     { key: 'clone', label: 'Clone Record', icon: 'copy', variant: 'outline-secondary', editOnly: true, grid: false, form: false, rowAction: false, role: 'manage_loans' },
+    { key: 'sync_loan', label: 'Sync loan from Dime', icon: 'refresh', variant: 'outline-primary', type: 'action', editOnly: true, grid: false, form: true, rowAction: true, role: 'manage_loans' },
     //{ key: 'filterByDate', label: 'Filter by date', icon: 'calendar', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false },
 
     // Related-record buttons (view_<from>_<to>) are written between these two

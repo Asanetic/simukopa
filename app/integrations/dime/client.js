@@ -286,6 +286,9 @@ export function createDimeClient(config, { fetchImpl = fetch, logger = fileLogge
     ),
 
     // Read-only, always real data: every loan Dime holds for one customer (customer_id comes from `customers`).
+    // One loan by its Dime loan id (the same id we save as loan_id). Read-only, always real data.
+    loanById: ({ loanId }) => request('GET', '/api/v1/loans/', { query: { loan_id: loanId, limit: 1 }, sampleParam: false }),
+
     loansOfCustomer: ({ customerId, limit = 100 }) => request('GET', '/api/v1/loans/', { query: { customer_id: customerId, limit }, sampleParam: false }),
 
     // No sample parameter either: a sample registration is simulated, never sent.

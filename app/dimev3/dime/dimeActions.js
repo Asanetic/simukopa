@@ -97,6 +97,21 @@ async function customerControl(mode, { rows, refresh }) {
   openDimeCard(title, React.createElement(DimeCustomerControl, { key: `${mode}-${client.client_id}-${Date.now()}`, mode, client, sample: res.mode.sample, onDone: refresh }));
 }
 
+// Refreshes one loan from Dime (Dime's figures replace ours; the change is logged).
+async function syncLoan({ rows, refresh }) {
+  const loan = rows?.[0];
+  if (!loan?.loan_id) {
+    MosyNotify({ message: 'Save the loan first.', icon: 'info-circle', iconColor: 'text-primary' });
+    return;
+  }
+  if (!(await confirmLive('Update this loan from Dime? Dime\'s figures will replace the ones saved here.'))) return;
+  MosyNotify({ message: 'Getting the loan from Dime…', icon: 'refresh', addTimer: false });
+  const res = await dimePost({ action: 'syncLoan', loanId: loan.loan_id });
+  const ok = res?.status === 'success' && res.result?.ok !== false;
+  MosyNotify({ message: res?.note || res?.message || 'Could not get the loan from Dime.', icon: ok ? 'check-circle' : 'times-circle', iconColor: ok ? 'text-success' : 'text-danger' });
+  if (ok) refresh?.();
+}
+
 // Pulls the client's loans from Dime into Loans (adds new ones, updates known ones).
 async function syncClientLoans({ rows, refresh }) {
   const client = rows?.[0];
@@ -128,6 +143,7 @@ function addRepayment({ rows, refresh }) {
 export const dimeActions = {
   add_repayment: addRepayment,
   sync_client_loans: syncClientLoans,
+  sync_loan: syncLoan,
   set_expiry: (ctx) => { open('Set expiry', DimeExpiryModal, ctx, { currentDate: ctx.rows?.[0]?.next_expiration_date }); },
   freeze_customer: (ctx) => customerControl('freeze', ctx),
   unfreeze_customer: (ctx) => customerControl('unfreeze', ctx),

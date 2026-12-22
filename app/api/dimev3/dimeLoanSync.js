@@ -50,6 +50,16 @@ async function saveDimeLoan(dimeLoan, localClient, user) {
   return 'added';
 }
 
+// Refreshes one loan we already have from Dime (Dime's figures win, changes are logged).
+// Returns { result: 'updated' | 'unchanged' } or { problem }.
+export async function pullOneLoan({ dimeClient, loan, user }) {
+  const reply = await dimeClient.loanById({ loanId: loan.loan_id });
+  if (!reply.ok) return { problem: 'Dime did not answer. Try again shortly.', reply };
+  const dimeLoan = loanList(reply).find((found) => found.loan_id === String(loan.loan_id));
+  if (!dimeLoan) return { problem: 'Dime has no loan with this loan id.', reply };
+  return { result: await saveDimeLoan(dimeLoan, loan, user) };
+}
+
 // The Dime customer with this ID number, or null. { customer } | { problem } when Dime cannot be asked.
 export async function findDimeCustomer(dimeClient, idNumber) {
   const reply = await dimeClient.customers({ idNumber });
