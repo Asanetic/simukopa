@@ -65,6 +65,7 @@ const ClientsActions = {
   }),
 
   sync_client_dime: dimeActions.sync_client_dime,
+  sync_client_loans: dimeActions.sync_client_loans,
   allocate_to_client: dimeActions.allocate_to_client,
   freeze_customer: dimeActions.freeze_customer,
   unfreeze_customer: dimeActions.unfreeze_customer,

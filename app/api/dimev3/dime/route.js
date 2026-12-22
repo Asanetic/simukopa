@@ -7,7 +7,7 @@ import { validateRoleAccess } from '../validateRoleAccess';
 import { syncDeviceStatus } from '../devicesallocations/syncDeviceStatus';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { dimeLogRow, writeSystemLog } from '../systemLog';
-import { createDimeClient, fileLogger, customerList, customerQuery, dimeConfigFromEnv, loanOutcome, dimeUserMessage, isAdult, ADULT_PROBLEM } from '../../../integrations/dime/client';
+import { createDimeClient, fileLogger, customerList, loanList, customerQuery, dimeConfigFromEnv, loanOutcome, dimeUserMessage, isAdult, ADULT_PROBLEM } from '../../../integrations/dime/client';
 import { interpretDeviceState } from '../../../integrations/dime/interpret';
 
 export const runtime = 'nodejs';
@@ -193,6 +193,50 @@ async function customerControl({ action, clientId, reason, loanLimit }, siteId) 
   return reply({ result, note: result.ok ? (result.sample ? 'Sample only: nothing was sent to Dime.' : 'Done on Dime.') : 'Dime did not accept the change.' });
 }
 
+// Copies one Dime loan into our Loans table, or refreshes the money figures when we already have it.
+// Fields only we know (device, deposit, installment, frequency) are never overwritten.
+async function saveDimeLoan(dimeLoan, local) {
+  const interestPercent = dimeLoan.total_payable > dimeLoan.principal && dimeLoan.principal > 0
+    ? Math.round(((dimeLoan.total_payable - dimeLoan.principal) / dimeLoan.principal) * 10000) / 100 : 0;
+  const nextDue = /^\d{4}-\d{2}-\d{2}$/.test(dimeLoan.next_due_day) ? { next_payment_date: dimeLoan.next_due_day } : {};
+  const figures = {
+    principal: dimeLoan.principal, interest: interestPercent, total_paid: dimeLoan.total_paid, balance: dimeLoan.outstanding_balance, ...nextDue,
+  };
+  const existing = await one('loans', `loan_id=${q(dimeLoan.loan_id)}${inSite(local.hive_site_id)}`);
+  if (existing) {
+    await mosySqlUpdate('loans', figures, {}, `primkey=${q(existing.primkey)}`);
+    return 'updated';
+  }
+  await mosySqlInsert('loans', {
+    loan_id: dimeLoan.loan_id, client_id: local.client_id, device_id: '', deposit: 0, installment_amount: 0,
+    date_issued: /^\d{4}-\d{2}-\d{2}$/.test(dimeLoan.issued_day) ? dimeLoan.issued_day : sqlNow(),
+    hive_site_id: local.hive_site_id, hive_site_name: local.hive_site_name, ...figures,
+  }, {});
+  return 'added';
+}
+
+// Pulls every loan Dime holds for a local client (found by ID number) into Loans: new ones are added, known ones updated.
+async function syncLoans({ clientId }, siteId) {
+  const local = clientId ? await one('clients', `client_id=${q(clientId)}${inSite(siteId)}`) : null;
+  if (!local) return refuse('Customer not found.');
+  const idNumber = String(local.national_id_number || '').trim();
+  if (!idNumber) return refuse('Save the client with an ID number first.');
+
+  const customer = await findOnDime(idNumber);
+  if (!customer?.customer_id) return refuse('Dime has no customer with this ID number.');
+  const dimeReply = await dime().loansOfCustomer({ customerId: customer.customer_id });
+  if (!dimeReply.ok) return reply({ result: dimeReply, note: 'Dime did not give the loans.' });
+
+  const counts = { added: 0, updated: 0, skipped: 0 };
+  for (const dimeLoan of loanList(dimeReply)) {
+    // a refused or cancelled application is not a loan the customer owes
+    if (/reject|declin|cancel|fail/i.test(String(dimeLoan.status))) { counts.skipped += 1; continue; }
+    counts[await saveDimeLoan(dimeLoan, local)] += 1;
+  }
+  const note = `Loans from Dime: ${counts.added} added, ${counts.updated} updated, ${counts.skipped} skipped (refused or cancelled).`;
+  return reply({ ...counts, note });
+}
+
 // A customer picked from the Dime search: confirmed against Dime, then matched to a local client if there is one.
 async function dimeCustomer(idNumber, siteId) {
   const found = await findOnDime(idNumber);
@@ -290,6 +334,7 @@ export async function POST(request) {
   try {
     const body = await request.json();
     if (body.action === 'register') return await register(body, auth.user?.hive_site_id);
+    if (body.action === 'syncLoans') return await syncLoans(body, auth.user?.hive_site_id);
     if (['freeze', 'unfreeze', 'loanLimit'].includes(body.action)) return await customerControl(body, auth.user?.hive_site_id);
     const context = await loadContext(body.deviceId, auth.user?.hive_site_id);
     if (!context) return refuse('Device not found.');

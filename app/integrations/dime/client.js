@@ -159,6 +159,11 @@ export function loanList(result) {
     loan_id: String(loan.loan_id ?? loan.id ?? ''),
     status: loan.status,
     outstanding_balance: Number(loan.total_outstanding_balance) || 0,
+    principal: Number(loan.principal_amount ?? loan.approved_amount) || 0,
+    total_payable: Number(loan.total_amount_payable) || 0,
+    total_paid: Number(loan.total_amount_paid) || 0,
+    next_due_day: String(loan.next_repayment_due_date || '').slice(0, 10),
+    issued_day: String(loan.disbursement_date || loan.created_at || '').slice(0, 10),
   })).filter((loan) => loan.loan_id);
 }
 
