@@ -14,7 +14,10 @@ export const TransactionsSchema = {
   customBlocks: [],
   fieldGroups: [],
   actions: [],
-  profileActions: [],
+  profileActions: [
+    // row menu on the grid: the client whose ID number is the account number
+    { key: 'view_client', label: 'View client', icon: 'user', type: 'action', grid: false, form: false, rowAction: true, role: 'view_clients' },
+  ],
   showInList: ['trx_date', 'trx_id', 'amount', 'BusinessShortCode', 'BillRefNumber', 'FirstName', 'LastName'],
   exportColumns: ['trx_date', 'trx_id', 'amount', 'BusinessShortCode', 'BillRefNumber', 'FirstName', 'LastName'],
   sections: [],
