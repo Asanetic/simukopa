@@ -129,7 +129,7 @@ export const DeviceslistSchema = {
     { key: 'view_deviceslist_loans', label: 'View Loans', icon: 'list', form: true, grid: false, rowAction: false, editOnly: true, role: 'view_loans' },
     { key: 'view_deviceslist_loansrepayments', label: 'View Loans repayments', icon: 'list', form: true, grid: false, rowAction: false, editOnly: true, role: 'view_loansrepayments' },
     { key: 'view_deviceslist_paytriggerlogs', label: 'View Paytrigger logs', icon: 'list', form: true, grid: false, rowAction: false, editOnly: true, role: 'view_paytriggerlogs' },
-    { key: 'view_deviceslist_remindershistory', label: 'View Reminders history', icon: 'list', form: true, grid: false, rowAction: false, editOnly: true, role: 'view_remindershistory' },
+    { key: 'view_deviceslist_remindershistory', label: 'View SMS', icon: 'list', form: true, grid: false, rowAction: false, editOnly: true, role: 'view_remindershistory' },
     // </auto-relations:actions>
   ],
 

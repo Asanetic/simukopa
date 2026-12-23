@@ -25,12 +25,17 @@ function figureChanges(existing, figures) {
 // Copies one Dime loan into our Loans table ('added'), or refreshes its money figures ('updated' / 'unchanged').
 // Fields only we know (device, deposit, installment, frequency) are never overwritten.
 async function saveDimeLoan(dimeLoan, localClient, user) {
-  const interestPercent = dimeLoan.total_payable > dimeLoan.principal && dimeLoan.principal > 0
-    ? Math.round(((dimeLoan.total_payable - dimeLoan.principal) / dimeLoan.principal) * 10000) / 100 : 0;
-  const figures = {
-    principal: dimeLoan.principal, interest: interestPercent, total_paid: dimeLoan.total_paid, balance: dimeLoan.outstanding_balance,
-    ...(isDay(dimeLoan.next_due_day) ? { next_payment_date: dimeLoan.next_due_day } : {}),
-  };
+  // Only figures Dime really sent are used; a missing figure must never become zero over ours.
+  const hasPrincipal = dimeLoan.principal !== null && dimeLoan.principal > 0;
+  const hasTotalPayable = dimeLoan.total_payable !== null && dimeLoan.total_payable > 0;
+  const figures = {};
+  if (hasPrincipal) figures.principal = dimeLoan.principal;
+  if (hasPrincipal && hasTotalPayable) {
+    figures.interest = Math.max(0, Math.round(((dimeLoan.total_payable - dimeLoan.principal) / dimeLoan.principal) * 10000) / 100);
+  }
+  if (dimeLoan.total_paid !== null) figures.total_paid = dimeLoan.total_paid;
+  if (dimeLoan.outstanding_balance !== null) figures.balance = dimeLoan.outstanding_balance;
+  if (isDay(dimeLoan.next_due_day)) figures.next_payment_date = dimeLoan.next_due_day;
   const existing = await mosyFlexQuickSel('loans', '*', `WHERE loan_id=${quote(dimeLoan.loan_id)}${siteRule(localClient.hive_site_id)} LIMIT 1`, 'r');
   if (existing) {
     const changes = figureChanges(existing, figures);
@@ -45,7 +50,8 @@ async function saveDimeLoan(dimeLoan, localClient, user) {
   await mosySqlInsert('loans', {
     loan_id: dimeLoan.loan_id, client_id: localClient.client_id, device_id: '', deposit: 0, installment_amount: 0,
     date_issued: isDay(dimeLoan.issued_day) ? dimeLoan.issued_day : mosyRightNow(),
-    hive_site_id: localClient.hive_site_id, hive_site_name: localClient.hive_site_name, ...figures,
+    hive_site_id: localClient.hive_site_id, hive_site_name: localClient.hive_site_name,
+    principal: 0, interest: 0, total_paid: 0, balance: 0, ...figures,
   }, {});
   return 'added';
 }

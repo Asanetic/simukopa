@@ -158,13 +158,20 @@ export function loanList(result) {
   return (Array.isArray(list) ? list : []).map((loan) => ({
     loan_id: String(loan.loan_id ?? loan.id ?? ''),
     status: loan.status,
-    outstanding_balance: Number(loan.total_outstanding_balance) || 0,
-    principal: Number(loan.principal_amount ?? loan.approved_amount) || 0,
-    total_payable: Number(loan.total_amount_payable) || 0,
-    total_paid: Number(loan.total_amount_paid) || 0,
+    outstanding_balance: firstNumber(loan.total_outstanding_balance, loan.outstanding_balance),
+    principal: firstNumber(loan.principal_amount, loan.approved_amount, loan.principal),
+    total_payable: firstNumber(loan.total_amount_payable, loan.total_payable),
+    total_paid: firstNumber(loan.total_amount_paid, loan.total_paid),
     next_due_day: String(loan.next_repayment_due_date || '').slice(0, 10),
     issued_day: String(loan.disbursement_date || loan.created_at || '').slice(0, 10),
   })).filter((loan) => loan.loan_id);
+}
+
+// The first of these values that is a real number, or null when Dime did not send any (so a missing figure is
+// never mistaken for zero and written over ours).
+function firstNumber(...values) {
+  const found = values.find((value) => value !== undefined && value !== null && value !== '' && Number.isFinite(Number(value)));
+  return found === undefined ? null : Number(found);
 }
 
 // Both customer endpoints -> one shape. The partner reply "data" has no schema, so accept the usual lists.

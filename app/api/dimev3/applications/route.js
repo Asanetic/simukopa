@@ -65,7 +65,7 @@ export async function POST(request) {
         ? `Your application for ${who} has been APPROVED.${remark ? ` Note: ${remark}` : ''}`
         : `Your application for ${who} has been REJECTED. Reason: ${remark}`;
       const phone = String(notify.tel).replace(/[\s+-]/g, '').replace(/^0/, '254');
-      await mosySendSMS(phone, text).catch((err) => console.error('Decision SMS failed:', err.message));
+      await mosySendSMS(phone, text, user).catch((err) => console.error('Decision SMS failed:', err.message));
     }
 
     const message = { Approved: 'Approved and added to Issued Devices.', Rejected: 'Application rejected.', Remark: 'Remark saved.' }[decision];

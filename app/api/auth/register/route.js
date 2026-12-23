@@ -133,7 +133,8 @@ export async function POST(request) {
     try {
       await mosySendSMS(
         body.phone,
-        `AssetGuard: Thanks for registering, ${body.firstName}. Your account is pending admin verification.`
+        `AssetGuard: Thanks for registering, ${body.firstName}. Your account is pending admin verification.`,
+        { hive_site_id: company.hive_site_id, hive_site_name: company.hive_site_name }
       );
     } catch (notifyErr) {
       console.error("[register] sms notify failed:", notifyErr);

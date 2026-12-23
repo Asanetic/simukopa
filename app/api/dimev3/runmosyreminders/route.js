@@ -95,7 +95,7 @@ async function processReminder(reminder) {
   let failedCount = 0;
 
   for (const phone of phones) {
-    const result = await mosySendSMS(phone, renderedMessage);
+    const result = await mosySendSMS(phone, renderedMessage, { hive_site_id: reminder.hive_site_id, hive_site_name: reminder.hive_site_name });
     const ok = result?.status === 'success';
     ok ? sentCount++ : failedCount++;
     await logReminderSend({

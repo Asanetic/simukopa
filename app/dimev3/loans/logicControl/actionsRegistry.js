@@ -188,7 +188,7 @@ const LoansActions = {
     MosyCard('', React.createElement(React.Fragment, null,
       React.createElement(RemindershistoryList, {
         customProfilePath: '../remindershistory/profile',
-        title: `Reminders history — ${row.loan_id || row.loan_id}`,
+        title: `SMS — ${row.loan_id || row.loan_id}`,
         fixedQuery,
         hiddenActions: ['new'],
       }),

@@ -168,7 +168,7 @@ const DeviceslistActions = {
     MosyCard('', React.createElement(React.Fragment, null,
       React.createElement(RemindershistoryList, {
         customProfilePath: '../remindershistory/profile',
-        title: `Reminders history — ${row.model_name || row.device_id}`,
+        title: `SMS — ${row.model_name || row.device_id}`,
         fixedQuery,
         hiddenActions: ['new'],
       }),

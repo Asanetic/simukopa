@@ -18,8 +18,8 @@ const moduleApi = apiRoutes.remindershistory.base;
 export const RemindershistorySchema = {
   entity: 'reminders_history',              // DB table name; also drives default role names
                                      // (view_remindershistory / manage_remindershistory) and apiBase
-  label: 'Reminders',
-  singular: 'Reminder',
+  label: 'SMS',
+  singular: 'SMS',
   apiBase: moduleApi,
 
   //api endpint for importing data from csv
@@ -88,12 +88,12 @@ export const RemindershistorySchema = {
   profileActions: [
     { key: 'back', label: 'Back to list', icon: 'arrow-left', variant: 'outline-secondary', navigateTo: '/dimev3/remindershistory/list', grid: false, form: true },
     { key: 'save', label: 'Save', icon: 'save', variant: 'primary', grid: false, form: false, rowAction: false },
-    { key: 'delete', label: 'Delete', icon: 'trash', variant: 'outline-danger', confirm: 'Are you sure you want to delete this reminder?', editOnly: true, role: 'manage_remindershistory', grid: false, form: false, rowAction: false },
+    { key: 'delete', label: 'Delete', icon: 'trash', variant: 'outline-danger', confirm: 'Are you sure you want to delete this SMS?', editOnly: true, role: 'manage_remindershistory', grid: false, form: false, rowAction: false },
     // SMS / call popups (app/dimev3/comms)
     { key: 'send_sms', label: 'Send SMS', icon: 'comment', variant: 'primary', type: 'action', grid: true, form: true, rowAction: true, role: 'view_remindershistory' },
     { key: 'call_contact', label: 'Call', icon: 'phone', variant: 'outline-primary', type: 'action', grid: true, form: true, rowAction: true, role: 'view_remindershistory' },
     { key: 'view', label: 'View more', icon: 'edit', rowAction: true },
-    { key: 'new', label: 'New Reminder', icon: 'plus', variant: 'outline-primary', navigateTo: '/dimev3/remindershistory/profile', grid: false, form: false, rowAction: false },
+    { key: 'new', label: 'New SMS', icon: 'plus', variant: 'outline-primary', navigateTo: '/dimev3/remindershistory/profile', grid: false, form: false, rowAction: false },
     { key: 'clone', label: 'Clone Record', icon: 'copy', variant: 'outline-secondary', editOnly: true, role: 'manage_remindershistory', grid: false, form: false, rowAction: false },
     //{ key: 'filterByDate', label: 'Filter by date', icon: 'calendar', variant: 'outline-primary', type: 'action', grid: true, form: false, rowAction: false },
 
@@ -126,7 +126,7 @@ export const RemindershistorySchema = {
 
   fieldGroups: [],
   // Field keys shown as columns in list view, in display order.
-  showInList: ['row_count', 'date_sent', 'name', 'model_name', 'loan_id_2', 'message', 'channel', 'tel'],
+  showInList: ['row_count', 'date_sent', 'name', 'model_name', 'loan_id_2', 'message', 'tel', 'subject'],
 
   //export columns these columns are used to generate upload csv template file
   exportColumns: ['notification_id', 'date_sent', 'client_id', 'device_id', 'loan_id', 'message', 'channel', 'tel'],
@@ -148,7 +148,7 @@ export const RemindershistorySchema = {
     { key: 'channel', label: 'Channel', type: 'text' },
     { key: 'tel', label: 'Tel', type: 'text' },
     { key: 'email', label: 'Email', type: 'text' },
-    { key: 'subject', label: 'Subject', type: 'text' },
+    { key: 'subject', label: 'Status', type: 'text' },
     { key: 'row_count', label: '#', type: 'number', computed: true, editable: false },
     //  live search field sample 
     // { key: 'permissions', label: 'Permissions',

@@ -126,7 +126,7 @@ export const ClientsSchema = {
     { key: 'view_clients_devicesallocations', label: 'View Devices allocations', icon: 'list', form: true, grid: false, rowAction: true, editOnly: true, role: 'view_devicesallocations' },
     { key: 'view_clients_loans', label: 'View Loans', icon: 'list', form: true, grid: false, rowAction: true, editOnly: true, role: 'view_loans' },
     { key: 'view_clients_loansrepayments', label: 'View Loans repayments', icon: 'list', form: true, grid: false, rowAction: false, editOnly: true, role: 'view_loansrepayments' },
-    { key: 'view_clients_remindershistory', label: 'View Reminders history', icon: 'list', form: true, grid: false, rowAction: false, editOnly: true, role: 'view_remindershistory' },
+    { key: 'view_clients_remindershistory', label: 'View SMS', icon: 'list', form: true, grid: false, rowAction: false, editOnly: true, role: 'view_remindershistory' },
     // </auto-relations:actions>
   ],
 

@@ -109,7 +109,7 @@ export const LoansSchema = {
     { key: 'view_loans_devicesallocations', label: 'View Devices allocations', icon: 'list', form: true, grid: false, rowAction: true, editOnly: true, role: 'view_devicesallocations' },
     { key: 'view_loans_deviceslist_profile', label: 'View Devices list', icon: 'list', form: true, grid: false, rowAction: true, editOnly: true, role: 'view_deviceslist' },
     { key: 'view_loans_loansrepayments', label: 'View Loans repayments', icon: 'list', form: true, grid: false, rowAction: true, editOnly: true, role: 'view_loansrepayments' },
-    { key: 'view_loans_remindershistory', label: 'View Reminders history', icon: 'list', form: true, grid: false, rowAction: true, editOnly: true, role: 'view_remindershistory' },
+    { key: 'view_loans_remindershistory', label: 'View SMS', icon: 'list', form: true, grid: false, rowAction: true, editOnly: true, role: 'view_remindershistory' },
     // </auto-relations:actions>
   ],
 

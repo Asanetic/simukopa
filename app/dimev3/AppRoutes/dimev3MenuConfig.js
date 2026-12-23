@@ -43,7 +43,7 @@ export const dimev3SidebarConfig = [
   viewLink("Issued Devices", "fa-exchange", "devicesallocations"),
   viewLink("Payments", "fa-credit-card", "loansrepayments"),
   viewLink("M-Pesa Transactions", "fa-mobile", "transactions"),
-  group("Notifications", "fa-bell", [view("Reminders", "remindershistory"), view("Templates", "reminderstemplates")]),
+  group("Notifications", "fa-bell", [view("SMS", "remindershistory"), view("Templates", "reminderstemplates")]),
 
   // ============================================================
   // REPORTS  (added by gen-report.js)
