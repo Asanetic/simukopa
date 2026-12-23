@@ -189,7 +189,7 @@ export async function settleLoanPayment({ receiptNumber, idNumber, amount, paidA
   try {
     const accountId = String(idNumber || '').trim();
     const idOwner = await findClientForMessage({ idNumber: accountId, hiveSiteId });
-    await textClient(idOwner, paymentReceivedText(idOwner, amount, receiptNumber), payerNumber);
+    await textClient(idOwner, paymentReceivedText(idOwner, amount, receiptNumber), payerNumber, { hive_site_id: hiveSiteId, hive_site_name: hiveSiteName });
 
     if (!/^[A-Za-z0-9-]{4,20}$/.test(accountId)) {
       await markPayment(receiptNumber, { flag: needsReviewFlag, remark: 'The account number is not a valid ID number.' });

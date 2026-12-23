@@ -7,22 +7,22 @@ import { mosySendSMS } from '../../../apiUtils/dataControl/send-sms';
 const quote = (value) => `'${mmres(String(value))}'`;
 const looksLikeRealNumber = (text) => /^\+?\d{9,15}$/.test(String(text || '').trim());
 
-// The client behind a loan or an ID number; name and phone are all a message needs.
+// The client behind a loan or an ID number; name and phone for the message, and the site so it shows in that site's SMS list.
 export async function findClientForMessage({ clientId, idNumber, hiveSiteId }) {
   if (!clientId && !String(idNumber || '').trim()) return null; // never match a client with an empty ID number
   const where = clientId
     ? `client_id=${quote(clientId)}`
     : `national_id_number=${quote(idNumber)}${hiveSiteId ? ` AND hive_site_id=${quote(hiveSiteId)}` : ''}`;
-  return mosyFlexQuickSel('clients', 'client_id, name, phone', `WHERE ${where} LIMIT 1`, 'r').catch(() => null);
+  return mosyFlexQuickSel('clients', 'client_id, name, phone, hive_site_id, hive_site_name', `WHERE ${where} LIMIT 1`, 'r').catch(() => null);
 }
 
 // Sends one message and says what happened ("sent", or why not), so it can be written on the payment.
 // The fallback number is only used when it is a real number, not M-Pesa's scrambled one.
-export async function textClient(client, text, fallbackNumber = '') {
+export async function textClient(client, text, fallbackNumber = '', fallbackSite = {}) {
   try {
     const phone = String(client?.phone || '').trim() || (looksLikeRealNumber(fallbackNumber) ? fallbackNumber : '');
     if (!phone) return 'not sent: no phone number saved for the client';
-    const result = await mosySendSMS(phone, text);
+    const result = await mosySendSMS(phone, text, client || fallbackSite, client?.client_id);
     if (result.status === 'success') return 'sent';
     console.error('[LOAN PAYMENT] message not sent:', result.message);
     return `not sent: ${result.message}`;

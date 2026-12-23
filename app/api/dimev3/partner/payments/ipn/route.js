@@ -146,7 +146,7 @@ export async function POST(request) {
           const text = `Hello ${clean(client?.name) || 'Customer'}, we received your payment of KES ${amount}` +
             `${receipt ? ` (receipt ${receipt})` : ''}. ` +
             (cleared ? 'Your loan is fully paid. Thank you!' : `Remaining balance: KES ${newBalance}.`);
-          followUp.sms_sent = (await mosySendSMS(to, text)).status === 'success';
+          followUp.sms_sent = (await mosySendSMS(to, text, loan, loan.client_id)).status === 'success';
         }
       } catch (err) {
         console.error('IPN: SMS not sent:', err.message);
