@@ -18,6 +18,7 @@
 
 import { MosyNotify } from '../../../MosyUtils/ActionModals';
 import { dimeActions } from "../../dime/dimeActions";
+import { openSecurityPluginCard } from "../../../components/SecurityPluginCard";
 
 // <auto-relations:imports>
 import React from 'react';
@@ -54,6 +55,8 @@ const DeviceslistActions = {
   // setAdvancedQuery, setDateRange, applyFilter, clearFilterValue }.
 
   add_repayment: dimeActions.add_repayment,
+  // shows the QR code used to put the security plugin on a phone
+  install_security_plugin: () => openSecurityPluginCard(),
   ...(({ activate_device, allocate_device, lock_device, unlock_device, refresh_lock_status, check_device_status }) => ({ check_device_status, activate_device, allocate_device, lock_device, unlock_device, refresh_lock_status }))(dimeActions),
 
   // <auto-relations:actions>

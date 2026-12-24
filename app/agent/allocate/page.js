@@ -15,6 +15,7 @@ import { agentFetch } from '../session';
 import { Btn, usePopError } from '../feedback';
 import { confirmLive } from '../../dimev3/dime/confirmLive';
 import s from '../agent.module.css';
+import { openSecurityPluginCard } from '../../components/SecurityPluginCard';
 
 const STEPS = ['Device', 'Loan', 'Payment', 'Photos', 'Confirm'];
 const TITLES = ['Allocate device', 'Loan application', 'Payment', 'Take photos', 'Confirm and issue'];
@@ -85,6 +86,7 @@ export default function Allocate() {
           <div className={s.tick}><FiCheck /></div>
           <h2>{done.pending ? 'Issued: loan pending approval' : 'Device issued'}</h2>
           <p>{done.enrolled ? 'The phone is enrolled.' : 'Enrolling the phone FAILED. Do not apply again; contact support to enroll it.'}</p>
+          <button type="button" className={s.text} onClick={openSecurityPluginCard}>Install security plugin</button>
           {done.sample && <p className={s.error}>SAMPLE MODE: nothing was sent to Dime.</p>}
         </div>
         <div className={s.card}>
@@ -127,6 +129,7 @@ export default function Allocate() {
           <label className={s.field}>IMEI (15 digits)
             <input className={s.input} inputMode="numeric" maxLength={15} value={imei} onChange={(e) => { setImei(e.target.value.replace(/\D/g, '')); setError(''); }} />
           </label>
+          <button type="button" className={s.text} onClick={openSecurityPluginCard}>Install security plugin</button>
           <Btn type="submit" busy={busy} why={imei.length !== 15 && `Enter all 15 digits of the IMEI (${imei.length} so far).`}>{busy ? 'Searching…' : 'Search'}</Btn>
         </form>
       )}

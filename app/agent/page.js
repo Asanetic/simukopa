@@ -3,6 +3,7 @@ import { useRouter } from 'next/navigation';
 import { Screen } from './ui';
 import { useAgent } from './store';
 import s from './agent.module.css';
+import { openSecurityPluginCard } from '../components/SecurityPluginCard';
 
 export default function Home() {
   const router = useRouter();
@@ -31,6 +32,7 @@ export default function Home() {
           </button>
         ))}
       </div>
+      <button type="button" className={s.outline} onClick={openSecurityPluginCard}>Install security plugin</button>
       <h2>Do next</h2>
       <div className={s.todo}>
         {todo.map(([key, name, why, action, go]) => (
