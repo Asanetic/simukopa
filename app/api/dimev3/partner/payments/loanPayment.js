@@ -11,7 +11,6 @@ import { interpretDeviceState } from '../../../../integrations/dime/interpret';
 import { balanceText, findClientForMessage, paymentReceivedText, textClient, unlockedText } from './clientMessages';
 
 const needsReviewFlag = 'NEEDS REVIEW';
-const eastAfricaOffsetSeconds = 3 * 3600;
 const mpesaPaymentMode = 'M-PESA';
 
 // Payments always act on the real phone (never sample mode), whatever DIME_SAMPLE says.
@@ -33,7 +32,8 @@ export const dime = () => {
 
 const quote = (value) => `'${mmres(String(value))}'`;
 const roundMoney = (value) => Math.round(value * 100) / 100;
-const todayInEastAfrica = () => new Date(Date.now() + eastAfricaOffsetSeconds * 1000).toISOString().slice(0, 10);
+// Not toISOString(): the database connection already shifts it to Kenya time, so adding hours counted twice.
+const todayInEastAfrica = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Africa/Nairobi' });
 
 // How far one paid installment pushes the expiry. Read from the loan's frequency, else its duration type.
 function periodOf(loan) {

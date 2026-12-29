@@ -5,12 +5,12 @@ import { mmres, mosyFlexQuickSel, mosySqlUpdate } from '../../../apiUtils/dataCo
 import { dime, logPayTrigger } from './loanPayment';
 
 const maxPhonesPerRun = 200;
-const eastAfricaOffsetSeconds = 3 * 3600;
 // "unlock pending" still counts as unlocked: the phone has not locked yet
 const statusesToLock = ['unlocked', 'unlock_pending'];
 
 const quoteList = (values) => values.map((value) => `'${mmres(String(value))}'`).join(',');
-const todayInEastAfrica = () => new Date(Date.now() + eastAfricaOffsetSeconds * 1000).toISOString().slice(0, 10);
+// Not toISOString(): the database connection already shifts it to Kenya time, so adding hours counted twice.
+const todayInEastAfrica = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Africa/Nairobi' });
 
 // Allocations whose expiry date is before today, that belong to a loan.
 async function findExpiredAllocations() {

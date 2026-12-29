@@ -4,7 +4,7 @@
 //   curl -H "x-cron-key: <CRON_KEY>" https://your-site/api/dimev3/runclosingreport
 // Add &preview=1 to read the report without sending anything.
 // It refuses to run unless CRON_KEY is set in the environment and the call carries the same key.
-import { mosySendSMS } from '../../../apiUtils/dataControl/send-sms';
+import { mosySendSMS } from '../../apiUtils/dataControl/send-sms';
 import { buildClosingReport } from '../closingReport';
 
 export const runtime = 'nodejs';
